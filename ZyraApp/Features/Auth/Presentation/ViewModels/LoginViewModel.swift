@@ -1,0 +1,76 @@
+import Foundation
+import FirebaseAuth
+
+@MainActor
+final class LoginViewModel: ObservableObject {
+    private let authRepository: AuthRepositoryProtocol
+    
+    @Published var email: String = ""
+    @Published var password: String = ""
+    @Published var isLoading: Bool = false
+    @Published var alertMessage: String = ""
+    @Published var showAlert: Bool = false
+    @Published var loginSuccess: Bool = false
+    
+    init(authRepository: AuthRepositoryProtocol = AuthRepository()) {
+        self.authRepository = authRepository
+    }
+    
+    func login() async {
+        guard !email.isEmpty, !password.isEmpty else {
+            showError("Por favor ingresa tu correo y contraseña")
+            return
+        }
+        
+        isLoading = true
+        
+        do {
+            _ = try await authRepository.login(email: email, password: password)
+            loginSuccess = true
+        } catch {
+            showError(getErrorMessage(from: error))
+        }
+        
+        isLoading = false
+    }
+    
+    func sendPasswordReset() async -> Bool {
+        guard !email.isEmpty else {
+            showError("Por favor ingresa tu correo electrónico")
+            return false
+        }
+        
+        do {
+            _ = try await authRepository.sendPasswordReset(email: email)
+            return true
+        } catch {
+            showError(getErrorMessage(from: error))
+            return false
+        }
+    }
+    
+    private func showError(_ message: String) {
+        alertMessage = message
+        showAlert = true
+    }
+    
+    private func getErrorMessage(from error: Error) -> String {
+        if let error = error as NSError? {
+            if let errorCode = AuthErrorCode(_bridgedNSError: error)?.code {
+                switch errorCode {
+                case .userNotFound, .invalidEmail, .invalidCredential:
+                    return "Correo o contraseña incorrectos"
+                case .wrongPassword:
+                    return "Contraseña incorrecta"
+                case .userDisabled:
+                    return "Esta cuenta ha sido deshabilitada"
+                case .networkError:
+                    return "Error de conexión. Verifica tu conexión a internet"
+                default:
+                    return "Error al iniciar sesión. Intenta nuevamente"
+                }
+            }
+        }
+        return error.localizedDescription
+    }
+}
