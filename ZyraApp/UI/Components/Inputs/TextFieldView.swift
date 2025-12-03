@@ -56,7 +56,7 @@ struct ZyraTextFieldStyle: TextFieldStyle {
     }
 }
 
-// MARK: - Preview
+
 struct TextFieldView_Previews: PreviewProvider {
     @State static var text1 = ""
     @State static var text2 = "Texto de prueba"

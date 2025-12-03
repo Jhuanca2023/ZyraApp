@@ -7,14 +7,14 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
-		B76F36E12EDF926900F6A2A3 /* GoogleService-Info.plist in Resources */ = {isa = PBXBuildFile; fileRef = B76F36E02EDF926900F6A2A3 /* GoogleService-Info.plist */; };
+		B753C5472EE0977200EE4E23 /* GoogleService-Info.plist in Resources */ = {isa = PBXBuildFile; fileRef = B753C5462EE0977200EE4E23 /* GoogleService-Info.plist */; };
 		B76F36E42EDF948B00F6A2A3 /* FirebaseAuth in Frameworks */ = {isa = PBXBuildFile; productRef = B76F36E32EDF948B00F6A2A3 /* FirebaseAuth */; };
 		B76F36E62EDF948B00F6A2A3 /* FirebaseFirestore in Frameworks */ = {isa = PBXBuildFile; productRef = B76F36E52EDF948B00F6A2A3 /* FirebaseFirestore */; };
 		B76F36E82EDF948B00F6A2A3 /* FirebaseMessaging in Frameworks */ = {isa = PBXBuildFile; productRef = B76F36E72EDF948B00F6A2A3 /* FirebaseMessaging */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
-		B76F36E02EDF926900F6A2A3 /* GoogleService-Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = "GoogleService-Info.plist"; sourceTree = "<group>"; };
+		B753C5462EE0977200EE4E23 /* GoogleService-Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = "GoogleService-Info.plist"; sourceTree = "<group>"; };
 		B77B60672EDF8544003BD9D7 /* ZyraApp.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = ZyraApp.app; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
@@ -45,7 +45,7 @@
 			children = (
 				B77B60692EDF8544003BD9D7 /* ZyraApp */,
 				B77B60682EDF8544003BD9D7 /* Products */,
-				B76F36E02EDF926900F6A2A3 /* GoogleService-Info.plist */,
+				B753C5462EE0977200EE4E23 /* GoogleService-Info.plist */,
 			);
 			sourceTree = "<group>";
 		};
@@ -127,7 +127,7 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				B76F36E12EDF926900F6A2A3 /* GoogleService-Info.plist in Resources */,
+				B753C5472EE0977200EE4E23 /* GoogleService-Info.plist in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

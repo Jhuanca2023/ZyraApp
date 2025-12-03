@@ -35,7 +35,7 @@ struct CardView<Content: View>: View {
     }
 }
 
-// MARK: - Preview
+
 struct CardView_Previews: PreviewProvider {
     static var previews: some View {
         CardView {

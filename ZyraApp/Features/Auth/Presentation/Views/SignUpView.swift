@@ -15,7 +15,7 @@ struct SignUpView: View {
                         VStack(spacing: 16) {
                             Text("Empieza a gestionar tu dinero con facilidad desde el primer registro.")
                                 .font(.system(size: 24, weight: .bold))
-                                .foregroundColor(.black)
+                                .foregroundColor(AppColors.titlePurple)
                                 .multilineTextAlignment(.center)
                                 .padding(.horizontal, 24)
                                 .padding(.top, 60)
@@ -27,13 +27,13 @@ struct SignUpView: View {
                         }
                         .frame(maxWidth: .infinity)
                         
-                        VStack(spacing: 12) {
+                        HStack(spacing: 16) {
                             SocialButton(provider: .google) {
-                                // Handle Google sign up
+                                // Google sign in action
                             }
                             
                             SocialButton(provider: .facebook) {
-                                // Handle Facebook sign up
+                                // Facebook sign in action
                             }
                         }
                         .padding(.horizontal, 24)

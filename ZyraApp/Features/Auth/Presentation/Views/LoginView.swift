@@ -15,7 +15,7 @@ struct LoginView: View {
                     VStack(spacing: 16) {
                         Text("Bienvenido de nuevo a la billetera de Zyra")
                             .font(.system(size: 24, weight: .bold))
-                            .foregroundColor(.black)
+                            .foregroundColor(AppColors.titlePurple)
                             .multilineTextAlignment(.center)
                             .padding(.horizontal, 24)
                             .padding(.top, 60)
@@ -23,17 +23,17 @@ struct LoginView: View {
                         Text("Regístrate con")
                             .font(.system(size: 16, weight: .medium))
                             .foregroundColor(AppColors.textGray)
-                            .padding(.top, 16)
+                            .padding(.top, 70)
                     }
                     .frame(maxWidth: .infinity)
                     
-                    VStack(spacing: 12) {
+                    HStack(spacing: 16) {
                         SocialButton(provider: .google) {
-                            // Handle Google sign in
+                            // Acción Google
                         }
                         
                         SocialButton(provider: .facebook) {
-                            // Handle Facebook sign in
+                            // Acción Facebook
                         }
                     }
                     .padding(.horizontal, 24)
@@ -74,6 +74,7 @@ struct LoginView: View {
                     .padding(.top, 32)
                     
                     HStack(spacing: 12) {
+                        Spacer()
                         PrimaryButton(
                             title: "Iniciar Sesión",
                             isEnabled: !viewModel.isLoading && !viewModel.email.isEmpty && !viewModel.password.isEmpty,
@@ -90,7 +91,6 @@ struct LoginView: View {
                         )
                         
                         Button(action: {
-                            // Handle biometric auth
                         }) {
                             ZStack {
                                 Circle()
@@ -103,8 +103,9 @@ struct LoginView: View {
                             }
                             .cornerRadius(12)
                         }
+                        Spacer()
                     }
-                    .padding(.horizontal, 24)
+                    .padding(.horizontal, 40)
                     .padding(.top, 32)
                     
                     HStack(spacing: 4) {
