@@ -6,7 +6,7 @@ struct FloatingTabBarView: View {
     var body: some View {
         ZStack {
             
-            // Pantallas según el tab seleccionado
+            
             Group {
                 switch selectedTab {
                 case 0:
@@ -22,7 +22,7 @@ struct FloatingTabBarView: View {
                 }
             }
             
-            // Floating Tab Bar
+            
             VStack {
                 Spacer()
                 
