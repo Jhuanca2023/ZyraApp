@@ -38,7 +38,10 @@ struct SettingsView: View {
                             SettingsRow(
                                 iconView: ProfileSettingsIcon(),
                                 title: "Perfil",
-                                destination: AnyView(ProfileView())
+                                destination: AnyView(
+                                    ProfileView()
+                                        .environmentObject(authCoordinator)
+                                )
                             )
                             
                             SettingsRow(

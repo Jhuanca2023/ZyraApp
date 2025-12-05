@@ -8,11 +8,20 @@ struct TransactionItem: View {
 
     var body: some View {
         HStack {
-            Image(image)
-                .resizable()
-                .frame(width: 45, height: 45)
-                .clipShape(Circle())
-                .padding(.leading, 8)
+            // Verificar si es un SF Symbol (contiene punto)
+            if image.contains(".") {
+                Image(systemName: image)
+                    .resizable()
+                    .frame(width: 45, height: 45)
+                    .foregroundColor(Color(hex: "#45197D").opacity(0.7))
+                    .padding(.leading, 8)
+            } else {
+                Image(image)
+                    .resizable()
+                    .frame(width: 45, height: 45)
+                    .clipShape(Circle())
+                    .padding(.leading, 8)
+            }
 
             VStack(alignment: .leading, spacing: 4) {
                 Text(title)

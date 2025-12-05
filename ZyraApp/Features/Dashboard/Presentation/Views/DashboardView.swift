@@ -1,6 +1,8 @@
 import SwiftUI
 
 struct DashboardView: View {
+    @StateObject private var profileViewModel = ProfileViewModel()
+    
     var body: some View {
         NavigationStack {
             ScrollView {
@@ -8,17 +10,21 @@ struct DashboardView: View {
                     
                     // Header
                     HStack {
-                        Text("Billetera")
-                            .frame(maxWidth: .infinity, alignment: .leading)
-                            .font(.system(size: 20, weight: .bold))
-                            .foregroundColor(.blue)
-                            .padding(.leading, 10)
-                        
-                        Image("Perfil_default")
+                        Image(systemName: "person.circle.fill")
                             .resizable()
-                            .frame(width: 80, height: 80)
-                            .clipShape(Circle())
-                            .padding(.trailing, 10)
+                            .frame(width: 50, height: 50)
+                            .foregroundColor(Color(hex: "#45197D").opacity(0.7))
+                        
+                        VStack(alignment: .leading) {
+                            Text("Hola, \(profileViewModel.user?.name ?? "Usuario")")
+                                .font(.subheadline)
+                                .foregroundColor(.gray)
+                            Text("Billetera")
+                                .font(.system(size: 20, weight: .bold))
+                                .foregroundColor(.blue)
+                        }
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .padding(.leading, 10)
                     }
                     
                     Text("Activo")
@@ -72,22 +78,22 @@ struct DashboardView: View {
                     
                     // Transaction list
                     VStack(spacing: 12) {
-                        TransactionItem(image: "Perfil_default",
+                        TransactionItem(image: "person.circle.fill",
                                         title: "Netflix",
                                         subtitle: "123456789",
                                         amount: "$23")
                         
-                        TransactionItem(image: "Perfil_default",
+                        TransactionItem(image: "person.circle.fill",
                                         title: "Amazon Prime",
                                         subtitle: "987654",
                                         amount: "$12")
                         
-                        TransactionItem(image: "Perfil_default",
+                        TransactionItem(image: "person.circle.fill",
                                         title: "Spotify",
                                         subtitle: "441122",
                                         amount: "$8")
                         
-                        TransactionItem(image: "Perfil_default",
+                        TransactionItem(image: "person.circle.fill",
                                         title: "Disney+",
                                         subtitle: "778899",
                                         amount: "$10")
