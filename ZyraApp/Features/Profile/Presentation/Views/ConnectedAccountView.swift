@@ -4,11 +4,7 @@ import FirebaseAuth
 struct ConnectedAccountView: View {
     @EnvironmentObject private var authCoordinator: AuthCoordinator
     @Environment(\.dismiss) private var dismiss
-    @StateObject private var viewModel: ProfileViewModel
-    
-    init(viewModel: ProfileViewModel = ProfileViewModel()) {
-        _viewModel = StateObject(wrappedValue: viewModel)
-    }
+    @ObservedObject var viewModel: ProfileViewModel 
     
     var body: some View {
         ZStack {

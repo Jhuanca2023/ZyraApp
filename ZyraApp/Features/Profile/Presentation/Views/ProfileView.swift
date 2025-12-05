@@ -1,4 +1,5 @@
 import SwiftUI
+import PhotosUI
 
 struct ProfileView: View {
     @StateObject private var viewModel: ProfileViewModel
@@ -6,6 +7,7 @@ struct ProfileView: View {
     @EnvironmentObject private var authCoordinator: AuthCoordinator
     @State private var showDeleteAlert = false
     @State private var isDeleting = false
+    // @State private var selectedImage: PhotosPickerItem?  //
     
     init(viewModel: ProfileViewModel = ProfileViewModel()) {
         _viewModel = StateObject(wrappedValue: viewModel)
@@ -42,16 +44,16 @@ struct ProfileView: View {
                                 }
                                 
                                 Button(action: {
-                                    // cambiar foto
-                                }) {
-                                    Text("change")
-                                        .font(.system(size: 14, weight: .semibold))
-                                        .foregroundColor(.white)
-                                        .padding(.horizontal, 20)
-                                        .padding(.vertical, 6)
-                                        .background(Color(hex: "#45197D"))
-                                        .cornerRadius(12)
-                                }
+                                //  subir foto fl
+                            }) {
+                                Text("change")
+                                    .font(.system(size: 14, weight: .semibold))
+                                    .foregroundColor(.white)
+                                    .padding(.horizontal, 20)
+                                    .padding(.vertical, 6)
+                                    .background(Color(hex: "#45197D"))
+                                    .cornerRadius(12)
+                            }
                                 .offset(y: 10)
                             }
                             .padding(.top, 10)
@@ -64,7 +66,7 @@ struct ProfileView: View {
                                 }
                                 
                                 Button(action: {
-                                    // editar nombre
+                                    
                                 }) {
                                     Image(systemName: "pencil")
                                         .font(.system(size: 18, weight: .semibold))
@@ -154,6 +156,19 @@ struct ProfileView: View {
             } message: {
                 Text("Esta acción no se puede deshacer. Se eliminarán todos tus datos de forma permanente.")
             }
+            /*
+            // imagen storage
+            .onChange(of: selectedImage) { newValue in
+                Task {
+                    if let newValue = newValue,
+                       let data = try? await newValue.loadTransferable(type: Data.self),
+                       let uiImage = UIImage(data: data) {
+                        await viewModel.updateProfileImage(uiImage)
+                    }
+                    selectedImage = nil
+                }
+            }
+            */
         }
     }
 }
