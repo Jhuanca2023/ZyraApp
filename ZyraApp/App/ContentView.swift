@@ -8,7 +8,7 @@ struct ContentView: View {
             OnboardingView()
                 .environmentObject(authCoordinator)
         } else if authCoordinator.isAuthenticated {
-            MainTabView()
+            FloatingTabBarView()
                 .environmentObject(authCoordinator)
         } else {
             NavigationStack(path: $authCoordinator.path) {
