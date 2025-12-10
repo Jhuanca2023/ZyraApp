@@ -44,7 +44,7 @@ struct ProfileView: View {
                                 }
                                 
                                 Button(action: {
-                                //  subir foto fl
+                               
                             }) {
                                 Text("change")
                                     .font(.system(size: 14, weight: .semibold))
@@ -81,6 +81,13 @@ struct ProfileView: View {
                                         ConnectedAccountView(viewModel: viewModel)
                                             .environmentObject(authCoordinator)
                                     )
+                                )
+                                
+                                Divider()
+                                
+                                SimpleSettingsRow(
+                                    title: "Tu Cartera",
+                                    destination: AnyView(WalletView())
                                 )
                                 
                                 Divider()

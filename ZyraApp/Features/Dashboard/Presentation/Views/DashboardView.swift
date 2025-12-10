@@ -2,6 +2,8 @@ import SwiftUI
 
 struct DashboardView: View {
     @StateObject private var profileViewModel = ProfileViewModel()
+    @EnvironmentObject var tabBarManager: TabBarManager
+    @State private var showAddCard = false
     
     var body: some View {
         NavigationStack {
@@ -131,10 +133,13 @@ struct DashboardView: View {
                         DashboardActionButton(
                             icon: "plus",
                             label: "Top up",
-                            action: {}
+                            action: { showAddCard = true }
                         )
                     }
                     .padding(.horizontal)
+                    .navigationDestination(isPresented: $showAddCard) {
+                        AddCardIntroView()
+                    }
                     
                     
                     VStack(spacing: 12) {
@@ -191,6 +196,9 @@ struct DashboardView: View {
                 .padding(.bottom, 100)
             }
             .background(Color(.systemGray6))
+            .onAppear {
+                tabBarManager.show()
+            }
         }
     }
 }

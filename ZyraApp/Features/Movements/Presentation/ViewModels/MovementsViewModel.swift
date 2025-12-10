@@ -1,10 +1,17 @@
 import SwiftUI
 import FirebaseAuth
 
+@MainActor
 class MovementsViewModel: ObservableObject {
     @Published var movements: [Movement] = []
     @Published var selectedTab: Int = 0
     @Published var isLoading = false
+    @Published var errorMessage: String?
+    
+    // Filtro por tarjeta activa (se implementará gestión completa más adelante)
+    @AppStorage("activeCardId") private var activeCardId: String = "default"
+    
+    private let repository = MovementsRepository()
     
     var filteredMovements: [Movement] {
         switch selectedTab {
@@ -22,9 +29,21 @@ class MovementsViewModel: ObservableObject {
     }
     
     func loadMovements() {
+        guard let userId = Auth.auth().currentUser?.uid else { return }
         
-        //  datos vacios fl logica
-        movements = []
+        isLoading = true
+        Task {
+            do {
+                // Por ahora cargamos todos, o filtramos por 'default' si queremos estricto
+                // En el futuro pasaremos activeCardId al repo
+                let fetchedMovements = try await repository.fetchMovements(for: userId) // Trae todos por ahora para ver algo
+                self.movements = fetchedMovements
+                self.isLoading = false
+            } catch {
+                self.errorMessage = "Error cargando movimientos: \(error.localizedDescription)"
+                self.isLoading = false
+            }
+        }
     }
     
     func addMovement(
@@ -34,10 +53,7 @@ class MovementsViewModel: ObservableObject {
         category: String,
         categoryIcon: String
     ) {
-        guard let userId = Auth.auth().currentUser?.uid else {
-            print("No hay usuario autenticado")
-            return
-        }
+        guard let userId = Auth.auth().currentUser?.uid else { return }
         
         let movement = Movement(
             userId: userId,
@@ -45,36 +61,32 @@ class MovementsViewModel: ObservableObject {
             description: description,
             amount: amount,
             category: category,
-            categoryIcon: categoryIcon
+            categoryIcon: categoryIcon,
+            cardId: activeCardId // Asignar a la tarjeta activa actual
         )
         
-       
-        movements.insert(movement, at: 0)
-        
-        // fl Guardar en Firestore
-        print("Movimiento agregado: \\(description)")
+        Task {
+            do {
+                try await repository.addMovement(movement)
+                loadMovements() // Recargar lista
+                
+                // Actualizar saldo de tarjeta (TODO: Conectar con CardsRepository)
+            } catch {
+                self.errorMessage = "Error guardando movimiento: \(error.localizedDescription)"
+            }
+        }
     }
     
-    static func mock() -> MovementsViewModel {
-        let vm = MovementsViewModel()
-        vm.movements = [
-            Movement(
-                userId: "123",
-                type: .income,
-                description: "Compra supermercado",
-                amount: 5000,
-                category: "Compras",
-                categoryIcon: "🛒"
-            ),
-            Movement(
-                userId: "123",
-                type: .expense,
-                description: "Netflix",
-                amount: 400,
-                category: "Entretenimiento",
-                categoryIcon: "🎬"
-            )
-        ]
-        return vm
+    func deleteMovement(_ movement: Movement) {
+        Task {
+            do {
+                try await repository.deleteMovement(movement.id)
+                if let index = movements.firstIndex(where: { $0.id == movement.id }) {
+                    movements.remove(at: index)
+                }
+            } catch {
+                self.errorMessage = "Error eliminando: \(error.localizedDescription)"
+            }
+        }
     }
 }

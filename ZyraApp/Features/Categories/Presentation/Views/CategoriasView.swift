@@ -52,6 +52,12 @@ struct CategoriasView: View {
                                             color: categoria.color
                                         )
                                     }
+                                    .onDelete { indexSet in
+                                        indexSet.forEach { index in
+                                            let categoria = viewModel.gastos[index]
+                                            viewModel.deleteCategory(categoria)
+                                        }
+                                    }
                                 }
                             }
                             
@@ -69,6 +75,12 @@ struct CategoriasView: View {
                                             name: categoria.name,
                                             color: categoria.color
                                         )
+                                    }
+                                    .onDelete { indexSet in
+                                        indexSet.forEach { index in
+                                            let categoria = viewModel.ingresos[index]
+                                            viewModel.deleteCategory(categoria)
+                                        }
                                     }
                                 }
                             }
@@ -91,7 +103,7 @@ struct CategoriasView: View {
                             mostrarSheet = true
                         })
                         .padding(.trailing, 20)
-                        .padding(.bottom, 110) // Matching MovementsView position
+                        .padding(.bottom, 110)
                     }
                 }
             }
