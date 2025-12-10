@@ -1,22 +1,64 @@
 const functions = require('firebase-functions');
 const admin = require('firebase-admin');
 const nodemailer = require('nodemailer');
+const fetch = require('node-fetch');
+const path = require('path');
 
-admin.initializeApp();
+// Cargar y validar variables de entorno
+require('dotenv').config({ path: path.resolve(__dirname, '.env') });
 
-// Configuración del transporter de email
-// IMPORTANTE: Configura estas variables en Firebase Functions Config
-// firebase functions:config:set gmail.email="tu-email@gmail.com" gmail.password="tu-app-password"
+// Validar variables de entorno requeridas
+const requiredVars = ['GMAIL_EMAIL', 'GMAIL_PASSWORD', 'PROJECT_ID', 'STORAGE_BUCKET'];
+const missingVars = requiredVars.filter(varName => !process.env[varName]);
+
+if (missingVars.length > 0) {
+  console.error('❌ Faltan variables de entorno requeridas:', missingVars.join(', '));
+  throw new Error(`Configuración faltante: ${missingVars.join(', ')}`);
+}
+
+// Inicializar Firebase Admin
+if (!admin.apps.length) {
+  try {
+    admin.initializeApp({
+      credential: admin.credential.applicationDefault(),
+      projectId: process.env.PROJECT_ID,
+      storageBucket: process.env.STORAGE_BUCKET
+    });
+    console.log('✅ Firebase Admin inicializado correctamente');
+  } catch (error) {
+    console.error('❌ Error al inicializar Firebase Admin:', error);
+    throw error;
+  }
+}
+
+// Configuración del correo
+const emailConfig = {
+  email: process.env.GMAIL_EMAIL.trim(),
+  password: process.env.GMAIL_PASSWORD.trim()
+};
+
+console.log('📧 Configurando transporte de correo con:', emailConfig.email);
+
+// Configurar el transportador de correo
 const transporter = nodemailer.createTransport({
   service: 'gmail',
   auth: {
-    user: functions.config().gmail?.email || process.env.GMAIL_EMAIL,
-    pass: functions.config().gmail?.password || process.env.GMAIL_PASSWORD,
+    user: emailConfig.email,
+    pass: emailConfig.password
   },
+  pool: true,
+  maxConnections: 1,
+  rateDelta: 20000,
+  rateLimit: 5
 });
 
 // Template HTML para el email de verificación
-const getVerificationEmailTemplate = (verificationLink, username) => {
+const getVerificationEmailTemplate = (verificationLink, username, images = {}) => {
+  // Usar las URLs de las imágenes de los parámetros o de las variables de entorno
+  const bannerUrl = images.bannerUrl || process.env.BANNER_IMAGE_URL;
+  const contentUrl = images.contentUrl || process.env.CONTENT_IMAGE_URL;
+  const footerUrl = images.footerUrl || process.env.FOOTER_IMAGE_URL;
+
   return `
 <!DOCTYPE html>
 <html lang="es">
@@ -34,6 +76,8 @@ const getVerificationEmailTemplate = (verificationLink, username) => {
             font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
             background-color: #f5f5f7;
             padding: 20px;
+            color: #333;
+            line-height: 1.6;
         }
         .email-container {
             max-width: 600px;
@@ -43,22 +87,11 @@ const getVerificationEmailTemplate = (verificationLink, username) => {
             overflow: hidden;
             box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
         }
-        .header {
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            padding: 40px 30px;
-            text-align: center;
-        }
-        .logo {
-            font-size: 32px;
-            font-weight: bold;
-            color: #ffffff;
-            letter-spacing: 2px;
-            margin-bottom: 10px;
-        }
-        .tagline {
-            color: rgba(255, 255, 255, 0.9);
-            font-size: 14px;
-            font-weight: 300;
+        .header-image {
+            width: 100%;
+            max-height: 200px;
+            object-fit: cover;
+            object-fit: cover;
         }
         .content {
             padding: 40px 30px;
@@ -68,90 +101,88 @@ const getVerificationEmailTemplate = (verificationLink, username) => {
             font-weight: 600;
             color: #1d1d1f;
             margin-bottom: 20px;
+            text-align: center;
+        }
+        .welcome-text {
+            font-size: 18px;
+            color: #333;
+            margin-bottom: 20px;
+            text-align: center;
         }
         .message {
             font-size: 16px;
             line-height: 1.6;
-            color: #6e6e73;
-            margin-bottom: 30px;
+            color: #555;
+            margin-bottom: 20px;
+        }
+        .content-image {
+            width: 100%;
+            max-width: 400px;
+            margin: 20px auto;
+            display: block;
+            border-radius: 12px;
         }
         .button-container {
             text-align: center;
-            margin: 40px 0;
+            margin: 30px 0;
         }
         .verify-button {
             display: inline-block;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            background: linear-gradient(135deg, #4a6cf7 0%, #6a11cb 100%);
             color: #ffffff;
             text-decoration: none;
-            padding: 16px 48px;
-            border-radius: 12px;
+            padding: 16px 40px;
+            border-radius: 30px;
             font-size: 16px;
             font-weight: 600;
-            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
-            transition: transform 0.2s;
+            box-shadow: 0 4px 12px rgba(106, 17, 203, 0.3);
+            transition: all 0.3s ease;
         }
         .verify-button:hover {
             transform: translateY(-2px);
-            box-shadow: 0 6px 16px rgba(102, 126, 234, 0.5);
-        }
-        .link-fallback {
-            margin-top: 20px;
-            padding: 20px;
-            background-color: #f5f5f7;
-            border-radius: 8px;
-            font-size: 12px;
-            color: #6e6e73;
-            word-break: break-all;
-        }
-        .security-note {
-            margin-top: 30px;
-            padding: 20px;
-            background-color: #fff9e6;
-            border-left: 4px solid #ffc107;
-            border-radius: 4px;
-        }
-        .security-note-title {
-            font-weight: 600;
-            color: #1d1d1f;
-            margin-bottom: 8px;
-            font-size: 14px;
-        }
-        .security-note-text {
-            font-size: 13px;
-            color: #6e6e73;
-            line-height: 1.5;
+            box-shadow: 0 6px 16px rgba(106, 17, 203, 0.4);
         }
         .footer {
-            background-color: #f5f5f7;
+            background-color: #f8f9fa;
             padding: 30px;
             text-align: center;
             border-top: 1px solid #e5e5e7;
         }
+        .footer-logo {
+            width: 120px;
+            margin-bottom: 20px;
+        }
         .footer-text {
-            font-size: 12px;
+            font-size: 13px;
             color: #6e6e73;
             line-height: 1.6;
             margin-bottom: 10px;
         }
         .footer-link {
-            color: #667eea;
+            color: #4a6cf7;
             text-decoration: none;
+            font-weight: 500;
         }
-        .divider {
-            height: 1px;
-            background-color: #e5e5e7;
-            margin: 30px 0;
+        .conditions {
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 1px solid #e5e5e7;
+            font-size: 12px;
+            color: #86868b;
+            line-height: 1.5;
         }
         @media only screen and (max-width: 600px) {
             .content {
-                padding: 30px 20px;
+                padding: 25px 20px;
             }
-            .header {
-                padding: 30px 20px;
+            .greeting {
+                font-size: 22px;
+            }
+            .welcome-text {
+                font-size: 16px;
             }
             .verify-button {
-                padding: 14px 36px;
+                padding: 14px 30px;
                 font-size: 15px;
             }
         }
@@ -159,52 +190,56 @@ const getVerificationEmailTemplate = (verificationLink, username) => {
 </head>
 <body>
     <div class="email-container">
-        <div class="header">
-            <div class="logo">ZYRA</div>
-            <div class="tagline">Tu billetera digital inteligente</div>
-        </div>
+        <!-- Banner Image -->
+        <img src="cid:banner" alt="Bienvenido a Zyra" class="header-image">
         
         <div class="content">
-            <div class="greeting">¡Hola${username ? ` ${username}` : ''}!</div>
+            <h1 class="greeting">¡Bienvenido a Zyra!</h1>
+            <p class="welcome-text">Gracias por registrarte en nuestra plataforma</p>
             
-            <div class="message">
-                Gracias por unirte a Zyra. Estamos emocionados de tenerte como parte de nuestra comunidad financiera.
-            </div>
+            <p class="message">
+                Estamos emocionados de tenerte como parte de nuestra comunidad financiera. 
+                Para comenzar a disfrutar de todos los beneficios, por favor verifica tu dirección de correo electrónico.
+            </p>
             
-            <div class="message">
-                Para completar tu registro y comenzar a gestionar tu dinero de forma segura, por favor verifica tu dirección de correo electrónico haciendo clic en el botón de abajo.
-            </div>
+            <!-- Content Image -->
+            <img src="cid:content" alt="Mejora tu experiencia financiera" class="content-image">
+            
+            <p class="message">
+                Al verificar tu cuenta, podrás:
+            </p>
+            <ul style="margin: 20px 0; padding-left: 25px; color: #555;">
+                <li style="margin-bottom: 10px;">Acceder a todas las funcionalidades de Zyra</li>
+                <li style="margin-bottom: 10px;">Realizar transacciones de forma segura</li>
+                <li style="margin-bottom: 10px;">Recibir actualizaciones y ofertas exclusivas</li>
+                <li>Gestionar tus finanzas de manera inteligente</li>
+            </ul>
             
             <div class="button-container">
-                <a href="${verificationLink}" class="verify-button">Verificar mi correo electrónico</a>
+                <a href="${verificationLink}" class="verify-button">Verificar mi correo</a>
             </div>
             
-            <div class="link-fallback">
-                Si el botón no funciona, copia y pega este enlace en tu navegador:<br>
-                ${verificationLink}
-            </div>
-            
-            <div class="security-note">
-                <div class="security-note-title">🔒 Seguridad</div>
-                <div class="security-note-text">
-                    Este enlace expirará en 24 horas por tu seguridad. Si no solicitaste esta cuenta, puedes ignorar este correo.
-                </div>
-            </div>
+            <p style="font-size: 14px; color: #666; text-align: center; margin-top: 30px;">
+                Si no has creado una cuenta en Zyra, puedes ignorar este mensaje.
+            </p>
         </div>
         
-        <div class="divider"></div>
-        
         <div class="footer">
-            <div class="footer-text">
-                Este es un correo automático de <strong>Zyra</strong>. Por favor, no respondas a este mensaje.
-            </div>
-            <div class="footer-text">
-                Si tienes alguna pregunta, visita nuestro 
-                <a href="#" class="footer-link">centro de ayuda</a> o 
-                <a href="#" class="footer-link">contáctanos</a>.
-            </div>
-            <div class="footer-text" style="margin-top: 20px; font-size: 11px; color: #86868b;">
-                © ${new Date().getFullYear()} Zyra. Todos los derechos reservados.
+            <img src="cid:footer" alt="Logo de Zyra" class="footer-logo">
+            <p class="footer-text">
+                Zyra - Tu billetera digital inteligente<br>
+                Gestiona tu dinero de forma fácil y segura
+            </p>
+            <p class="footer-text" style="margin-top: 20px;">
+                <a href="#" class="footer-link">Ayuda</a> | 
+                <a href="#" class="footer-link">Soporte</a> | 
+                <a href="#" class="footer-link">Contáctanos</a>
+            </p>
+            <div class="conditions">
+                © ${new Date().getFullYear()} Zyra. Todos los derechos reservados.<br>
+                Este es un correo automático, por favor no respondas a este mensaje.<br>
+                Para más información, consulta nuestros <a href="#" style="color: #4a6cf7; text-decoration: none;">Términos de Uso</a> y 
+                <a href="#" style="color: #4a6cf7; text-decoration: none;">Política de Privacidad</a>.
             </div>
         </div>
     </div>
@@ -213,12 +248,32 @@ const getVerificationEmailTemplate = (verificationLink, username) => {
   `;
 };
 
+// Función para descargar una imagen como buffer
+async function downloadImage(url) {
+  try {
+    console.log(`Descargando imagen desde: ${url}`);
+    const response = await fetch(url);
+    if (!response.ok) {
+      throw new Error(`HTTP error! status: ${response.status} - ${response.statusText}`);
+    }
+    const buffer = await response.buffer();
+    if (!buffer || buffer.length === 0) {
+      throw new Error('La imagen se descargó pero está vacía');
+    }
+    console.log(`Imagen descargada correctamente, tamaño: ${buffer.length} bytes`);
+    return buffer;
+  } catch (error) {
+    console.error(`Error al descargar la imagen (${url}):`, error.message);
+    throw error; // Re-lanzar el error para manejarlo en el contexto de envío de correo
+  }
+}
+
 // Cloud Function que se dispara cuando se crea un nuevo usuario
 exports.sendVerificationEmail = functions.auth.user().onCreate(async (user) => {
   try {
     // Generar el enlace de verificación
     const actionCodeSettings = {
-      url: 'https://zyra-873d8.web.app/email-verified', // URL de tu app web de Firebase
+      url: 'https://zyra-873d8.web.app/email-verified',
       handleCodeInApp: false,
     };
 
@@ -235,24 +290,123 @@ exports.sendVerificationEmail = functions.auth.user().onCreate(async (user) => {
       console.log('Error obteniendo username:', error);
     }
 
-    // Configurar el email
+    // URLs de las imágenes en Cloudinary
+    const bannerUrl = 'https://res.cloudinary.com/di5qdlgr7/image/upload/v1764960567/bannerzyra1_zpokp3.png';
+    const contentUrl = 'https://res.cloudinary.com/di5qdlgr7/image/upload/v1764960675/zyramejora_zq3rbu.png';
+    const footerUrl = 'https://res.cloudinary.com/di5qdlgr7/image/upload/v1764960650/Image_pvhir5.png';
+    
+    // Verificar que las URLs sean accesibles
+    console.log('Verificando URLs de imágenes:');
+    console.log('- Banner URL:', bannerUrl);
+    console.log('- Content URL:', contentUrl);
+    console.log('- Footer URL:', footerUrl);
+
+    // Descargar las imágenes primero
+    console.log('Descargando imágenes...');
+    let attachments = [];
+    
+    try {
+      // Intentar descargar cada imagen y manejarlas individualmente
+      const [banner, content, footer] = await Promise.allSettled([
+        downloadImage(bannerUrl).catch(e => {
+          console.error('Error con banner:', e.message);
+          return null;
+        }),
+        downloadImage(contentUrl).catch(e => {
+          console.error('Error con content:', e.message);
+          return null;
+        }),
+        downloadImage(footerUrl).catch(e => {
+          console.error('Error con footer:', e.message);
+          return null;
+        })
+      ]);
+      
+      // Solo agregar las imágenes que se descargaron correctamente
+      if (banner.status === 'fulfilled' && banner.value) {
+        attachments.push({
+          filename: 'banner.png',
+          content: banner.value,
+          cid: 'banner',
+          contentDisposition: 'inline'
+        });
+      }
+      
+      if (content.status === 'fulfilled' && content.value) {
+        attachments.push({
+          filename: 'content.png',
+          content: content.value,
+          cid: 'content',
+          contentDisposition: 'inline'
+        });
+      }
+      
+      if (footer.status === 'fulfilled' && footer.value) {
+        attachments.push({
+          filename: 'footer.png',
+          content: footer.value,
+          cid: 'footer',
+          contentDisposition: 'inline'
+        });
+      }
+      
+      console.log(`Imágenes listas para adjuntar: ${attachments.length}/3`);
+    } catch (error) {
+      console.error('Error al procesar las imágenes:', error);
+      // Continuar sin adjuntos si hay un error
+    }
+    
+    // Configuración del correo
     const mailOptions = {
-      from: `"Zyra" <${functions.config().gmail?.email || process.env.GMAIL_EMAIL}>`,
+      from: `"Zyra" <${process.env.GMAIL_EMAIL}>`,
       to: user.email,
-      subject: 'Verifica tu cuenta de Zyra - Tu billetera digital',
-      html: getVerificationEmailTemplate(link, username),
+      subject: '¡Bienvenido a Zyra - Verifica tu cuenta!',
+      html: getVerificationEmailTemplate(link, username, {
+        bannerUrl: attachments.some(a => a.cid === 'banner') ? 'cid:banner' : '',
+        contentUrl: attachments.some(a => a.cid === 'content') ? 'cid:content' : '',
+        footerUrl: attachments.some(a => a.cid === 'footer') ? 'cid:footer' : ''
+      }),
+      attachments: attachments,
       // Configuraciones importantes para evitar spam
       headers: {
         'X-Priority': '1',
         'X-MSMail-Priority': 'High',
         'Importance': 'high',
-        'List-Unsubscribe': '<mailto:unsubscribe@tu-dominio.com>',
+        'List-Unsubscribe': '<mailto:soporte@zyra.com>',
       },
+      // Configuración adicional para mejorar la entrega
+      dsn: {
+        id: new Date().getTime().toString(),
+        return: 'headers',
+        notify: ['failure', 'delay'],
+        recipient: process.env.GMAIL_EMAIL
+      },
+      // Configuración de reintentos
+      maxRetries: 3,
+      retryDelay: 5000, // 5 segundos entre reintentos
     };
 
-    // Enviar el email
-    await transporter.sendMail(mailOptions);
-    console.log(`Email de verificación enviado a: ${user.email}`);
+    // Enviar el email con manejo de reintentos
+    let retries = 0;
+    const maxRetries = 3;
+    
+    while (retries < maxRetries) {
+      try {
+        await transporter.sendMail(mailOptions);
+        console.log(`Email de verificación enviado a: ${user.email}`);
+        break;
+      } catch (error) {
+        retries++;
+        console.error(`Error al enviar el correo (intento ${retries}/${maxRetries}):`, error);
+        
+        if (retries === maxRetries) {
+          throw error; // Lanzar el error después del último intento
+        }
+        
+        // Esperar antes de reintentar
+        await new Promise(resolve => setTimeout(resolve, 5000));
+      }
+    }
     
     return null;
   } catch (error) {

@@ -45,9 +45,7 @@ struct PrimaryButton: View {
             }
         }
         .foregroundColor(.white)
-        .frame(height: size.height)
-        .frame(maxWidth: isFullWidth ? .infinity : nil)
-        .padding(.horizontal, Spacing.medium)
+        .frame(width: 193, height: 63)
         .background(
             Group {
                 if useGradient {
@@ -74,10 +72,10 @@ struct PrimaryButton: View {
             buttonContent
         }
         .disabled(!isEnabled || isLoading)
+        .frame(maxWidth: .infinity)
     }
 }
 
-// MARK: - Preview
 struct PrimaryButton_Previews: PreviewProvider {
     static var previews: some View {
         VStack(spacing: Spacing.medium) {

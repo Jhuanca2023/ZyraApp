@@ -6,7 +6,7 @@ struct FloatingTabBarView: View {
     var body: some View {
         ZStack {
             
-            // Pantallas según el tab seleccionado
+            
             Group {
                 switch selectedTab {
                 case 0:
@@ -15,20 +15,20 @@ struct FloatingTabBarView: View {
                     CategoriasView()
                 case 2:
                     NotificationsView()
-                // case 3:
-                //     SettingsView()
+                case 3:
+                    SettingsView()
                 default:
                     DashboardView()
                 }
             }
             
-            // Floating Tab Bar
+            
             VStack {
                 Spacer()
                 
                 HStack {
                     TabBarButton(
-                        icon: "wallet.pass.fill",
+                        iconType: .wallet,
                         index: 0,
                         selectedTab: $selectedTab
                     )
@@ -36,7 +36,7 @@ struct FloatingTabBarView: View {
                     Spacer()
                     
                     TabBarButton(
-                        icon: "creditcard.fill",
+                        iconType: .chart,
                         index: 1,
                         selectedTab: $selectedTab
                     )
@@ -44,7 +44,7 @@ struct FloatingTabBarView: View {
                     Spacer()
                     
                     TabBarButton(
-                        icon: "bell.fill",
+                        iconType: .bell,
                         index: 2,
                         selectedTab: $selectedTab
                     )
@@ -52,14 +52,14 @@ struct FloatingTabBarView: View {
                     Spacer()
                     
                     TabBarButton(
-                        icon: "slider.horizontal.3",
+                        iconType: .settings,
                         index: 3,
                         selectedTab: $selectedTab
                     )
                 }
                 .padding(.horizontal, 30)
                 .padding(.vertical, 12)
-                .background(.ultraThinMaterial)
+                .background(Color(hex: "#2F1155"))
                 .cornerRadius(30)
                 .padding(.bottom, 20)
                 .padding(.horizontal, 20)

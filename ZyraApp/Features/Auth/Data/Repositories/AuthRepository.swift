@@ -76,4 +76,16 @@ final class AuthRepository: AuthRepositoryProtocol {
     func signOut() throws {
         try auth.signOut()
     }
+    
+    func deleteAccount() async throws {
+        guard let user = auth.currentUser else {
+            throw NSError(domain: "AuthError", code: 0, userInfo: [NSLocalizedDescriptionKey: "No hay usuario autenticado"])
+        }
+        
+        // eliminar
+        try await db.collection("users").document(user.uid).delete()
+        
+        
+        try await user.delete()
+    }
 }

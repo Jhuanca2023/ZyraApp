@@ -1,42 +1,63 @@
 import SwiftUI
 
 final class AuthCoordinator: ObservableObject {
-    // Estados de navegación
+   
     @Published var showOnboarding = true
     @Published var isAuthenticated = false
     @Published var showLogin = true
     @Published var showSuccessModal = false
     
-    // Callback para cuando la autenticación es exitosa
+    
     var onAuthSuccess: (() -> Void)?
     
-    // Navegación
+    
     @Published var path = NavigationPath()
     
-    // MARK: - Navegación Pública
+    private let authRepository = AuthRepository()
     
-    /// Saltar el onboarding y mostrar el login
+    
+    private let sessionPersistentKey = "isSessionPersistent"
+    
+    init() {
+       
+        checkPersistedSession()
+    }
+    
+    
+    
+    var isSessionPersistent: Bool {
+        get { UserDefaults.standard.bool(forKey: sessionPersistentKey) }
+        set { UserDefaults.standard.set(newValue, forKey: sessionPersistentKey) }
+    }
+    
+    func checkPersistedSession() {
+        if isSessionPersistent && authRepository.currentUser != nil {
+            isAuthenticated = true
+            showOnboarding = false
+        }
+    }
+    
     func skipOnboarding() {
         withAnimation {
             showOnboarding = false
         }
     }
     
-    /// Navegar a la pantalla de registro
+    
     func showSignUp() {
         withAnimation {
             showLogin = false
         }
     }
     
-    /// Navegar a la pantalla de login
+    
     func navigateToLogin() {
         withAnimation {
             showLogin = true
         }
     }
     
-    /// Manejar inicio de sesión exitoso
+    
     func handleAuthSuccess() {
         withAnimation {
             isAuthenticated = true
@@ -46,13 +67,41 @@ final class AuthCoordinator: ObservableObject {
     
     /// Cerrar sesión
     func logout() {
-        withAnimation {
-            isAuthenticated = false
-            path.removeLast(path.count)
+        do {
+            try authRepository.signOut()
+            
+           
+            isSessionPersistent = false
+            
+            withAnimation {
+                isAuthenticated = false
+                showOnboarding = false
+                showLogin = true
+                path.removeLast(path.count)
+            }
+        } catch {
+            print("Error al cerrar sesión: \(error.localizedDescription)")
         }
     }
     
-    /// Cerrar el modal de éxito
+   
+    func deleteAccount() async throws {
+        try await authRepository.deleteAccount()
+        
+       
+        isSessionPersistent = false
+        
+        await MainActor.run {
+            withAnimation {
+                isAuthenticated = false
+                showOnboarding = false
+                showLogin = true
+                path.removeLast(path.count)
+            }
+        }
+    }
+    
+    
     func dismissSuccessModal() {
         showSuccessModal = false
     }

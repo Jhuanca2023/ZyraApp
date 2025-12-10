@@ -1,22 +1,29 @@
 import SwiftUI
 
 struct AvatarView: View {
-    
     let name: String?
     let email: String
     let photoURL: String?
     let size: CGFloat
     
-    var initial: String {
-        if let name = name, !name.isEmpty {
-            return String(name.prefix(1)).uppercased()
+   
+    var initials: String {
+        guard let name = name, !name.isEmpty else {
+            return String(email.prefix(1)).uppercased()
         }
-        return String(email.prefix(1)).uppercased()
+        
+        let words = name.split(separator: " ")
+        if words.count >= 2 {
+            
+            return "\(words[0].prefix(1))\(words[1].prefix(1))".uppercased()
+        } else {
+            
+            return String(name.prefix(2)).uppercased()
+        }
     }
     
     var body: some View {
-        
-        // 1️⃣ Si existe photoURL: cargar foto real
+       
         if let urlString = photoURL,
            let url = URL(string: urlString) {
             
@@ -26,34 +33,35 @@ struct AvatarView: View {
                     .frame(width: size, height: size)
                     .clipShape(Circle())
             } placeholder: {
-                Image("robot")
-                    .resizable()
-                    .scaledToFill()
-                    .frame(width: size, height: size)
-                    .clipShape(Circle())
+               
+                initialsView
             }
-            
         }
-        // 2️⃣ Si NO hay photoURL y NO hay name → mostrar imagen “p”
-        else if name == nil || name?.isEmpty == true {
-            
-            Image("robot")
-                .resizable()
-                .scaledToFill()
-                .frame(width: size, height: size)
-                .clipShape(Circle())
-        }
-        // 3️⃣ Si NO hay foto pero SÍ hay nombre → mostrar letra
+        
         else {
-            ZStack {
-                Circle()
-                    .fill(Color.purple.opacity(0.2))
-                
-                Text(initial)
-                    .font(.system(size: size * 0.45, weight: .bold))
-                    .foregroundColor(.purple)
-            }
-            .frame(width: size, height: size)
+            initialsView
         }
+    }
+    
+    
+    var initialsView: some View {
+        ZStack {
+            Circle()
+                .fill(
+                    LinearGradient(
+                        colors: [
+                            Color(hex: "#45197D"),
+                            Color(hex: "#5B259F")
+                        ],
+                        startPoint: .topLeading,
+                        endPoint: .bottomTrailing
+                    )
+                )
+            
+            Text(initials)
+                .font(.system(size: size * 0.4, weight: .bold))
+                .foregroundColor(.white)
+        }
+        .frame(width: size, height: size)
     }
 }

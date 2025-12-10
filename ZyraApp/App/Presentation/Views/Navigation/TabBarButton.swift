@@ -1,7 +1,14 @@
 import SwiftUI
 
+enum TabBarIconType {
+    case wallet
+    case chart
+    case bell
+    case settings
+}
+
 struct TabBarButton: View {
-    let icon: String
+    let iconType: TabBarIconType
     let index: Int
     @Binding var selectedTab: Int
     
@@ -9,10 +16,20 @@ struct TabBarButton: View {
         Button {
             selectedTab = index
         } label: {
-            Image(systemName: icon)
-                .font(.system(size: 22, weight: .semibold))
-                .foregroundColor(selectedTab == index ? Color("ComplementaryColor") : .gray)
-                .padding(15)
+            Group {
+                switch iconType {
+                case .wallet:
+                    WalletIcon()
+                case .chart:
+                    ChartIcon()
+                case .bell:
+                    BellIcon()
+                case .settings:
+                    SettingsIcon()
+                }
+            }
+            .opacity(selectedTab == index ? 1.0 : 0.6)
+            .padding(15)
         }
     }
 }
