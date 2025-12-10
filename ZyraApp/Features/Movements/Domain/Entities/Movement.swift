@@ -32,6 +32,7 @@ struct Movement: Identifiable, Codable {
     let category: String
     let categoryIcon: String
     let date: Date
+    let cardId: String
     
     init(
         id: String = UUID().uuidString,
@@ -41,7 +42,8 @@ struct Movement: Identifiable, Codable {
         amount: Double,
         category: String,
         categoryIcon: String = "💰",
-        date: Date = Date()
+        date: Date = Date(),
+        cardId: String = "default"
     ) {
         self.id = id
         self.userId = userId
@@ -51,5 +53,6 @@ struct Movement: Identifiable, Codable {
         self.category = category
         self.categoryIcon = categoryIcon
         self.date = date
+        self.cardId = cardId
     }
 }

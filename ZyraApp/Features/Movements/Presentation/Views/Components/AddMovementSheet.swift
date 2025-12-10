@@ -218,5 +218,5 @@ struct AddMovementSheet: View {
 }
 
 #Preview {
-    AddMovementSheet(viewModel: MovementsViewModel.mock())
+    AddMovementSheet(viewModel: MovementsViewModel())
 }
