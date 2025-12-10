@@ -85,10 +85,14 @@ struct ProfileView: View {
                                 
                                 Divider()
                                 
+                                
+                                // Wallet feature deleted
+                                /*
                                 SimpleSettingsRow(
                                     title: "Tu Cartera",
                                     destination: AnyView(WalletView())
                                 )
+                                */
                                 
                                 Divider()
                                 

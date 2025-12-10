@@ -1,51 +1,44 @@
 import Foundation
 import FirebaseFirestore
+import FirebaseAuth
 
 class CardsRepository {
     private let db = Firestore.firestore()
-    private let collection = "cards"
     
-    func fetchCards(for userId: String) async throws -> [CardModel] {
-        let snapshot = try await db.collection(collection)
-            .whereField("userId", isEqualTo: userId)
+    func addCard(card: Card) async throws -> String {
+        guard let userId = Auth.auth().currentUser?.uid else {
+            throw NSError(domain: "CardsRepository", code: 401, userInfo: [NSLocalizedDescriptionKey: "Usuario no autenticado"])
+        }
+        
+        var newCard = card
+        newCard.userId = userId
+        
+        let docRef = try db.collection("users").document(userId).collection("cards").addDocument(from: newCard)
+        return docRef.documentID
+    }
+    
+    func getCards(userId: String) async throws -> [Card] {
+        let snapshot = try await db.collection("users").document(userId).collection("cards")
             .order(by: "createdAt", descending: true)
             .getDocuments()
         
-        return snapshot.documents.compactMap { doc in
-            CardModel.fromDictionary(doc.data(), id: doc.documentID)
+        return snapshot.documents.compactMap { document in
+            try? document.data(as: Card.self)
         }
     }
     
-    func addCard(_ card: CardModel) async throws {
-        let docRef = db.collection(collection).document(card.id)
-        try await docRef.setData(card.toDictionary())
+    func deleteCard(userId: String, cardId: String) async throws {
+        try await db.collection("users").document(userId).collection("cards").document(cardId).delete()
     }
     
-    func updateBalance(cardId: String, newBalance: Double) async throws {
-        let docRef = db.collection(collection).document(cardId)
-        try await docRef.updateData(["balance": newBalance])
+    func updateCardBalance(userId: String, cardId: String, balance: Double) async throws {
+        try await db.collection("users").document(userId).collection("cards").document(cardId).updateData([
+            "balance": balance
+        ])
     }
     
-    func deleteCard(_ cardId: String) async throws {
-        try await db.collection(collection).document(cardId).delete()
-    }
-    
-    // Para establecer una tarjeta como predeterminada y quitar la anterior
-    func setAsDefault(cardId: String, userId: String) async throws {
-        let batch = db.batch()
-        
-        // 1. Buscar tarjetas del usuario
-        let snapshot = try await db.collection(collection)
-            .whereField("userId", isEqualTo: userId)
-            .getDocuments()
-        
-        // 2. Actualizar todas a false excepto la elegida
-        for doc in snapshot.documents {
-            let ref = db.collection(collection).document(doc.documentID)
-            let isTarget = doc.documentID == cardId
-            batch.updateData(["isDefault": isTarget], forDocument: ref)
-        }
-        
-        try await batch.commit()
+    func getCard(userId: String, cardId: String) async throws -> Card? {
+        let document = try await db.collection("users").document(userId).collection("cards").document(cardId).getDocument()
+        return try? document.data(as: Card.self)
     }
 }

@@ -1,115 +1,280 @@
 import SwiftUI
 
 struct WalletView: View {
-    @StateObject private var viewModel = WalletViewModel()
-    @Environment(\.dismiss) var dismiss
+    @StateObject private var viewModel = CardsViewModel()
+    @Environment(\.dismiss) private var dismiss
     
     var body: some View {
-        NavigationStack {
-            ZStack {
-                Color(.systemGray6)
-                    .ignoresSafeArea()
+        ZStack {
+            Color(.systemGray6)
+                .ignoresSafeArea()
+            
+            VStack(spacing: 0) {
+                // Header
+                HStack {
+                    BackButton(action: {
+                        dismiss()
+                    })
+                    
+                    Spacer()
+                    
+                    Text("Cartera")
+                        .font(.system(size: 24, weight: .bold))
+                        .foregroundColor(.black)
+                    
+                    Spacer()
+                    
+                   
+                    Color.clear.frame(width: 36, height: 36)
+                }
+                .padding(.horizontal, 20)
+                .padding(.top, 20)
+                .padding(.bottom, 30)
                 
-                VStack(spacing: 20) {
-                    
-                    HStack {
-                        BackButton(action: {
-                            dismiss()
-                        })
-                        Spacer()
-                        Text("Tu Cartera")
-                            .font(.system(size: 20, weight: .bold))
-                            .foregroundColor(Color(hex: "#1F1F39"))
-                        Spacer()
-                        
-                        NavigationLink(destination: AddCardIntroView()) {
-                            Image(systemName: "plus")
-                                .font(.system(size: 20, weight: .bold))
-                                .foregroundColor(Color(hex: "#5B259F"))
-                        }
-                    }
-                    .padding(.horizontal)
-                    .padding(.top, 10)
-                    
-                    if viewModel.isLoading {
-                        Spacer()
-                        ProgressView()
-                        Spacer()
-                    } else if viewModel.cards.isEmpty {
-                        Spacer()
-                        VStack(spacing: 15) {
-                            Image(systemName: "creditcard.trianglebadge.exclamationmark")
-                                .font(.system(size: 50))
-                                .foregroundColor(.gray)
-                            Text("No tienes tarjetas guardadas")
-                                .font(.headline)
-                                .foregroundColor(.gray)
-                        }
-                        Spacer()
-                    } else {
-                        ScrollView {
-                            VStack(spacing: 15) {
-                                ForEach(viewModel.cards) { card in
-                                    Button(action: {
-                                        viewModel.setActiveCard(card.id)
-                                    }) {
-                                        HStack {
-                                           
-                                            RoundedRectangle(cornerRadius: 8)
-                                                .fill(card.colorValue)
-                                                .frame(width: 50, height: 35)
-                                                .overlay(
-                                                    Text("VISA")
-                                                        .font(.system(size: 8, weight: .bold))
-                                                        .foregroundColor(.white)
-                                                )
-                                            
-                                            VStack(alignment: .leading, spacing: 4) {
-                                                Text(card.holderName)
-                                                    .font(.system(size: 16, weight: .semibold))
-                                                    .foregroundColor(.black)
-                                                Text("**** **** **** \(card.lastFourDigits)")
-                                                    .font(.system(size: 14))
-                                                    .foregroundColor(.gray)
-                                            }
-                                            
-                                            Spacer()
-                                            
-                                            if viewModel.activeCardId == card.id {
-                                                Image(systemName: "checkmark.circle.fill")
-                                                    .foregroundColor(Color(hex: "#5B259F"))
-                                                    .font(.system(size: 20))
-                                            } else {
-                                                Image(systemName: "circle")
-                                                    .foregroundColor(.gray)
-                                                    .font(.system(size: 20))
-                                            }
-                                        }
-                                        .padding()
-                                        .background(Color.white)
-                                        .cornerRadius(16)
-                                        .shadow(color: .black.opacity(0.05), radius: 5, x: 0, y: 2)
-                                        .overlay(
-                                            RoundedRectangle(cornerRadius: 16)
-                                                .stroke(viewModel.activeCardId == card.id ? Color(hex: "#5B259F") : Color.clear, lineWidth: 2)
-                                        )
-                                    }
-                                }
-                            }
-                            .padding(.horizontal)
-                            .padding(.top, 10)
-                        }
-                    }
+                
+                if viewModel.isLoading {
+                    Spacer()
+                    ProgressView()
+                        .tint(Color(hex: "#45197D"))
+                    Spacer()
+                } else if viewModel.cards.isEmpty {
+                    emptyStateView
+                } else {
+                    cardsListView
                 }
             }
-            .navigationBarHidden(true)
-            .onAppear {
-                viewModel.fetchCards()
+        }
+        .navigationBarHidden(true)
+        .onAppear {
+            Task {
+                await viewModel.fetchCards()
             }
         }
+        .refreshable {
+            await viewModel.fetchCards()
+        }
+    }
+    
+    private var emptyStateView: some View {
+        VStack(spacing: 20) {
+            Spacer()
+            
+            ZStack {
+                Circle()
+                    .fill(Color.white)
+                    .frame(width: 120, height: 120)
+                    .shadow(color: Color.black.opacity(0.1), radius: 20, x: 0, y: 10)
+                
+                Image(systemName: "creditcard")
+                    .font(.system(size: 50))
+                    .foregroundColor(Color(hex: "#45197D").opacity(0.3))
+            }
+            
+            Text("No tienes tarjetas")
+                .font(.system(size: 24, weight: .bold))
+                .foregroundColor(.black)
+            
+            Text("Agrega una tarjeta para empezar\na gestionar tu cartera")
+                .font(.system(size: 16))
+                .foregroundColor(.gray)
+                .multilineTextAlignment(.center)
+                .padding(.horizontal, 40)
+            
+            NavigationLink(destination: AddCardIntroView()) {
+                Text("Agregar Tarjeta")
+                    .font(.system(size: 18, weight: .semibold))
+                    .foregroundColor(.white)
+                    .frame(maxWidth: 280)
+                    .frame(height: 56)
+                    .background(
+                        LinearGradient(
+                            colors: [
+                                Color(hex: "#5B259F"),
+                                Color(hex: "#7B3FBF")
+                            ],
+                            startPoint: .leading,
+                            endPoint: .trailing
+                        )
+                    )
+                    .cornerRadius(28)
+            }
+            .padding(.top, 20)
+            
+            Spacer()
+        }
+    }
+    
+    private var cardsListView: some View {
+        ScrollView(showsIndicators: false) {
+            VStack(spacing: 20) {
+                
+                totalBalanceCard
+                
+                
+                HStack {
+                    Text("Mis Tarjetas")
+                        .font(.system(size: 20, weight: .bold))
+                        .foregroundColor(.black)
+                    
+                    Spacer()
+                    
+                    Text("\(viewModel.cards.count) tarjeta\(viewModel.cards.count == 1 ? "" : "s")")
+                        .font(.system(size: 14))
+                        .foregroundColor(.gray)
+                }
+                .padding(.horizontal, 20)
+                .padding(.top, 10)
+                
+                // Cards list
+                ForEach(viewModel.cards) { card in
+                    NavigationLink(destination: CardDetailsView(card: card)) {
+                        CardRowView(card: card)
+                    }
+                    .buttonStyle(PlainButtonStyle())
+                }
+                
+                // Add card button
+                NavigationLink(destination: AddCardIntroView()) {
+                    HStack {
+                        Image(systemName: "plus.circle.fill")
+                            .font(.system(size: 24))
+                            .foregroundColor(Color(hex: "#5B259F"))
+                        
+                        Text("Agregar nueva tarjeta")
+                            .font(.system(size: 16, weight: .semibold))
+                            .foregroundColor(Color(hex: "#5B259F"))
+                        
+                        Spacer()
+                    }
+                    .padding(20)
+                    .background(Color.white)
+                    .cornerRadius(20)
+                    .overlay(
+                        RoundedRectangle(cornerRadius: 20)
+                            .stroke(Color(hex: "#5B259F").opacity(0.3), lineWidth: 2)
+                            .strokeBorder(style: StrokeStyle(lineWidth: 2, dash: [8, 4]))
+                    )
+                    .padding(.horizontal, 20)
+                }
+                .padding(.top, 10)
+            }
+            .padding(.bottom, 40)
+        }
+    }
+    
+    private var totalBalanceCard: some View {
+        ZStack {
+            RoundedRectangle(cornerRadius: 30)
+                .fill(
+                    LinearGradient(
+                        colors: [
+                            Color(hex: "#45197D"),
+                            Color(hex: "#5B259F")
+                        ],
+                        startPoint: .topLeading,
+                        endPoint: .bottomTrailing
+                    )
+                )
+                .frame(height: 160)
+            
+            VStack(spacing: 12) {
+                Text("Balance Total")
+                    .font(.system(size: 16, weight: .medium))
+                    .foregroundColor(.white.opacity(0.8))
+                
+                Text(formatTotalBalance())
+                    .font(.system(size: 42, weight: .bold))
+                    .foregroundColor(.white)
+                
+                HStack(spacing: 20) {
+                    HStack(spacing: 6) {
+                        Image(systemName: "creditcard.fill")
+                            .font(.system(size: 14))
+                        Text("\(viewModel.cards.count)")
+                            .font(.system(size: 14, weight: .semibold))
+                    }
+                    .foregroundColor(.white.opacity(0.9))
+                    
+                    Circle()
+                        .fill(Color.white.opacity(0.5))
+                        .frame(width: 4, height: 4)
+                    
+                    Text("Cartera Activa")
+                        .font(.system(size: 14, weight: .medium))
+                        .foregroundColor(.white.opacity(0.9))
+                }
+            }
+        }
+        .padding(.horizontal, 20)
+        .padding(.top, 10)
+    }
+    
+    private func formatTotalBalance() -> String {
+        let total = viewModel.cards.reduce(0.0) { $0 + $1.balance }
+        return String(format: "$%.2f", total)
+    }
+}
+
+// MARK: - Card Row View
+struct CardRowView: View {
+    let card: Card
+    
+    var body: some View {
+        HStack(spacing: 16) {
+            // Card icon/gradient circle
+            ZStack {
+                Circle()
+                    .fill(
+                        LinearGradient(
+                            colors: [
+                                Color(hex: "#5B259F"),
+                                Color(hex: "#7B3FBF")
+                            ],
+                            startPoint: .topLeading,
+                            endPoint: .bottomTrailing
+                        )
+                    )
+                    .frame(width: 60, height: 60)
+                
+                Image(systemName: "creditcard.fill")
+                    .font(.system(size: 24))
+                    .foregroundColor(.white)
+            }
+            
+            // Card info
+            VStack(alignment: .leading, spacing: 6) {
+                Text(card.cardName)
+                    .font(.system(size: 17, weight: .semibold))
+                    .foregroundColor(.black)
+                
+                Text(card.maskedCardNumber)
+                    .font(.system(size: 14))
+                    .foregroundColor(.gray)
+            }
+            
+            Spacer()
+            
+            // Balance
+            VStack(alignment: .trailing, spacing: 4) {
+                Text(card.formattedBalance)
+                    .font(.system(size: 18, weight: .bold))
+                    .foregroundColor(Color(hex: "#45197D"))
+                
+                Image(systemName: "chevron.right")
+                    .font(.system(size: 14))
+                    .foregroundColor(.gray.opacity(0.5))
+            }
+        }
+        .padding(20)
+        .background(Color.white)
+        .cornerRadius(20)
+        .shadow(color: Color.black.opacity(0.05), radius: 10, x: 0, y: 4)
+        .padding(.horizontal, 20)
     }
 }
 
 #Preview {
-    WalletView()
+    NavigationStack {
+        WalletView()
+    }
 }

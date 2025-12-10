@@ -1,126 +1,96 @@
 import SwiftUI
 
 struct CardDetailsView: View {
-    @Environment(\.dismiss) private var dismiss
+    @Environment(\.dismiss) var dismiss
+    @StateObject private var viewModel = CardsViewModel()
     let card: Card
+    @State private var showDeleteAlert = false
     
     var body: some View {
-        ZStack {
-            Color(.systemGray6).ignoresSafeArea()
-            
-            VStack(spacing: 0) {
-                
-                HStack {
-                    BackButton(action: {
-                        dismiss()
-                    })
-                    
-                    Spacer()
+        VStack(spacing: 30) {
+            HStack {
+                Button(action: {
+                    dismiss()
+                }) {
+                    Image(systemName: "chevron.left")
+                        .font(.system(size: 20, weight: .semibold))
+                        .foregroundColor(Color(hex: "#5B259F"))
+                        .frame(width: 40, height: 40)
+                        .background(Color.white)
+                        .clipShape(Circle())
+                        .shadow(color: Color.black.opacity(0.1), radius: 8, x: 0, y: 2)
                 }
-                .padding(.horizontal, 20)
-                .padding(.top, 20)
-                
-                
-                Text("Detalle de tarjeta")
-                    .font(.system(size: 28, weight: .bold))
-                    .foregroundColor(.black)
-                    .padding(.top, 20)
-                
-                
-                ZStack {
-                    RoundedRectangle(cornerRadius: 25)
-                        .fill(
-                            LinearGradient(
-                                colors: [
-                                    Color(hex: "#45197D"),
-                                    Color(hex: "#5B259F")
-                                ],
-                                startPoint: .topLeading,
-                                endPoint: .bottomTrailing
-                            )
-                        )
-                        .frame(height: 200)
-                    
-                    
-                    GeometryReader { geometry in
-                       
-                        Circle()
-                            .stroke(Color.pink.opacity(0.5), lineWidth: 3)
-                            .frame(width: 120, height: 50)
-                            .offset(x: -30, y: geometry.size.height - 60)
-                        
-                        
-                        Circle()
-                            .fill(Color.purple.opacity(0.3))
-                            .frame(width: 100, height: 50)
-                            .offset(x: geometry.size.width - 90, y: -01)
-                        
-                        
-                        ZStack {
-                            Circle()
-                                .fill(Color.purple.opacity(0.4))
-                                .frame(width: 60, height: 60)
-                            
-                            Image(systemName: "creditcard.fill")
-                                .font(.system(size: 24))
-                                .foregroundColor(Color.orange.opacity(0.8))
-                        }
-                        .offset(x: geometry.size.width - 80, y: geometry.size.height / 2 - 10)
-                        
-                                                Circle()
-                            .stroke(Color.purple.opacity(0.5), lineWidth: 3)
-                            .frame(width: 80, height: 50)
-                            .offset(x: geometry.size.width - 80, y: geometry.size.height - 46)
-                    }
-                    
-                  
-                    VStack {
-                        Spacer()
-                        HStack {
-                            Text(card.type)
-                                .font(.system(size: 32, weight: .bold))
-                                .foregroundColor(.white)
-                                .italic()
-                                .padding(.leading, 30)
-                                .padding(.bottom, 30)
-                            
-                            Spacer()
-                        }
-                    }
-                }
-                .frame(height: 200)
-                .padding(.horizontal, 40)
-                .padding(.top, 40)
-                
-                
-                VStack(spacing: 20) {
-                    CardInfoRow(label: "Name", value: card.name)
-                    CardInfoRow(label: "Bank", value: card.bank)
-                    CardInfoRow(label: "Account", value: card.maskedAccountNumber)
-                    CardInfoRow(label: "Status", value: card.status)
-                    CardInfoRow(label: "Valid", value: "\(card.validFrom) - \(card.validUntil)")
-                }
-                .padding(.horizontal, 40)
-                .padding(.top, 40)
                 
                 Spacer()
                 
-               
-                Button(action: {
-                    // flta Eliminar tarjeta
-                }) {
-                    Text("Eliminar tarjeta")
-                        .font(.system(size: 18, weight: .semibold))
-                        .foregroundColor(Color(hex: "#5B259F"))
-                }
-                .padding(.bottom, 40)
+                Text("Detalle de tarjeta")
+                    .font(.system(size: 20, weight: .bold))
+                    .foregroundColor(.black)
+                
+                Spacer()
+                
+                Color.clear
+                    .frame(width: 40, height: 40)
             }
+            .padding(.horizontal)
+            .padding(.top, 10)
+            
+            CreditCardView(
+                cardNumber: card.cardNumber,
+                cardHolderName: card.cardHolderName,
+                expiryDate: card.expiryDate,
+                cvv: card.cvv,
+                showBack: false
+            )
+            .padding(.horizontal, 40)
+            .padding(.vertical, 20)
+            
+            VStack(spacing: 20) {
+                DetailRow(label: "Name", value: card.cardHolderName)
+                DetailRow(label: "Bank", value: "Mabank")
+                DetailRow(label: "Account", value: card.maskedCardNumber)
+                DetailRow(label: "Status", value: "Active")
+                DetailRow(label: "Valid", value: "20\(card.expiryDate.replacingOccurrences(of: "/", with: " - 20"))")
+            }
+            .padding(.horizontal, 40)
+            
+            Spacer()
+            
+            Button(action: {
+                showDeleteAlert = true
+            }) {
+                Text("Eliminar tarjeta")
+                    .font(.system(size: 18, weight: .semibold))
+                    .foregroundColor(Color(hex: "#5B259F"))
+                    .frame(maxWidth: .infinity)
+                    .frame(height: 56)
+                    .background(Color.white)
+                    .cornerRadius(28)
+                    .overlay(
+                        RoundedRectangle(cornerRadius: 28)
+                            .stroke(Color(hex: "#5B259F"), lineWidth: 2)
+                    )
+            }
+            .padding(.horizontal, 40)
+            .padding(.bottom, 40)
         }
+        .background(Color(.systemGray6))
         .navigationBarHidden(true)
+        .alert("Eliminar tarjeta", isPresented: $showDeleteAlert) {
+            Button("Cancelar", role: .cancel) { }
+            Button("Eliminar", role: .destructive) {
+                Task {
+                    await viewModel.deleteCard(card)
+                    dismiss()
+                }
+            }
+        } message: {
+            Text("¿Estás seguro de que deseas eliminar esta tarjeta?")
+        }
     }
 }
 
-struct CardInfoRow: View {
+struct DetailRow: View {
     let label: String
     let value: String
     
@@ -129,30 +99,25 @@ struct CardInfoRow: View {
             Text(label)
                 .font(.system(size: 16))
                 .foregroundColor(.gray)
-                .frame(width: 80, alignment: .leading)
-            
-            Text(value)
-                .font(.system(size: 16, weight: .medium))
-                .foregroundColor(.black)
             
             Spacer()
+            
+            Text(value)
+                .font(.system(size: 16, weight: .semibold))
+                .foregroundColor(.black)
         }
+        .padding(.vertical, 8)
     }
 }
 
 #Preview {
-    NavigationStack {
-        CardDetailsView(
-            card: Card(
-                userId: "123",
-                name: "Jaka mambang",
-                bank: "Mabank",
-                accountNumber: "2138",
-                status: "Active",
-                validFrom: "2020",
-                validUntil: "2025",
-                type: "VISA"
-            )
-        )
-    }
+    CardDetailsView(card: Card(
+        cardName: "Mi Tarjeta",
+        cardNumber: "4208123456780210",
+        cardHolderName: "Jaka mambang",
+        expiryDate: "08/30",
+        cvv: "123",
+        balance: 1234.56,
+        userId: "test"
+    ))
 }

@@ -52,7 +52,7 @@ struct SettingsView: View {
                             
                             SettingsRow(
                                 iconView: WalletSettingsIcon(),
-                                title: "Tu cartera",
+                                title: "Cartera",
                                 destination: AnyView(WalletView())
                             )
                             

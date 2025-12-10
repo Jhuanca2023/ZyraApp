@@ -68,9 +68,7 @@ class MovementsViewModel: ObservableObject {
         Task {
             do {
                 try await repository.addMovement(movement)
-                loadMovements() // Recargar lista
-                
-                // Actualizar saldo de tarjeta (TODO: Conectar con CardsRepository)
+                loadMovements()
             } catch {
                 self.errorMessage = "Error guardando movimiento: \(error.localizedDescription)"
             }

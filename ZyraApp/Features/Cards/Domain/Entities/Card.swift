@@ -1,40 +1,57 @@
 import Foundation
+import FirebaseFirestore
 
 struct Card: Identifiable, Codable {
-    let id: String
-    let userId: String
-    let name: String
-    let bank: String
-    let accountNumber: String
-    let status: String
-    let validFrom: String
-    let validUntil: String
-    let type: String
+    @DocumentID var id: String?
+    var cardName: String
+    var cardNumber: String
+    var cardHolderName: String
+    var expiryDate: String
+    var cvv: String
+    var balance: Double
+    var createdAt: Date
+    var userId: String
     
-    init(
-        id: String = UUID().uuidString,
-        userId: String,
-        name: String,
-        bank: String,
-        accountNumber: String,
-        status: String = "Active",
-        validFrom: String,
-        validUntil: String,
-        type: String = "VISA"
-    ) {
-        self.id = id
-        self.userId = userId
-        self.name = name
-        self.bank = bank
-        self.accountNumber = accountNumber
-        self.status = status
-        self.validFrom = validFrom
-        self.validUntil = validUntil
-        self.type = type
+    var maskedCardNumber: String {
+        let lastFour = String(cardNumber.suffix(4))
+        return "•••• •••• •••• \(lastFour)"
     }
     
-    var maskedAccountNumber: String {
-        let suffix = accountNumber.suffix(4)
-        return ".... .... .... \(suffix)"
+    var formattedCardNumber: String {
+        let cleaned = cardNumber.replacingOccurrences(of: " ", with: "")
+        var formatted = ""
+        for (index, character) in cleaned.enumerated() {
+            if index > 0 && index % 4 == 0 {
+                formatted += " "
+            }
+            formatted.append(character)
+        }
+        return formatted
+    }
+    
+    var formattedBalance: String {
+        return String(format: "$%.2f", balance)
+    }
+    
+    init(
+        id: String? = nil,
+        cardName: String,
+        cardNumber: String,
+        cardHolderName: String,
+        expiryDate: String,
+        cvv: String,
+        balance: Double = 0.00,
+        createdAt: Date = Date(),
+        userId: String
+    ) {
+        self.id = id
+        self.cardName = cardName
+        self.cardNumber = cardNumber
+        self.cardHolderName = cardHolderName
+        self.expiryDate = expiryDate
+        self.cvv = cvv
+        self.balance = balance
+        self.createdAt = createdAt
+        self.userId = userId
     }
 }
