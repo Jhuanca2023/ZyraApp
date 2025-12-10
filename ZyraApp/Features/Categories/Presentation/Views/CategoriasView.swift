@@ -1,58 +1,114 @@
 import SwiftUI
 
 struct CategoriasView: View {
-    
+    @Environment(\.dismiss) var dismiss
     @StateObject private var viewModel = CategoriasViewModel()
     @State private var mostrarSheet = false
     
     var body: some View {
-        NavigationView {
+        NavigationStack {
             ZStack {
+                Color(.systemGray6)
+                    .ignoresSafeArea()
                 
-                VStack(alignment: .leading, spacing: 25) {
-                    
-                    Text("Categoría")
-                        .font(.system(size: 30, weight: .bold))
-                        .frame(maxWidth: .infinity, alignment: .center)
-                        .padding(.top, 20)
-                    
-                    Text("Gastos")
-                        .font(.system(size: 20, weight: .semibold))
-                        .padding(.leading, 30)
-                    
+                if viewModel.isLoading {
+                    ProgressView()
+                } else {
                     ScrollView {
-                        VStack(spacing: 18) {
-                            ForEach(viewModel.categorias) { categoria in
-                                NavigationLink(destination: Text(categoria.name)) {
-                                    CategoryItem(icon: categoria.icon,
-                                                 name: categoria.name)
+                        VStack(alignment: .leading, spacing: 25) {
+                            
+                           
+                            HStack {
+                                BackButton(action: {
+                                    dismiss()
+                                })
+                                
+                                Spacer()
+                                
+                                Text("Categoría")
+                                    .font(.system(size: 20, weight: .bold))
+                                    .foregroundColor(.black)
+                                
+                                Spacer()
+                                
+                                
+                                Color.clear.frame(width: 40, height: 40)
+                            }
+                            .padding(.horizontal)
+                            .padding(.top, 10)
+                            
+                            
+                            VStack(alignment: .leading, spacing: 15) {
+                                Text("Gastos")
+                                    .font(.system(size: 18, weight: .bold))
+                                    .foregroundColor(Color(hex: "#363853"))
+                                    .padding(.leading, 20)
+                                
+                                VStack(spacing: 12) {
+                                    ForEach(viewModel.gastos) { categoria in
+                                        CategoryItem(
+                                            icon: categoria.icon,
+                                            name: categoria.name,
+                                            color: categoria.color
+                                        )
+                                    }
                                 }
                             }
+                            
+                            
+                            VStack(alignment: .leading, spacing: 15) {
+                                Text("Ingresos")
+                                    .font(.system(size: 18, weight: .bold))
+                                    .foregroundColor(Color(hex: "#363853"))
+                                    .padding(.leading, 20)
+                                
+                                VStack(spacing: 12) {
+                                    ForEach(viewModel.ingresos) { categoria in
+                                        CategoryItem(
+                                            icon: categoria.icon,
+                                            name: categoria.name,
+                                            color: categoria.color
+                                        )
+                                    }
+                                }
+                            }
+                            
+                            Spacer(minLength: 100)
                         }
                         .padding(.top, 10)
                     }
-                    
-                    Spacer()
+                    .refreshable {
+                        viewModel.fetchCategories()
+                    }
                 }
-                .navigationBarHidden(true)
                 
+               
                 VStack {
                     Spacer()
                     HStack {
                         Spacer()
-                        FAB {
+                        FloatingActionButton(action: {
                             mostrarSheet = true
-                        }
-                        .padding()
-                        .padding(.bottom,100)
+                        })
+                        .padding(.trailing, 20)
+                        .padding(.bottom, 110) // Matching MovementsView position
                     }
                 }
             }
+            .navigationBarHidden(true)
             .sheet(isPresented: $mostrarSheet) {
-                AgregarCategoriaView { nueva in
-                    viewModel.categorias.append(nueva)
+                AgregarCategoriaView { nombre, icono, color, tipo in
+                    viewModel.addCategory(
+                        name: nombre,
+                        icon: icono,
+                        color: color,
+                        type: tipo
+                    )
                 }
             }
+        }
+        .onAppear {
+            viewModel.fetchCategories()
         }
     }
 }

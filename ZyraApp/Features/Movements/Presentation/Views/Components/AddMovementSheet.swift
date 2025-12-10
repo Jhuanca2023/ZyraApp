@@ -7,15 +7,36 @@ struct AddMovementSheet: View {
     @State private var selectedType: MovementType = .income
     @State private var description: String = ""
     @State private var amount: String = ""
-    @State private var selectedCategory: String = "Salario"
-    @State private var selectedIcon: String = "💰"
+    @State private var selectedCategory: CategoriaModel?
+    @State private var selectedIcon: String = "cart.fill"
     
-    let categories = [
-        ("Salario", "💰"),
-        ("Compras", "🛒"),
-        ("Comida", "🍔"),
-        ("Transporte", "🚗")
-    ]
+   
+    private func loadCategories() {
+        guard let user = authRepository.currentUser else { return }
+        Task {
+            do {
+                let fetched = try await categoriesRepository.fetchCategories(for: user.id)
+                await MainActor.run {
+                    self.categories = fetched
+                    
+                    if let first = filteredCategories.first {
+                        selectedCategory = first
+                        selectedIcon = first.icon
+                    }
+                }
+            } catch {
+                print("Error cargando categorías: \(error)")
+            }
+        }
+    }
+    
+    @State private var categories: [CategoriaModel] = []
+    private let categoriesRepository = CategoriesRepository()
+    private let authRepository = AuthRepository()
+    
+    var filteredCategories: [CategoriaModel] {
+        categories.filter { $0.type.rawValue == (selectedType == .income ? "Ingreso" : "Gasto") }
+    }
     
     var body: some View {
         NavigationStack {
@@ -106,28 +127,43 @@ struct AddMovementSheet: View {
                         .font(.system(size: 16, weight: .semibold))
                         .foregroundColor(.black)
                     
-                    HStack(spacing: 16) {
-                        ForEach(categories, id: \.0) { category in
-                            Button(action: {
-                                selectedCategory = category.0
-                                selectedIcon = category.1
-                            }) {
-                                VStack(spacing: 8) {
-                                    Text(category.1)
-                                        .font(.system(size: 28))
-                                        .frame(width: 50, height: 50)
-                                        .background(
-                                            Circle()
-                                                .fill(Color.white)
-                                                .shadow(radius: selectedCategory == category.0 ? 5 : 2)
-                                        )
-                                    
-                                    Text(category.0)
-                                        .font(.system(size: 12))
-                                        .foregroundColor(.gray)
+                    ScrollView(.horizontal, showsIndicators: false) {
+                        HStack(spacing: 16) {
+                            ForEach(filteredCategories) { category in
+                                Button(action: {
+                                    selectedCategory = category
+                                    selectedIcon = category.icon
+                                }) {
+                                    VStack(spacing: 8) {
+                                        Image(systemName: category.icon)
+                                            .font(.system(size: 20))
+                                            .foregroundColor(.white)
+                                            .frame(width: 50, height: 50)
+                                            .background(
+                                                Circle()
+                                                    .fill(Color(hex: category.color))
+                                            )
+                                            .overlay(
+                                                Circle()
+                                                    .stroke(selectedCategory?.id == category.id ? Color.black : Color.clear, lineWidth: 2)
+                                            )
+                                            .shadow(radius: selectedCategory?.id == category.id ? 4 : 1)
+                                        
+                                        Text(category.name)
+                                            .font(.system(size: 12))
+                                            .foregroundColor(.gray)
+                                    }
                                 }
                             }
+                            
+                            
+                            if filteredCategories.isEmpty {
+                                Text("No hay categorías")
+                                    .foregroundColor(.gray)
+                                    .padding()
+                            }
                         }
+                        .padding(.vertical, 5)
                     }
                 }
                 .padding(.horizontal)
@@ -146,7 +182,7 @@ struct AddMovementSheet: View {
                         type: selectedType,
                         description: description,
                         amount: amountValue,
-                        category: selectedCategory,
+                        category: selectedCategory?.name ?? "General",
                         categoryIcon: selectedIcon
                     )
                     
@@ -164,6 +200,19 @@ struct AddMovementSheet: View {
                 .padding(.bottom, 30)
             }
             .background(Color(.systemGray6))
+        }
+
+        .onAppear {
+            loadCategories()
+        }
+        .onChange(of: selectedType) { _ in
+            
+            if let first = filteredCategories.first {
+                selectedCategory = first
+                selectedIcon = first.icon
+            } else {
+                selectedCategory = nil
+            }
         }
     }
 }
