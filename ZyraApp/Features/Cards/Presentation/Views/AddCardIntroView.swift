@@ -2,125 +2,75 @@ import SwiftUI
 
 struct AddCardIntroView: View {
     @Environment(\.dismiss) var dismiss
-    @EnvironmentObject var tabBarManager: TabBarManager
-    @State private var isRotating = false
-    @State private var showForm = false
+    @State private var navigateToForm = false
     
     var body: some View {
-        VStack {
-           
-            HStack {
-                BackButton(action: {
-                    dismiss()
-                })
-                Spacer()
-                Text("Agregar tarjeta")
-                    .font(.system(size: 20, weight: .bold))
-                    .foregroundColor(Color(hex: "#1F1F39"))
-                Spacer()
-                Color.clear.frame(width: 40, height: 40)
-            }
-            .padding(.horizontal)
-            .padding(.top, 10)
-            
-            Spacer()
-            
-            
-            ZStack {
-               
-                RoundedRectangle(cornerRadius: 30)
-                    .fill(
-                        LinearGradient(
-                            gradient: Gradient(colors: [Color(hex: "#5B259F"), Color(hex: "#431E75")]),
-                            startPoint: .topLeading,
-                            endPoint: .bottomTrailing
-                        )
-                    )
-                    .frame(width: 280, height: 400)
-                    .overlay(
-                        VStack {
-                            Spacer()
-                            HStack {
-                                Spacer()
-                                Circle()
-                                    .stroke(Color.white.opacity(0.2), lineWidth: 2)
-                                    .frame(width: 100, height: 100)
-                                    .offset(x: 30, y: 30)
-                            }
-                        }
-                        .clipShape(RoundedRectangle(cornerRadius: 30))
-                    )
-                    .rotation3DEffect(
-                        .degrees(isRotating ? 360 : 0),
-                        axis: (x: 0, y: 1, z: 0)
-                    )
-                    .scaleEffect(0.9)
+        NavigationStack {
+            VStack(spacing: 30) {
+                HStack {
+                    Button(action: {
+                        dismiss()
+                    }) {
+                        Image(systemName: "chevron.left")
+                            .font(.system(size: 20, weight: .semibold))
+                            .foregroundColor(Color(hex: "#5B259F"))
+                            .frame(width: 40, height: 40)
+                            .background(Color.white)
+                            .clipShape(Circle())
+                            .shadow(color: Color.black.opacity(0.1), radius: 8, x: 0, y: 2)
+                    }
                     
+                    Spacer()
+                }
+                .padding(.horizontal)
+                .padding(.top, 10)
                 
-                RoundedRectangle(cornerRadius: 5)
-                    .fill(Color(hex: "#FFD700"))
-                    .frame(width: 40, height: 30)
-                    .overlay(
-                        RoundedRectangle(cornerRadius: 2)
-                            .stroke(Color.black.opacity(0.1), lineWidth: 1)
-                    )
-                    .offset(x: -80, y: -60)
-                    .rotation3DEffect(
-                        .degrees(isRotating ? 360 : 0),
-                        axis: (x: 0, y: 1, z: 0)
-                    )
-                    
-               
-                Text("VISA")
-                    .font(.system(size: 24, weight: .bold, design: .monospaced))
-                    .foregroundColor(.white)
-                    .offset(x: 80, y: 140)
-                    .rotation3DEffect(
-                        .degrees(isRotating ? 360 : 0),
-                        axis: (x: 0, y: 1, z: 0)
-                    )
+                Spacer()
+                
+                Text("Agregar tarjeta")
+                    .font(.system(size: 32, weight: .bold))
+                    .foregroundColor(.black)
+                    .padding(.top, 20)
+                
+                CreditCardView()
+                    .padding(.horizontal, 40)
+                    .padding(.vertical, 30)
+                
+                Text("Añade una nueva tarjeta\na tu cartera para una vida más fácil.")
+                    .font(.system(size: 16))
+                    .foregroundColor(.gray)
+                    .multilineTextAlignment(.center)
+                    .padding(.horizontal, 40)
+                
+                Spacer()
+                
+                NavigationLink(destination: AddCardFormView()) {
+                    Text("Continuar")
+                        .font(.system(size: 18, weight: .semibold))
+                        .foregroundColor(.white)
+                        .frame(maxWidth: .infinity)
+                        .frame(height: 56)
+                        .background(
+                            LinearGradient(
+                                colors: [
+                                    Color(hex: "#5B259F"),
+                                    Color(hex: "#7B3FBF")
+                                ],
+                                startPoint: .leading,
+                                endPoint: .trailing
+                            )
+                        )
+                        .cornerRadius(28)
+                }
+                .padding(.horizontal, 40)
+                .padding(.bottom, 40)
             }
-            .padding(.vertical, 40)
-            
-            Text("Añade una nueva tarjeta\na tu cartera para una vida más fácil.")
-                .multilineTextAlignment(.center)
-                .font(.system(size: 16))
-                .foregroundColor(.gray)
-                .padding(.top, 30)
-            
-            Spacer()
-            
-            Button(action: {
-                showForm = true
-            }) {
-                Text("Agregar Tarjeta")
-                    .font(.system(size: 16, weight: .bold))
-                    .foregroundColor(.white)
-                    .frame(maxWidth: .infinity)
-                    .padding()
-                    .background(Color(hex: "#5B259F"))
-                    .cornerRadius(16)
-            }
-            .padding(.horizontal, 24)
-            .padding(.bottom, 30)
-        }
-        .toolbar(.hidden, for: .navigationBar)
-        .onAppear {
-            tabBarManager.hide()
-            withAnimation(.linear(duration: 8).repeatForever(autoreverses: false)) {
-                isRotating = true
-            }
-        }
-        .onDisappear {
-            tabBarManager.show()
-        }
-        .navigationDestination(isPresented: $showForm) {
-            AddCardFormView()
+            .background(Color(.systemGray6))
+            .navigationBarHidden(true)
         }
     }
 }
 
 #Preview {
     AddCardIntroView()
-        .environmentObject(TabBarManager())
 }

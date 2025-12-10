@@ -2,8 +2,9 @@ import SwiftUI
 
 struct DashboardView: View {
     @StateObject private var profileViewModel = ProfileViewModel()
+    @StateObject private var cardsViewModel = CardsViewModel()
     @EnvironmentObject var tabBarManager: TabBarManager
-    @State private var showAddCard = false
+    @State private var navigateToAddCard = false
     
     var body: some View {
         NavigationStack {
@@ -39,58 +40,25 @@ struct DashboardView: View {
                     .padding(.top, 10)
                     
                    
-                    NavigationLink(destination: CardDetailsView(
-                        card: Card(
-                            userId: profileViewModel.user?.id ?? "",
-                            name: profileViewModel.user?.name ?? "Usuario",
-                            bank: "Mabank",
-                            accountNumber: "2138",
-                            validFrom: "2020",
-                            validUntil: "2025"
-                        )
-                    )) {
+                    if cardsViewModel.isLoading {
                         ZStack {
                             RoundedRectangle(cornerRadius: 30)
-                                .fill(
-                                    LinearGradient(
-                                        colors: [
-                                            Color(hex: "#45197D"),
-                                            Color(hex: "#5B259F")
-                                        ],
-                                        startPoint: .topLeading,
-                                        endPoint: .bottomTrailing
-                                    )
-                                )
+                                .fill(Color.gray.opacity(0.2))
                                 .frame(height: 180)
                             
-                            HStack {
-                                VStack(alignment: .leading, spacing: 8) {
-                                    Text("Balance")
-                                        .font(.system(size: 16, weight: .medium))
-                                        .foregroundColor(.white.opacity(0.8))
-                                    
-                                    Text("$ 1.234")
-                                        .font(.system(size: 36, weight: .bold))
-                                        .foregroundColor(.white)
-                                }
-                                
-                                Spacer()
-                                
-                                VStack(alignment: .trailing, spacing: 8) {
-                                    Text("Card")
-                                        .font(.system(size: 14))
-                                        .foregroundColor(.white.opacity(0.7))
-                                    
-                                    Text("Mabank")
-                                        .font(.system(size: 24, weight: .semibold))
-                                        .foregroundColor(.white)
-                                }
-                            }
-                            .padding(.horizontal, 30)
+                            ProgressView()
                         }
                         .padding(.horizontal)
+                    } else if let firstCard = cardsViewModel.cards.first {
+                        NavigationLink(destination: CardDetailsView(card: firstCard)) {
+                            cardBalanceView(card: firstCard)
+                        }
+                        .buttonStyle(PlainButtonStyle())
+                        .padding(.horizontal)
+                    } else {
+                        emptyCardView
+                            .padding(.horizontal)
                     }
-                    .buttonStyle(PlainButtonStyle())
                     
                   
                     HStack(spacing: 20) {
@@ -130,16 +98,31 @@ struct DashboardView: View {
                             }
                         }
                         
-                        DashboardActionButton(
-                            icon: "plus",
-                            label: "Top up",
-                            action: { showAddCard = true }
-                        )
+                        NavigationLink(destination: AddCardIntroView()) {
+                            VStack(spacing: 10) {
+                                ZStack {
+                                    Circle()
+                                        .fill(Color.white)
+                                        .frame(width: 48, height: 48)
+                                        .shadow(
+                                            color: Color(hex: "#27224680").opacity(0.1),
+                                            radius: 12,
+                                            x: 0,
+                                            y: 4
+                                        )
+                                    
+                                    Image(systemName: "plus")
+                                        .font(.system(size: 20, weight: .semibold))
+                                        .foregroundColor(Color(hex: "#5B259F"))
+                                }
+                                
+                                Text("Top up")
+                                    .font(.system(size: 12))
+                                    .foregroundColor(Color(hex: "#5B259F"))
+                            }
+                        }
                     }
                     .padding(.horizontal)
-                    .navigationDestination(isPresented: $showAddCard) {
-                        AddCardIntroView()
-                    }
                     
                     
                     VStack(spacing: 12) {
@@ -198,6 +181,93 @@ struct DashboardView: View {
             .background(Color(.systemGray6))
             .onAppear {
                 tabBarManager.show()
+                Task {
+                    await cardsViewModel.fetchCards()
+                }
+            }
+            .refreshable {
+                await cardsViewModel.fetchCards()
+            }
+        }
+    }
+    
+    private func cardBalanceView(card: Card) -> some View {
+        ZStack {
+            RoundedRectangle(cornerRadius: 30)
+                .fill(
+                    LinearGradient(
+                        colors: [
+                            Color(hex: "#45197D"),
+                            Color(hex: "#5B259F")
+                        ],
+                        startPoint: .topLeading,
+                        endPoint: .bottomTrailing
+                    )
+                )
+                .frame(height: 180)
+            
+            HStack {
+                VStack(alignment: .leading, spacing: 8) {
+                    Text("Balance")
+                        .font(.system(size: 16, weight: .medium))
+                        .foregroundColor(.white.opacity(0.8))
+                    
+                    Text(card.formattedBalance)
+                        .font(.system(size: 36, weight: .bold))
+                        .foregroundColor(.white)
+                }
+                
+                Spacer()
+                
+                VStack(alignment: .trailing, spacing: 8) {
+                    Text("Card")
+                        .font(.system(size: 14))
+                        .foregroundColor(.white.opacity(0.7))
+                    
+                    Text("Mabank")
+                        .font(.system(size: 24, weight: .semibold))
+                        .foregroundColor(.white)
+                    
+                    Text(card.maskedCardNumber)
+                        .font(.system(size: 12))
+                        .foregroundColor(.white.opacity(0.7))
+                }
+            }
+            .padding(.horizontal, 30)
+        }
+    }
+    
+    private var emptyCardView: some View {
+        ZStack {
+            RoundedRectangle(cornerRadius: 30)
+                .fill(
+                    LinearGradient(
+                        colors: [
+                            Color(hex: "#45197D"),
+                            Color(hex: "#5B259F")
+                        ],
+                        startPoint: .topLeading,
+                        endPoint: .bottomTrailing
+                    )
+                )
+                .frame(height: 180)
+            
+            VStack(spacing: 12) {
+                Image(systemName: "creditcard")
+                    .font(.system(size: 40))
+                    .foregroundColor(.white.opacity(0.5))
+                
+                Text("Sin tarjetas")
+                    .font(.system(size: 18, weight: .semibold))
+                    .foregroundColor(.white)
+                
+                Text("$ 0.00")
+                    .font(.system(size: 32, weight: .bold))
+                    .foregroundColor(.white)
+                
+                Text("Agrega una tarjeta para empezar")
+                    .font(.system(size: 14))
+                    .foregroundColor(.white.opacity(0.7))
             }
         }
     }
