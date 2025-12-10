@@ -1,5 +1,6 @@
 import Foundation
 import FirebaseAuth
+import LocalAuthentication
 
 @MainActor
 final class LoginViewModel: ObservableObject {
@@ -11,6 +12,7 @@ final class LoginViewModel: ObservableObject {
     @Published var alertMessage: String = ""
     @Published var showAlert: Bool = false
     @Published var loginSuccess: Bool = false
+    @Published var isAuthenticated = false
     
     init(authRepository: AuthRepositoryProtocol = AuthRepository()) {
         self.authRepository = authRepository
@@ -86,4 +88,25 @@ final class LoginViewModel: ObservableObject {
         }
         return error.localizedDescription
     }
+    func authenticateWithFaceID() async {
+        do {
+            let success = try await FaceIDManager.shared.authenticate()
+            
+            if success {
+                self.isAuthenticated = true
+            }
+        } catch {
+            print("Error Face ID: \(error.localizedDescription)")
+        }
+    }
+    func debugBiometrics() {
+            let context = LAContext()
+            var error: NSError?
+
+            if context.canEvaluatePolicy(.deviceOwnerAuthenticationWithBiometrics, error: &error) {
+                print("✅ Biometría disponible. Tipo:", context.biometryType.rawValue)
+            } else {
+                print("❌ Biometría NO disponible:", error?.localizedDescription ?? "Sin info")
+            }
+        }
 }

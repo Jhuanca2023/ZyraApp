@@ -96,6 +96,18 @@ struct LoginView: View {
                         )
                         
                         Button(action: {
+                            Task {
+                                do {
+                                    let success = try await FaceIDManager.shared.authenticate()
+                                    
+                                    if success {
+                                        print("✔ Face ID exitoso")
+                                        // Aquí pones navegación o cambio de estado
+                                    }
+                                } catch {
+                                    print("❌ Error Face ID:", error.localizedDescription)
+                                }
+                            }
                         }) {
                             ZStack {
                                 Circle()

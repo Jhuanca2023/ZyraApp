@@ -94,11 +94,29 @@ struct DashboardView: View {
                     
                   
                     HStack(spacing: 20) {
-                        DashboardActionButton(
-                            icon: "arrow.left.arrow.right",
-                            label: "Transfer",
-                            action: {}
-                        )
+                        NavigationLink(destination: MetasView()) {
+                            VStack(spacing: 10) {
+                                ZStack {
+                                    Circle()
+                                        .fill(Color.white)
+                                        .frame(width: 48, height: 48)
+                                        .shadow(
+                                            color: Color(hex: "#27224680").opacity(0.1),
+                                            radius: 12,
+                                            x: 0,
+                                            y: 4
+                                        )
+                                    
+                                    Image(systemName: "arrow.left.arrow.right")
+                                        .font(.system(size: 20, weight: .semibold))
+                                        .foregroundColor(Color(hex: "#5B259F"))
+                                }
+                                
+                                Text("Transfer")
+                                    .font(.system(size: 12))
+                                    .foregroundColor(Color(hex: "#5B259F"))
+                            }
+                        }
                         
                         DashboardActionButton(
                             icon: "arrow.up",
