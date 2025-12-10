@@ -10,7 +10,7 @@ struct WalletView: View {
                 .ignoresSafeArea()
             
             VStack(spacing: 0) {
-                // Header
+               
                 HStack {
                     BackButton(action: {
                         dismiss()
@@ -125,7 +125,7 @@ struct WalletView: View {
                 .padding(.horizontal, 20)
                 .padding(.top, 10)
                 
-                // Cards list
+                
                 ForEach(viewModel.cards) { card in
                     NavigationLink(destination: CardDetailsView(card: card)) {
                         CardRowView(card: card)
@@ -133,7 +133,7 @@ struct WalletView: View {
                     .buttonStyle(PlainButtonStyle())
                 }
                 
-                // Add card button
+               
                 NavigationLink(destination: AddCardIntroView()) {
                     HStack {
                         Image(systemName: "plus.circle.fill")
@@ -215,13 +215,13 @@ struct WalletView: View {
     }
 }
 
-// MARK: - Card Row View
+
 struct CardRowView: View {
     let card: Card
     
     var body: some View {
         HStack(spacing: 16) {
-            // Card icon/gradient circle
+            
             ZStack {
                 Circle()
                     .fill(
@@ -241,7 +241,7 @@ struct CardRowView: View {
                     .foregroundColor(.white)
             }
             
-            // Card info
+           
             VStack(alignment: .leading, spacing: 6) {
                 Text(card.cardName)
                     .font(.system(size: 17, weight: .semibold))
@@ -254,7 +254,7 @@ struct CardRowView: View {
             
             Spacer()
             
-            // Balance
+            
             VStack(alignment: .trailing, spacing: 4) {
                 Text(card.formattedBalance)
                     .font(.system(size: 18, weight: .bold))
