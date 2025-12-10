@@ -10,6 +10,8 @@
 		B76F36E42EDF948B00F6A2A3 /* FirebaseAuth in Frameworks */ = {isa = PBXBuildFile; productRef = B76F36E32EDF948B00F6A2A3 /* FirebaseAuth */; };
 		B76F36E62EDF948B00F6A2A3 /* FirebaseFirestore in Frameworks */ = {isa = PBXBuildFile; productRef = B76F36E52EDF948B00F6A2A3 /* FirebaseFirestore */; };
 		B76F36E82EDF948B00F6A2A3 /* FirebaseMessaging in Frameworks */ = {isa = PBXBuildFile; productRef = B76F36E72EDF948B00F6A2A3 /* FirebaseMessaging */; };
+		B77C0C902EE9DEC900C7E818 /* GoogleSignIn in Frameworks */ = {isa = PBXBuildFile; productRef = B77C0C8F2EE9DEC900C7E818 /* GoogleSignIn */; };
+		B77C0C922EE9DEC900C7E818 /* GoogleSignInSwift in Frameworks */ = {isa = PBXBuildFile; productRef = B77C0C912EE9DEC900C7E818 /* GoogleSignInSwift */; };
 		B7A91F1C2EE0E307005AA451 /* GoogleService-Info.plist in Resources */ = {isa = PBXBuildFile; fileRef = B7A91F1B2EE0E307005AA451 /* GoogleService-Info.plist */; };
 /* End PBXBuildFile section */
 
@@ -18,9 +20,22 @@
 		B7A91F1B2EE0E307005AA451 /* GoogleService-Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = "GoogleService-Info.plist"; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
+/* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
+		B77C0C942EE9E0F500C7E818 /* Exceptions for "ZyraApp" folder in "ZyraApp" target */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				Info.plist,
+			);
+			target = B77B60662EDF8544003BD9D7 /* ZyraApp */;
+		};
+/* End PBXFileSystemSynchronizedBuildFileExceptionSet section */
+
 /* Begin PBXFileSystemSynchronizedRootGroup section */
 		B77B60692EDF8544003BD9D7 /* ZyraApp */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+				B77C0C942EE9E0F500C7E818 /* Exceptions for "ZyraApp" folder in "ZyraApp" target */,
+			);
 			path = ZyraApp;
 			sourceTree = "<group>";
 		};
@@ -31,7 +46,9 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				B77C0C922EE9DEC900C7E818 /* GoogleSignInSwift in Frameworks */,
 				B76F36E82EDF948B00F6A2A3 /* FirebaseMessaging in Frameworks */,
+				B77C0C902EE9DEC900C7E818 /* GoogleSignIn in Frameworks */,
 				B76F36E42EDF948B00F6A2A3 /* FirebaseAuth in Frameworks */,
 				B76F36E62EDF948B00F6A2A3 /* FirebaseFirestore in Frameworks */,
 			);
@@ -46,6 +63,7 @@
 				B77B60692EDF8544003BD9D7 /* ZyraApp */,
 				B77B60682EDF8544003BD9D7 /* Products */,
 				B7A91F1B2EE0E307005AA451 /* GoogleService-Info.plist */,
+				B77C0C8E2EE9DEC900C7E818 /* Frameworks */,
 			);
 			sourceTree = "<group>";
 		};
@@ -55,6 +73,13 @@
 				B77B60672EDF8544003BD9D7 /* ZyraApp.app */,
 			);
 			name = Products;
+			sourceTree = "<group>";
+		};
+		B77C0C8E2EE9DEC900C7E818 /* Frameworks */ = {
+			isa = PBXGroup;
+			children = (
+			);
+			name = Frameworks;
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
@@ -80,6 +105,8 @@
 				B76F36E32EDF948B00F6A2A3 /* FirebaseAuth */,
 				B76F36E52EDF948B00F6A2A3 /* FirebaseFirestore */,
 				B76F36E72EDF948B00F6A2A3 /* FirebaseMessaging */,
+				B77C0C8F2EE9DEC900C7E818 /* GoogleSignIn */,
+				B77C0C912EE9DEC900C7E818 /* GoogleSignInSwift */,
 			);
 			productName = ZyraApp;
 			productReference = B77B60672EDF8544003BD9D7 /* ZyraApp.app */;
@@ -111,6 +138,7 @@
 			minimizedProjectReferenceProxies = 1;
 			packageReferences = (
 				B76F36E22EDF948B00F6A2A3 /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */,
+				B77C0C8D2EE9DD0800C7E818 /* XCRemoteSwiftPackageReference "GoogleSignIn-iOS" */,
 			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = B77B60682EDF8544003BD9D7 /* Products */;
@@ -274,6 +302,7 @@
 				DEVELOPMENT_TEAM = 9P3NP56Y55;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = ZyraApp/Info.plist;
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
@@ -303,6 +332,7 @@
 				DEVELOPMENT_TEAM = 9P3NP56Y55;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = ZyraApp/Info.plist;
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
@@ -353,6 +383,14 @@
 				minimumVersion = 12.6.0;
 			};
 		};
+		B77C0C8D2EE9DD0800C7E818 /* XCRemoteSwiftPackageReference "GoogleSignIn-iOS" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/google/GoogleSignIn-iOS";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 9.0.0;
+			};
+		};
 /* End XCRemoteSwiftPackageReference section */
 
 /* Begin XCSwiftPackageProductDependency section */
@@ -370,6 +408,16 @@
 			isa = XCSwiftPackageProductDependency;
 			package = B76F36E22EDF948B00F6A2A3 /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */;
 			productName = FirebaseMessaging;
+		};
+		B77C0C8F2EE9DEC900C7E818 /* GoogleSignIn */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = B77C0C8D2EE9DD0800C7E818 /* XCRemoteSwiftPackageReference "GoogleSignIn-iOS" */;
+			productName = GoogleSignIn;
+		};
+		B77C0C912EE9DEC900C7E818 /* GoogleSignInSwift */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = B77C0C8D2EE9DD0800C7E818 /* XCRemoteSwiftPackageReference "GoogleSignIn-iOS" */;
+			productName = GoogleSignInSwift;
 		};
 /* End XCSwiftPackageProductDependency section */
 	};

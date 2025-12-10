@@ -1,5 +1,6 @@
 import SwiftUI
 import FirebaseCore
+import GoogleSignIn
 
 @main
 struct ZyraApp: App {
@@ -12,6 +13,9 @@ struct ZyraApp: App {
         WindowGroup {
             ContentView()
                 .environmentObject(authCoordinator)
+                .onOpenURL { url in
+                    GIDSignIn.sharedInstance.handle(url)
+                }
         }
     }
 }

@@ -49,6 +49,19 @@ final class LoginViewModel: ObservableObject {
         }
     }
     
+    func signInWithGoogle() async {
+        isLoading = true
+        
+        do {
+            _ = try await authRepository.signInWithGoogle()
+            loginSuccess = true
+        } catch {
+            showError(getErrorMessage(from: error))
+        }
+        
+        isLoading = false
+    }
+    
     private func showError(_ message: String) {
         alertMessage = message
         showAlert = true

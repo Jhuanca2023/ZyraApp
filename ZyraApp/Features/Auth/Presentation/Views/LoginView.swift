@@ -29,7 +29,12 @@ struct LoginView: View {
                     
                     HStack(spacing: 16) {
                         SocialButton(provider: .google) {
-                            // Acción Google
+                            Task {
+                                await viewModel.signInWithGoogle()
+                                if viewModel.loginSuccess {
+                                    showSuccessModal = true
+                                }
+                            }
                         }
                         
                         SocialButton(provider: .facebook) {
