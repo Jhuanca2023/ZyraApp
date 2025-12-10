@@ -50,15 +50,11 @@ struct SettingsView: View {
                                 destination: AnyView(NotificationsView())
                             )
                             
-                            
-                            // Wallet feature deleted
-                            /*
                             SettingsRow(
                                 iconView: WalletSettingsIcon(),
-                                title: "Tu cartera",
+                                title: "Cartera",
                                 destination: AnyView(WalletView())
                             )
-                            */
                             
                             SettingsRow(
                                 iconView: ConfigSettingsIcon(),

@@ -8,17 +8,9 @@ struct AddCardIntroView: View {
         NavigationStack {
             VStack(spacing: 30) {
                 HStack {
-                    Button(action: {
+                    BackButton(action: {
                         dismiss()
-                    }) {
-                        Image(systemName: "chevron.left")
-                            .font(.system(size: 20, weight: .semibold))
-                            .foregroundColor(Color(hex: "#5B259F"))
-                            .frame(width: 40, height: 40)
-                            .background(Color.white)
-                            .clipShape(Circle())
-                            .shadow(color: Color.black.opacity(0.1), radius: 8, x: 0, y: 2)
-                    }
+                    })
                     
                     Spacer()
                 }
