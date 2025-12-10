@@ -4,10 +4,7 @@ const nodemailer = require('nodemailer');
 const fetch = require('node-fetch');
 const path = require('path');
 
-// Cargar y validar variables de entorno
 require('dotenv').config({ path: path.resolve(__dirname, '.env') });
-
-// Validar variables de entorno requeridas
 const requiredVars = ['GMAIL_EMAIL', 'GMAIL_PASSWORD', 'PROJECT_ID', 'STORAGE_BUCKET'];
 const missingVars = requiredVars.filter(varName => !process.env[varName]);
 
@@ -16,7 +13,7 @@ if (missingVars.length > 0) {
   throw new Error(`Configuración faltante: ${missingVars.join(', ')}`);
 }
 
-// Inicializar Firebase Admin
+
 if (!admin.apps.length) {
   try {
     admin.initializeApp({
@@ -31,7 +28,7 @@ if (!admin.apps.length) {
   }
 }
 
-// Configuración del correo
+
 const emailConfig = {
   email: process.env.GMAIL_EMAIL.trim(),
   password: process.env.GMAIL_PASSWORD.trim()
@@ -39,7 +36,7 @@ const emailConfig = {
 
 console.log('📧 Configurando transporte de correo con:', emailConfig.email);
 
-// Configurar el transportador de correo
+
 const transporter = nodemailer.createTransport({
   service: 'gmail',
   auth: {
@@ -52,9 +49,7 @@ const transporter = nodemailer.createTransport({
   rateLimit: 5
 });
 
-// Template HTML para el email de verificación
 const getVerificationEmailTemplate = (verificationLink, username, images = {}) => {
-  // Usar las URLs de las imágenes de los parámetros o de las variables de entorno
   const bannerUrl = images.bannerUrl || process.env.BANNER_IMAGE_URL;
   const contentUrl = images.contentUrl || process.env.CONTENT_IMAGE_URL;
   const footerUrl = images.footerUrl || process.env.FOOTER_IMAGE_URL;
@@ -190,7 +185,7 @@ const getVerificationEmailTemplate = (verificationLink, username, images = {}) =
 </head>
 <body>
     <div class="email-container">
-        <!-- Banner Image -->
+
         <img src="cid:banner" alt="Bienvenido a Zyra" class="header-image">
         
         <div class="content">
@@ -202,7 +197,7 @@ const getVerificationEmailTemplate = (verificationLink, username, images = {}) =
                 Para comenzar a disfrutar de todos los beneficios, por favor verifica tu dirección de correo electrónico.
             </p>
             
-            <!-- Content Image -->
+
             <img src="cid:content" alt="Mejora tu experiencia financiera" class="content-image">
             
             <p class="message">
@@ -248,7 +243,7 @@ const getVerificationEmailTemplate = (verificationLink, username, images = {}) =
   `;
 };
 
-// Función para descargar una imagen como buffer
+
 async function downloadImage(url) {
   try {
     console.log(`Descargando imagen desde: ${url}`);
@@ -264,22 +259,21 @@ async function downloadImage(url) {
     return buffer;
   } catch (error) {
     console.error(`Error al descargar la imagen (${url}):`, error.message);
-    throw error; // Re-lanzar el error para manejarlo en el contexto de envío de correo
+    throw error;
   }
 }
 
-// Cloud Function que se dispara cuando se crea un nuevo usuario
+
 exports.sendVerificationEmail = functions.auth.user().onCreate(async (user) => {
   try {
-    // Generar el enlace de verificación
+
     const actionCodeSettings = {
       url: 'https://zyra-873d8.web.app/email-verified',
       handleCodeInApp: false,
     };
 
     const link = await admin.auth().generateEmailVerificationLink(user.email, actionCodeSettings);
-    
-    // Obtener el username del usuario desde Firestore
+
     let username = '';
     try {
       const userDoc = await admin.firestore().collection('users').doc(user.uid).get();
@@ -290,23 +284,22 @@ exports.sendVerificationEmail = functions.auth.user().onCreate(async (user) => {
       console.log('Error obteniendo username:', error);
     }
 
-    // URLs de las imágenes en Cloudinary
+
     const bannerUrl = 'https://res.cloudinary.com/di5qdlgr7/image/upload/v1764960567/bannerzyra1_zpokp3.png';
     const contentUrl = 'https://res.cloudinary.com/di5qdlgr7/image/upload/v1764960675/zyramejora_zq3rbu.png';
     const footerUrl = 'https://res.cloudinary.com/di5qdlgr7/image/upload/v1764960650/Image_pvhir5.png';
-    
-    // Verificar que las URLs sean accesibles
+
     console.log('Verificando URLs de imágenes:');
     console.log('- Banner URL:', bannerUrl);
     console.log('- Content URL:', contentUrl);
     console.log('- Footer URL:', footerUrl);
 
-    // Descargar las imágenes primero
+
     console.log('Descargando imágenes...');
     let attachments = [];
-    
+
     try {
-      // Intentar descargar cada imagen y manejarlas individualmente
+
       const [banner, content, footer] = await Promise.allSettled([
         downloadImage(bannerUrl).catch(e => {
           console.error('Error con banner:', e.message);
@@ -321,8 +314,7 @@ exports.sendVerificationEmail = functions.auth.user().onCreate(async (user) => {
           return null;
         })
       ]);
-      
-      // Solo agregar las imágenes que se descargaron correctamente
+
       if (banner.status === 'fulfilled' && banner.value) {
         attachments.push({
           filename: 'banner.png',
@@ -331,7 +323,7 @@ exports.sendVerificationEmail = functions.auth.user().onCreate(async (user) => {
           contentDisposition: 'inline'
         });
       }
-      
+
       if (content.status === 'fulfilled' && content.value) {
         attachments.push({
           filename: 'content.png',
@@ -340,7 +332,7 @@ exports.sendVerificationEmail = functions.auth.user().onCreate(async (user) => {
           contentDisposition: 'inline'
         });
       }
-      
+
       if (footer.status === 'fulfilled' && footer.value) {
         attachments.push({
           filename: 'footer.png',
@@ -349,14 +341,12 @@ exports.sendVerificationEmail = functions.auth.user().onCreate(async (user) => {
           contentDisposition: 'inline'
         });
       }
-      
+
       console.log(`Imágenes listas para adjuntar: ${attachments.length}/3`);
     } catch (error) {
       console.error('Error al procesar las imágenes:', error);
-      // Continuar sin adjuntos si hay un error
     }
-    
-    // Configuración del correo
+
     const mailOptions = {
       from: `"Zyra" <${process.env.GMAIL_EMAIL}>`,
       to: user.email,
@@ -367,29 +357,26 @@ exports.sendVerificationEmail = functions.auth.user().onCreate(async (user) => {
         footerUrl: attachments.some(a => a.cid === 'footer') ? 'cid:footer' : ''
       }),
       attachments: attachments,
-      // Configuraciones importantes para evitar spam
       headers: {
         'X-Priority': '1',
         'X-MSMail-Priority': 'High',
         'Importance': 'high',
         'List-Unsubscribe': '<mailto:soporte@zyra.com>',
       },
-      // Configuración adicional para mejorar la entrega
       dsn: {
         id: new Date().getTime().toString(),
         return: 'headers',
         notify: ['failure', 'delay'],
         recipient: process.env.GMAIL_EMAIL
       },
-      // Configuración de reintentos
       maxRetries: 3,
-      retryDelay: 5000, // 5 segundos entre reintentos
+      retryDelay: 5000,
     };
 
-    // Enviar el email con manejo de reintentos
+
     let retries = 0;
     const maxRetries = 3;
-    
+
     while (retries < maxRetries) {
       try {
         await transporter.sendMail(mailOptions);
@@ -398,20 +385,18 @@ exports.sendVerificationEmail = functions.auth.user().onCreate(async (user) => {
       } catch (error) {
         retries++;
         console.error(`Error al enviar el correo (intento ${retries}/${maxRetries}):`, error);
-        
+
         if (retries === maxRetries) {
-          throw error; // Lanzar el error después del último intento
+          throw error;
         }
-        
-        // Esperar antes de reintentar
+
         await new Promise(resolve => setTimeout(resolve, 5000));
       }
     }
-    
+
     return null;
   } catch (error) {
     console.error('Error enviando email de verificación:', error);
-    // No lanzamos el error para que el registro del usuario no falle
     return null;
   }
 });
