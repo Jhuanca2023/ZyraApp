@@ -3,14 +3,18 @@ import SwiftUI
 struct AddMovementSheet: View {
     @Environment(\.dismiss) private var dismiss
     @ObservedObject var viewModel: MovementsViewModel
+    @StateObject private var cardsViewModel = CardsViewModel()
     
     @State private var selectedType: MovementType = .income
     @State private var description: String = ""
     @State private var amount: String = ""
     @State private var selectedCategory: CategoriaModel?
     @State private var selectedIcon: String = "cart.fill"
+    @State private var selectedCardId: String = ""
     
    
+    var preSelectedCardId: String?
+    
     private func loadCategories() {
         guard let user = authRepository.currentUser else { return }
         Task {
@@ -26,6 +30,19 @@ struct AddMovementSheet: View {
                 }
             } catch {
                 print("Error cargando categorías: \(error)")
+            }
+        }
+    }
+    
+    private func loadCards() {
+        Task {
+            await cardsViewModel.fetchCards()
+            await MainActor.run {
+                if let preSelected = preSelectedCardId {
+                    selectedCardId = preSelected
+                } else if let firstCard = cardsViewModel.cards.first {
+                    selectedCardId = firstCard.id ?? ""
+                }
             }
         }
     }
@@ -121,6 +138,56 @@ struct AddMovementSheet: View {
                 }
                 .padding(.horizontal)
                 
+                // Card Selection
+                VStack(alignment: .leading, spacing: 8) {
+                    Text("Tarjeta")
+                        .font(.system(size: 16, weight: .semibold))
+                        .foregroundColor(.black)
+                    
+                    if cardsViewModel.isLoading {
+                        ProgressView()
+                    } else {
+                        Menu {
+                            ForEach(cardsViewModel.cards) { card in
+                                Button(action: {
+                                    selectedCardId = card.id ?? ""
+                                }) {
+                                    HStack {
+                                        Text(card.cardName)
+                                        Spacer()
+                                        if card.id == selectedCardId {
+                                            Image(systemName: "checkmark")
+                                        }
+                                    }
+                                }
+                            }
+                        } label: {
+                            HStack {
+                                if let card = cardsViewModel.cards.first(where: { $0.id == selectedCardId }) {
+                                    Text(card.cardName)
+                                        .foregroundColor(.black)
+                                    Spacer()
+                                    Text(card.maskedCardNumber)
+                                        .foregroundColor(.gray)
+                                        .font(.caption)
+                                } else {
+                                    Text("Seleccionar Tarjeta")
+                                        .foregroundColor(.gray)
+                                }
+                                
+                                Spacer()
+                                Image(systemName: "chevron.down")
+                                    .font(.caption)
+                                    .foregroundColor(.gray)
+                            }
+                            .padding()
+                            .background(Color.gray.opacity(0.1))
+                            .cornerRadius(12)
+                        }
+                    }
+                }
+                .padding(.horizontal)
+                
                
                 VStack(alignment: .leading, spacing: 12) {
                     Text("Categoria")
@@ -174,7 +241,8 @@ struct AddMovementSheet: View {
                 Button(action: {
                     guard !description.isEmpty,
                           !amount.isEmpty,
-                          let amountValue = Double(amount) else {
+                          let amountValue = Double(amount),
+                          !selectedCardId.isEmpty else {
                         return
                     }
                     
@@ -183,7 +251,8 @@ struct AddMovementSheet: View {
                         description: description,
                         amount: amountValue,
                         category: selectedCategory?.name ?? "General",
-                        categoryIcon: selectedIcon
+                        categoryIcon: selectedIcon,
+                        cardId: selectedCardId
                     )
                     
                     dismiss()
@@ -198,12 +267,15 @@ struct AddMovementSheet: View {
                 }
                 .padding(.horizontal)
                 .padding(.bottom, 30)
+                .disabled(selectedCardId.isEmpty)
+                .opacity(selectedCardId.isEmpty ? 0.6 : 1.0)
             }
             .background(Color(.systemGray6))
         }
 
         .onAppear {
             loadCategories()
+            loadCards()
         }
         .onChange(of: selectedType) { _ in
             
