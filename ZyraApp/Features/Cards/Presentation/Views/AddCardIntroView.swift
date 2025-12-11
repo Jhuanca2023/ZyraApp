@@ -62,6 +62,7 @@ struct AddCardIntroView: View {
             .toolbar(.hidden, for: .tabBar)
         }
     }
+}
 
 #Preview {
     AddCardIntroView()
