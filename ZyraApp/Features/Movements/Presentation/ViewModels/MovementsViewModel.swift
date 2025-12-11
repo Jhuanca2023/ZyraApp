@@ -28,20 +28,22 @@ class MovementsViewModel: ObservableObject {
         loadMovements()
     }
     
-    func loadMovements() {
+    func loadMovements(for cardId: String? = nil) {
         guard let userId = Auth.auth().currentUser?.uid else { return }
         
         isLoading = true
         Task {
             do {
-                // Por ahora cargamos todos, o filtramos por 'default' si queremos estricto
-                // En el futuro pasaremos activeCardId al repo
-                let fetchedMovements = try await repository.fetchMovements(for: userId) // Trae todos por ahora para ver algo
-                self.movements = fetchedMovements
-                self.isLoading = false
+                let fetchedMovements = try await repository.fetchMovements(for: userId, cardId: cardId)
+                await MainActor.run {
+                    self.movements = fetchedMovements
+                    self.isLoading = false
+                }
             } catch {
-                self.errorMessage = "Error cargando movimientos: \(error.localizedDescription)"
-                self.isLoading = false
+                await MainActor.run {
+                    self.errorMessage = "Error cargando movimientos: \(error.localizedDescription)"
+                    self.isLoading = false
+                }
             }
         }
     }
@@ -51,7 +53,8 @@ class MovementsViewModel: ObservableObject {
         description: String,
         amount: Double,
         category: String,
-        categoryIcon: String
+        categoryIcon: String,
+        cardId: String
     ) {
         guard let userId = Auth.auth().currentUser?.uid else { return }
         
@@ -62,7 +65,7 @@ class MovementsViewModel: ObservableObject {
             amount: amount,
             category: category,
             categoryIcon: categoryIcon,
-            cardId: activeCardId // Asignar a la tarjeta activa actual
+            cardId: cardId
         )
         
         Task {

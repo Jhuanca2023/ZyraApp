@@ -3,63 +3,137 @@ import SwiftUI
 struct CardDetailsView: View {
     @Environment(\.dismiss) var dismiss
     @StateObject private var viewModel = CardsViewModel()
+    @StateObject private var movementsViewModel = MovementsViewModel()
     let card: Card
     @State private var showDeleteAlert = false
+    @State private var showAddMovement = false
     
     var body: some View {
-        VStack(spacing: 30) {
-            HStack {
-                BackButton(action: {
-                    dismiss()
-                })
+        ZStack {
+            Color(.systemGray6).ignoresSafeArea()
+            
+            VStack(spacing: 0) {
                 
-                Spacer()
+                HStack {
+                    BackButton(action: {
+                        dismiss()
+                    })
+                    
+                    Spacer()
+                    
+                    Text("Detalle de Tarjeta")
+                        .font(.system(size: 20, weight: .bold))
+                        .foregroundColor(.black)
+                    
+                    Spacer()
+                    
+                    // Invisible placeholder for balance
+                    Color.clear.frame(width: 40, height: 40)
+                }
+                .padding(.horizontal)
+                .padding(.top, 10)
+                .padding(.bottom, 20)
+                
+                ScrollView(showsIndicators: false) {
+                    VStack(spacing: 24) {
+                        // Card Preview
+                        CreditCardView(
+                            cardNumber: card.cardNumber,
+                            cardHolderName: card.cardHolderName,
+                            expiryDate: card.expiryDate,
+                            cvv: card.cvv,
+                            showBack: false
+                        )
+                        .padding(.horizontal, 20)
+                        
+                        // Action Buttons
+                        HStack(spacing: 20) {
+                            Button(action: {
+                                showAddMovement = true
+                            }) {
+                                VStack(spacing: 8) {
+                                    ZStack {
+                                        Circle()
+                                            .fill(Color(hex: "#5B259F").opacity(0.1))
+                                            .frame(width: 60, height: 60)
+                                        
+                                        Image(systemName: "plus")
+                                            .font(.system(size: 24, weight: .bold))
+                                            .foregroundColor(Color(hex: "#5B259F"))
+                                    }
+                                    
+                                    Text("Agregar")
+                                        .font(.system(size: 14, weight: .medium))
+                                        .foregroundColor(.black)
+                                }
+                            }
+                            
+                            Button(action: {
+                                showDeleteAlert = true
+                            }) {
+                                VStack(spacing: 8) {
+                                    ZStack {
+                                        Circle()
+                                            .fill(Color.red.opacity(0.1))
+                                            .frame(width: 60, height: 60)
+                                        
+                                        Image(systemName: "trash")
+                                            .font(.system(size: 24, weight: .bold))
+                                            .foregroundColor(.red)
+                                    }
+                                    
+                                    Text("Eliminar")
+                                        .font(.system(size: 14, weight: .medium))
+                                        .foregroundColor(.black)
+                                }
+                            }
+                        }
+                        
+                       
+                        VStack(alignment: .leading, spacing: 16) {
+                            Text("Movimientos Recientes")
+                                .font(.system(size: 18, weight: .bold))
+                                .foregroundColor(.black)
+                                .padding(.horizontal, 20)
+                            
+                            if movementsViewModel.isLoading {
+                                ProgressView()
+                                    .frame(maxWidth: .infinity, alignment: .center)
+                                    .padding()
+                            } else if movementsViewModel.movements.isEmpty {
+                                Text("No hay movimientos en esta tarjeta")
+                                    .foregroundColor(.gray)
+                                    .frame(maxWidth: .infinity, alignment: .center)
+                                    .padding()
+                            } else {
+                                ForEach(movementsViewModel.movements) { movement in
+                                    MovementItem(movement: movement)
+                                        .padding(.horizontal, 20)
+                                }
+                            }
+                        }
+                        
+                        
+                        Spacer(minLength: 40)
+                    }
+                    .padding(.bottom, 40)
+                }
             }
-            .padding(.horizontal)
-            .padding(.top, 10)
-            
-            CreditCardView(
-                cardNumber: card.cardNumber,
-                cardHolderName: card.cardHolderName,
-                expiryDate: card.expiryDate,
-                cvv: card.cvv,
-                showBack: false
-            )
-            .padding(.horizontal, 40)
-            .padding(.vertical, 20)
-            
-            VStack(spacing: 20) {
-                DetailRow(label: "Name", value: card.cardHolderName)
-                DetailRow(label: "Bank", value: "Mabank")
-                DetailRow(label: "Account", value: card.maskedCardNumber)
-                DetailRow(label: "Status", value: "Active")
-                DetailRow(label: "Valid", value: "20\(card.expiryDate.replacingOccurrences(of: "/", with: " - 20"))")
-            }
-            .padding(.horizontal, 40)
-            
-            Spacer()
-            
-            Button(action: {
-                showDeleteAlert = true
-            }) {
-                Text("Eliminar tarjeta")
-                    .font(.system(size: 18, weight: .semibold))
-                    .foregroundColor(Color(hex: "#5B259F"))
-                    .frame(maxWidth: .infinity)
-                    .frame(height: 56)
-                    .background(Color.white)
-                    .cornerRadius(28)
-                    .overlay(
-                        RoundedRectangle(cornerRadius: 28)
-                            .stroke(Color(hex: "#5B259F"), lineWidth: 2)
-                    )
-            }
-            .padding(.horizontal, 40)
-            .padding(.bottom, 40)
         }
-        .background(Color(.systemGray6))
         .navigationBarHidden(true)
         .toolbar(.hidden, for: .tabBar)
+        .onAppear {
+            if let cardId = card.id {
+                movementsViewModel.loadMovements(for: cardId)
+            }
+        }
+        .sheet(isPresented: $showAddMovement) {
+            AddMovementSheet(
+                viewModel: movementsViewModel,
+                preSelectedCardId: card.id
+            )
+            .presentationDetents([.large])
+        }
         .alert("Eliminar tarjeta", isPresented: $showDeleteAlert) {
             Button("Cancelar", role: .cancel) { }
             Button("Eliminar", role: .destructive) {

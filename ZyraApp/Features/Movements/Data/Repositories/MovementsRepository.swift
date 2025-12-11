@@ -18,7 +18,7 @@ class MovementsRepository {
             .getDocuments()
         
         return snapshot.documents.compactMap { doc in
-            // Manual decoding to handle safely missing cardId in legacy data
+           
             let dict = doc.data()
             guard let userId = dict["userId"] as? String,
                   let typeString = dict["type"] as? String,
@@ -56,19 +56,52 @@ class MovementsRepository {
     }
     
     func addMovement(_ movement: Movement) async throws {
-        let docRef = db.collection(collection).document(movement.id)
-        let data: [String: Any] = [
-            "id": movement.id,
-            "userId": movement.userId,
-            "type": movement.type.rawValue,
-            "description": movement.description,
-            "amount": movement.amount,
-            "category": movement.category,
-            "categoryIcon": movement.categoryIcon,
-            "date": movement.date,
-            "cardId": movement.cardId
-        ]
-        try await docRef.setData(data)
+        let db = Firestore.firestore()
+        let movementRef = db.collection(collection).document(movement.id)
+        
+        let cardRef = db.collection("users").document(movement.userId).collection("cards").document(movement.cardId)
+        
+        try await db.runTransaction({ (transaction, errorPointer) -> Any? in
+          
+            let cardDocument: DocumentSnapshot
+            do {
+                try cardDocument = transaction.getDocument(cardRef)
+            } catch let fetchError as NSError {
+                errorPointer?.pointee = fetchError
+                return nil
+            }
+            
+            
+            var newBalance: Double = 0.0
+            if let currentBalance = cardDocument.data()?["balance"] as? Double {
+                newBalance = currentBalance
+            }
+            
+            if movement.type == .income {
+                newBalance += movement.amount
+            } else {
+                newBalance -= movement.amount
+            }
+            
+          
+            let movementData: [String: Any] = [
+                "id": movement.id,
+                "userId": movement.userId,
+                "type": movement.type.rawValue,
+                "description": movement.description,
+                "amount": movement.amount,
+                "category": movement.category,
+                "categoryIcon": movement.categoryIcon,
+                "date": movement.date,
+                "cardId": movement.cardId
+            ]
+            transaction.setData(movementData, forDocument: movementRef)
+            
+            
+            transaction.updateData(["balance": newBalance], forDocument: cardRef)
+            
+            return nil
+        })
     }
     
     func deleteMovement(_ movementId: String) async throws {
