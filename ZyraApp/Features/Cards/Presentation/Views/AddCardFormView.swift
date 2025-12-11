@@ -172,6 +172,7 @@ struct AddCardFormView: View {
         }
         .background(Color(.systemGray6))
         .navigationBarHidden(true)
+        .toolbar(.hidden, for: .tabBar)
         .alert("Tarjeta agregada exitosamente", isPresented: $showSuccessAlert) {
             Button("OK", role: .cancel) { }
         }

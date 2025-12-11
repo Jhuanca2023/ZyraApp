@@ -9,28 +9,11 @@ struct CardDetailsView: View {
     var body: some View {
         VStack(spacing: 30) {
             HStack {
-                Button(action: {
+                BackButton(action: {
                     dismiss()
-                }) {
-                    Image(systemName: "chevron.left")
-                        .font(.system(size: 20, weight: .semibold))
-                        .foregroundColor(Color(hex: "#5B259F"))
-                        .frame(width: 40, height: 40)
-                        .background(Color.white)
-                        .clipShape(Circle())
-                        .shadow(color: Color.black.opacity(0.1), radius: 8, x: 0, y: 2)
-                }
+                })
                 
                 Spacer()
-                
-                Text("Detalle de tarjeta")
-                    .font(.system(size: 20, weight: .bold))
-                    .foregroundColor(.black)
-                
-                Spacer()
-                
-                Color.clear
-                    .frame(width: 40, height: 40)
             }
             .padding(.horizontal)
             .padding(.top, 10)
@@ -76,6 +59,7 @@ struct CardDetailsView: View {
         }
         .background(Color(.systemGray6))
         .navigationBarHidden(true)
+        .toolbar(.hidden, for: .tabBar)
         .alert("Eliminar tarjeta", isPresented: $showDeleteAlert) {
             Button("Cancelar", role: .cancel) { }
             Button("Eliminar", role: .destructive) {
