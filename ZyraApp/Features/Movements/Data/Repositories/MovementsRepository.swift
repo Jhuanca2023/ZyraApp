@@ -105,6 +105,54 @@ class MovementsRepository {
     }
     
     func deleteMovement(_ movementId: String) async throws {
-        try await db.collection(collection).document(movementId).delete()
+        let db = Firestore.firestore()
+        let movementRef = db.collection(collection).document(movementId)
+        
+        try await db.runTransaction({ (transaction, errorPointer) -> Any? in
+            // 1. Get movement document
+            let movementSnapshot: DocumentSnapshot
+            do {
+                try movementSnapshot = transaction.getDocument(movementRef)
+            } catch let fetchError as NSError {
+                errorPointer?.pointee = fetchError
+                return nil
+            }
+            
+            guard let data = movementSnapshot.data(),
+                  let userId = data["userId"] as? String,
+                  let cardId = data["cardId"] as? String,
+                  let typeRaw = data["type"] as? String,
+                  let amount = data["amount"] as? Double else {
+                return nil
+            }
+            
+            
+            let cardRef = db.collection("users").document(userId).collection("cards").document(cardId)
+            let cardSnapshot: DocumentSnapshot
+            do {
+                try cardSnapshot = transaction.getDocument(cardRef)
+            } catch let fetchError as NSError {
+                errorPointer?.pointee = fetchError
+                return nil
+            }
+            
+            
+            var newBalance: Double = 0.0
+            if let currentBalance = cardSnapshot.data()?["balance"] as? Double {
+                newBalance = currentBalance
+            }
+            
+            if typeRaw == MovementType.income.rawValue {
+                newBalance -= amount
+            } else {
+                newBalance += amount
+            }
+            
+          
+            transaction.deleteDocument(movementRef)
+            transaction.updateData(["balance": newBalance], forDocument: cardRef)
+            
+            return nil
+        })
     }
 }

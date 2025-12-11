@@ -66,19 +66,23 @@ struct MovementsView: View {
                     }
                 } else {
                    
-                    ScrollView(showsIndicators: false) {
-                        VStack(spacing: 16) {
-                            
-                            ForEach(viewModel.filteredMovements, id: \.id) { movement in
-                                VStack(spacing: 12) {
-                                    MovementItem(movement: movement)
-                                        .padding(.horizontal)
-                                }
-                            }
+                    List {
+                        ForEach(viewModel.filteredMovements, id: \.id) { movement in
+                            MovementItem(movement: movement)
+                                .listRowSeparator(.hidden)
+                                .listRowBackground(Color.clear)
+                                .listRowInsets(EdgeInsets(top: 8, leading: 20, bottom: 8, trailing: 20))
                         }
-                        .padding(.top, 10)
-                        .padding(.bottom, 100)
+                        .onDelete(perform: { indexSet in
+                            let movementsToDelete = indexSet.map { viewModel.filteredMovements[$0] }
+                            for movement in movementsToDelete {
+                                viewModel.deleteMovement(movement)
+                            }
+                        })
                     }
+                    .listStyle(.plain)
+                    .scrollContentBackground(.hidden)
+                    .padding(.bottom, 80)
                 }
             }
             
@@ -91,7 +95,7 @@ struct MovementsView: View {
                         showAddSheet = true
                     })
                     .padding(.trailing, 20)
-                    .padding(.bottom, 110) // p evitar tab bar
+                    .padding(.bottom, 110)
                 }
             }
         }
