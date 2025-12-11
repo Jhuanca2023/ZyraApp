@@ -59,6 +59,7 @@ struct CardDetailsView: View {
         }
         .background(Color(.systemGray6))
         .navigationBarHidden(true)
+        .toolbar(.hidden, for: .tabBar)
         .alert("Eliminar tarjeta", isPresented: $showDeleteAlert) {
             Button("Cancelar", role: .cancel) { }
             Button("Eliminar", role: .destructive) {
