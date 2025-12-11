@@ -27,97 +27,118 @@ struct CardDetailsView: View {
                     
                     Spacer()
                     
-                    // Invisible placeholder for balance
+                    
                     Color.clear.frame(width: 40, height: 40)
                 }
                 .padding(.horizontal)
                 .padding(.top, 10)
                 .padding(.bottom, 20)
                 
-                ScrollView(showsIndicators: false) {
-                    VStack(spacing: 24) {
-                        // Card Preview
-                        CreditCardView(
-                            cardNumber: card.cardNumber,
-                            cardHolderName: card.cardHolderName,
-                            expiryDate: card.expiryDate,
-                            cvv: card.cvv,
-                            showBack: false
-                        )
-                        .padding(.horizontal, 20)
-                        
-                        // Action Buttons
-                        HStack(spacing: 20) {
-                            Button(action: {
-                                showAddMovement = true
-                            }) {
-                                VStack(spacing: 8) {
-                                    ZStack {
-                                        Circle()
-                                            .fill(Color(hex: "#5B259F").opacity(0.1))
-                                            .frame(width: 60, height: 60)
-                                        
-                                        Image(systemName: "plus")
-                                            .font(.system(size: 24, weight: .bold))
-                                            .foregroundColor(Color(hex: "#5B259F"))
-                                    }
-                                    
-                                    Text("Agregar")
-                                        .font(.system(size: 14, weight: .medium))
-                                        .foregroundColor(.black)
-                                }
-                            }
+                List {
+                   
+                    Section {
+                        VStack(spacing: 24) {
+                            CreditCardView(
+                                cardNumber: card.cardNumber,
+                                cardHolderName: card.cardHolderName,
+                                expiryDate: card.expiryDate,
+                                cvv: card.cvv,
+                                showBack: false
+                            )
+                            .padding(.horizontal, 20)
                             
-                            Button(action: {
-                                showDeleteAlert = true
-                            }) {
-                                VStack(spacing: 8) {
-                                    ZStack {
-                                        Circle()
-                                            .fill(Color.red.opacity(0.1))
-                                            .frame(width: 60, height: 60)
+                            HStack(spacing: 20) {
+                                Button(action: {
+                                    showAddMovement = true
+                                }) {
+                                    VStack(spacing: 8) {
+                                        ZStack {
+                                            Circle()
+                                                .fill(Color(hex: "#5B259F").opacity(0.1))
+                                                .frame(width: 60, height: 60)
+                                            
+                                            Image(systemName: "plus")
+                                                .font(.system(size: 24, weight: .bold))
+                                                .foregroundColor(Color(hex: "#5B259F"))
+                                        }
                                         
-                                        Image(systemName: "trash")
-                                            .font(.system(size: 24, weight: .bold))
-                                            .foregroundColor(.red)
+                                        Text("Agregar")
+                                            .font(.system(size: 14, weight: .medium))
+                                            .foregroundColor(.black)
                                     }
-                                    
-                                    Text("Eliminar")
-                                        .font(.system(size: 14, weight: .medium))
-                                        .foregroundColor(.black)
                                 }
+                                .buttonStyle(PlainButtonStyle())
+                                
+                                Button(action: {
+                                    showDeleteAlert = true
+                                }) {
+                                    VStack(spacing: 8) {
+                                        ZStack {
+                                            Circle()
+                                                .fill(Color.red.opacity(0.1))
+                                                .frame(width: 60, height: 60)
+                                            
+                                            Image(systemName: "trash")
+                                                .font(.system(size: 24, weight: .bold))
+                                                .foregroundColor(.red)
+                                        }
+                                        
+                                        Text("Eliminar")
+                                            .font(.system(size: 14, weight: .medium))
+                                            .foregroundColor(.black)
+                                    }
+                                }
+                                .buttonStyle(PlainButtonStyle())
                             }
                         }
-                        
-                       
-                        VStack(alignment: .leading, spacing: 16) {
-                            Text("Movimientos Recientes")
-                                .font(.system(size: 18, weight: .bold))
-                                .foregroundColor(.black)
-                                .padding(.horizontal, 20)
-                            
-                            if movementsViewModel.isLoading {
-                                ProgressView()
-                                    .frame(maxWidth: .infinity, alignment: .center)
-                                    .padding()
-                            } else if movementsViewModel.movements.isEmpty {
-                                Text("No hay movimientos en esta tarjeta")
-                                    .foregroundColor(.gray)
-                                    .frame(maxWidth: .infinity, alignment: .center)
-                                    .padding()
-                            } else {
-                                ForEach(movementsViewModel.movements) { movement in
-                                    MovementItem(movement: movement)
-                                        .padding(.horizontal, 20)
-                                }
-                            }
-                        }
-                        
-                        
-                        Spacer(minLength: 40)
+                        .padding(.vertical, 20)
+                        .listRowSeparator(.hidden)
+                        .listRowBackground(Color.clear)
+                        .listRowInsets(EdgeInsets())
                     }
-                    .padding(.bottom, 40)
+                    
+                    
+                    Section(header: 
+                        Text("Movimientos Recientes")
+                            .font(.system(size: 18, weight: .bold))
+                            .foregroundColor(.black)
+                            .padding(.leading, 20)
+                            .padding(.bottom, 10)
+                            .textCase(nil)
+                            .listRowInsets(EdgeInsets())
+                            .background(Color.clear)
+                    ) {
+                        if movementsViewModel.isLoading {
+                            ProgressView()
+                                .frame(maxWidth: .infinity, alignment: .center)
+                                .listRowSeparator(.hidden)
+                                .listRowBackground(Color.clear)
+                        } else if movementsViewModel.movements.isEmpty {
+                            Text("No hay movimientos en esta tarjeta")
+                                .foregroundColor(.gray)
+                                .frame(maxWidth: .infinity, alignment: .center)
+                                .padding()
+                                .listRowSeparator(.hidden)
+                                .listRowBackground(Color.clear)
+                        } else {
+                            ForEach(movementsViewModel.movements) { movement in
+                                MovementItem(movement: movement)
+                                    .listRowSeparator(.hidden)
+                                    .listRowBackground(Color.clear)
+                                    .listRowInsets(EdgeInsets(top: 8, leading: 20, bottom: 8, trailing: 20))
+                            }
+                            .onDelete { indexSet in
+                                let movementsToDelete = indexSet.map { movementsViewModel.movements[$0] }
+                                for movement in movementsToDelete {
+                                    movementsViewModel.deleteMovement(movement)
+                                }
+                            }
+                        }
+                    }
                 }
+                .listStyle(.plain)
+                .scrollContentBackground(.hidden)
+                .padding(.bottom, 40)
             }
         }
         .navigationBarHidden(true)

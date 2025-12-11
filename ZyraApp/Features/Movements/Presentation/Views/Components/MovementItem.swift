@@ -6,10 +6,11 @@ struct MovementItem: View {
     var body: some View {
         HStack(spacing: 16) {
            
-            Text(movement.categoryIcon)
-                .font(.system(size: 32))
+            Image(systemName: movement.categoryIcon)
+                .font(.system(size: 24))
+                .foregroundColor(Color(hex: "#5B259F"))
                 .frame(width: 50, height: 50)
-                .background(Color.gray.opacity(0.1))
+                .background(Color(hex: "#5B259F").opacity(0.1))
                 .clipShape(Circle())
             
             
@@ -26,7 +27,7 @@ struct MovementItem: View {
             Spacer()
             
            
-            Text("\\(movement.type.prefix)$\\(Int(movement.amount))")
+            Text("\(movement.type.prefix)$\(Int(movement.amount))")
                 .font(.system(size: 18, weight: .bold))
                 .foregroundColor(Color(hex: movement.type.color))
         }
