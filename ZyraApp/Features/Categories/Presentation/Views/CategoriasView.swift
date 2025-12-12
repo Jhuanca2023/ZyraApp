@@ -6,8 +6,7 @@ struct CategoriasView: View {
     @State private var mostrarSheet = false
     
     var body: some View {
-        NavigationStack {
-            ZStack {
+        ZStack {
                 Color(.systemGray6)
                     .ignoresSafeArea()
                 
@@ -118,15 +117,13 @@ struct CategoriasView: View {
                     )
                 }
             }
+            .onAppear {
+                viewModel.fetchCategories()
+            }
         }
-        .onAppear {
-            viewModel.fetchCategories()
-        }
-    }
 }
 
 #Preview {
     CategoriasView()
         .environmentObject(CategoriasViewModel())
 }
-

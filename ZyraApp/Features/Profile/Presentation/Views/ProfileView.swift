@@ -75,17 +75,6 @@ struct ProfileView: View {
                             }
                             
                             VStack(spacing: 0) {
-                                SimpleSettingsRow(
-                                    title: "Cuenta conectada",
-                                    destination: AnyView(
-                                        ConnectedAccountView(viewModel: viewModel)
-                                            .environmentObject(authCoordinator)
-                                    )
-                                )
-                                
-                                Divider()
-                                
-                                
                                 // Wallet feature deleted
                                 /*
                                 SimpleSettingsRow(
@@ -95,25 +84,6 @@ struct ProfileView: View {
                                 */
                                 
                                 Divider()
-                                
-                                SimpleSettingsRow(
-                                title: "Privacidad y seguridad",
-                                destination: AnyView(PrivacySecurityView())
-                            )
-                            
-                            Divider()
-                            
-                            SimpleSettingsRow(
-                                title: "Configuración de sesión",
-                                destination: AnyView(SessionConfigView())
-                            )
-                            
-                            Divider()
-                            
-                            SimpleSettingsRow(
-                                title: "Centro de servicio",
-                                destination: AnyView(ServiceCenterView())
-                            )
                             }
                             .padding(.horizontal, 20)
                             .padding(.top, 20)

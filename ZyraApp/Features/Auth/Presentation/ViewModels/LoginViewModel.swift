@@ -14,8 +14,11 @@ final class LoginViewModel: ObservableObject {
     @Published var loginSuccess: Bool = false
     @Published var isAuthenticated = false
     
+    @Published var isFaceIDEnabled: Bool = false
+    
     init(authRepository: AuthRepositoryProtocol = AuthRepository()) {
         self.authRepository = authRepository
+        self.isFaceIDEnabled = FaceIDManager.shared.isFaceIDEnabled
     }
     
     func login() async {
@@ -88,25 +91,38 @@ final class LoginViewModel: ObservableObject {
         }
         return error.localizedDescription
     }
+    
     func authenticateWithFaceID() async {
         do {
+            
+            guard let credentials = FaceIDManager.shared.getCredentials() else {
+               showError("Face ID no está configurado o las credenciales expiraron.")
+               return
+            }
+            
+           
             let success = try await FaceIDManager.shared.authenticate()
             
             if success {
-                self.isAuthenticated = true
+                
+                self.email = credentials.email
+                self.password = credentials.password
+                await login()
             }
         } catch {
             print("Error Face ID: \(error.localizedDescription)")
+            showError("No se pudo autenticar con Face ID")
         }
     }
+    
     func debugBiometrics() {
-            let context = LAContext()
-            var error: NSError?
+        let context = LAContext()
+        var error: NSError?
 
-            if context.canEvaluatePolicy(.deviceOwnerAuthenticationWithBiometrics, error: &error) {
-                print("✅ Biometría disponible. Tipo:", context.biometryType.rawValue)
-            } else {
-                print("❌ Biometría NO disponible:", error?.localizedDescription ?? "Sin info")
-            }
+        if context.canEvaluatePolicy(.deviceOwnerAuthenticationWithBiometrics, error: &error) {
+            print("✅ Biometría disponible. Tipo:", context.biometryType.rawValue)
+        } else {
+            print("❌ Biometría NO disponible:", error?.localizedDescription ?? "Sin info")
         }
+    }
 }

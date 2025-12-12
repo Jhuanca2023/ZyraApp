@@ -95,31 +95,29 @@ struct LoginView: View {
                             }
                         )
                         
-                        Button(action: {
-                            Task {
-                                do {
-                                    let success = try await FaceIDManager.shared.authenticate()
-                                    
-                                    if success {
-                                        print("✔ Face ID exitoso")
-                                        // Aquí pones navegación o cambio de estado
+                        // Face ID si el usuario lo configuró
+                        if viewModel.isFaceIDEnabled {
+                            Button(action: {
+                                Task {
+                                    await viewModel.authenticateWithFaceID()
+                                    if viewModel.loginSuccess {
+                                        showSuccessModal = true
                                     }
-                                } catch {
-                                    print("❌ Error Face ID:", error.localizedDescription)
                                 }
+                            }) {
+                                ZStack {
+                                    Circle()
+                                        .fill(AppColors.purpleButton.opacity(0.15))
+                                        .frame(width: 56, height: 56)
+                                    
+                                    Image(systemName: "faceid")
+                                        .font(.system(size: 28))
+                                        .foregroundColor(AppColors.purpleButton)
+                                }
+                                .cornerRadius(12)
                             }
-                        }) {
-                            ZStack {
-                                Circle()
-                                    .fill(AppColors.purpleButton.opacity(0.15))
-                                    .frame(width: 56, height: 56)
-                                
-                                Image(systemName: "faceid")
-                                    .font(.system(size: 28))
-                                    .foregroundColor(AppColors.purpleButton)
-                            }
-                            .cornerRadius(12)
                         }
+                        
                         Spacer()
                     }
                     .padding(.horizontal, 40)
@@ -127,8 +125,8 @@ struct LoginView: View {
                     
                     HStack(spacing: 4) {
                         Text("¿Aún no tienes una cuenta?")
-                            .font(.system(size: 14))
-                            .foregroundColor(.black)
+                        .font(.system(size: 14))
+                        .foregroundColor(.black)
                         
                         Button(action: onNavigateToSignUp) {
                             Text("Regístrate")

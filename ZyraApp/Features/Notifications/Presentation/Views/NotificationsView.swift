@@ -1,39 +1,60 @@
 import SwiftUI
 
 struct NotificationsView: View {
-    
+    @Environment(\.dismiss) private var dismiss
     @StateObject private var viewModel = NotificationsViewModel()
     
     var body: some View {
-        ScrollView {
-            VStack(alignment: .leading) {
-                
-                Text("Notificaciones")
-                    .font(.system(size: 30, weight: .bold))
-                    .padding(.bottom, 20)
-                
-                Text("Nuevo")
-                    .font(.system(size: 18, weight: .light))
-                    .foregroundColor(.gray.opacity(0.6))
-                    .padding(.top, 30)
-                
-             
-                ForEach(viewModel.notifications.prefix(2)) { item in
-                    NotificationItem(notification: item)
-                }
-                
-                Text("Reciente")
-                    .font(.system(size: 18, weight: .light))
-                    .foregroundColor(.gray.opacity(0.6))
-                    .padding(.top, 10)
-                
+        ZStack {
+            Color(.systemGray6).ignoresSafeArea()
             
-                ForEach(viewModel.notifications) { item in
-                    NotificationItem(notification: item)
+            VStack(spacing: 0) {
+              
+                HStack {
+                    BackButton(action: {
+                        dismiss()
+                    })
+                    
+                    Spacer()
+                    
+                    Text("Notificaciones")
+                        .font(.system(size: 20, weight: .bold))
+                        .foregroundColor(.black)
+                    
+                    Spacer()
+                    
+                    Color.clear.frame(width: 36, height: 36)
+                }
+                .padding(.horizontal, 20)
+                .padding(.top, 20)
+                .padding(.bottom, 10)
+                
+                ScrollView {
+                    VStack(alignment: .leading) {
+                        
+                        Text("Nuevo")
+                            .font(.system(size: 18, weight: .light))
+                            .foregroundColor(.gray.opacity(0.6))
+                            .padding(.top, 10)
+                        
+                        ForEach(viewModel.notifications.prefix(2)) { item in
+                            NotificationItem(notification: item)
+                        }
+                        
+                        Text("Reciente")
+                            .font(.system(size: 18, weight: .light))
+                            .foregroundColor(.gray.opacity(0.6))
+                            .padding(.top, 10)
+                        
+                        ForEach(viewModel.notifications) { item in
+                            NotificationItem(notification: item)
+                        }
+                    }
+                    .padding()
                 }
             }
-            .padding()
         }
+        .navigationBarHidden(true)
     }
 }
 

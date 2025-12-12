@@ -31,9 +31,21 @@ final class AuthCoordinator: ObservableObject {
     }
     
     func checkPersistedSession() {
-        if isSessionPersistent && authRepository.currentUser != nil {
-            isAuthenticated = true
-            showOnboarding = false
+        if isSessionPersistent {
+           
+            if authRepository.currentUser != nil {
+                isAuthenticated = true
+                showOnboarding = false
+            }
+        } else {
+            
+            if authRepository.currentUser != nil {
+                do {
+                    try authRepository.signOut()
+                } catch {
+                    print("Error limpiando sesión no persistente: \(error.localizedDescription)")
+                }
+            }
         }
     }
     
@@ -61,22 +73,22 @@ final class AuthCoordinator: ObservableObject {
     func handleAuthSuccess() {
         withAnimation {
             isAuthenticated = true
-            showSuccessModal = true
+            
         }
     }
     
-    /// Cerrar sesión
+    
     func logout() {
         do {
             try authRepository.signOut()
             
-           
             isSessionPersistent = false
             
             withAnimation {
                 isAuthenticated = false
                 showOnboarding = false
                 showLogin = true
+                showSuccessModal = false
                 path.removeLast(path.count)
             }
         } catch {
