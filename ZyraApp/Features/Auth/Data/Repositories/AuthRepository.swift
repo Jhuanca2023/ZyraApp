@@ -40,22 +40,22 @@ final class AuthRepository: AuthRepositoryProtocol {
     }
     
     func signInWithGoogle() async throws -> User {
-        // Obtener el rootViewController
+        
         guard let windowScene = await UIApplication.shared.connectedScenes.first as? UIWindowScene,
               let rootViewController = await windowScene.windows.first?.rootViewController else {
             throw NSError(domain: "AuthError", code: 0, userInfo: [NSLocalizedDescriptionKey: "No se pudo obtener el view controller"])
         }
         
-        // Obtener la configuración de Firebase
+       
         guard let clientID = FirebaseApp.app()?.options.clientID else {
             throw NSError(domain: "AuthError", code: 0, userInfo: [NSLocalizedDescriptionKey: "No se pudo obtener el client ID"])
         }
         
-        // Configurar Google Sign In
+        
         let config = GIDConfiguration(clientID: clientID)
         GIDSignIn.sharedInstance.configuration = config
         
-        // Iniciar el flujo de Google Sign In
+        
         let result = try await GIDSignIn.sharedInstance.signIn(withPresenting: rootViewController)
         
         guard let idToken = result.user.idToken?.tokenString else {
@@ -64,18 +64,18 @@ final class AuthRepository: AuthRepositoryProtocol {
         
         let accessToken = result.user.accessToken.tokenString
         
-        // Crear credenciales de Firebase
+        
         let credential = GoogleAuthProvider.credential(withIDToken: idToken, accessToken: accessToken)
         
-        // Autenticar con Firebase
+        
         let authResult = try await auth.signIn(with: credential)
         let firebaseUser = authResult.user
         
-        // Verificar si el usuario ya existe en Firestore
+        
         let userDoc = try await db.collection("users").document(firebaseUser.uid).getDocument()
         
         if userDoc.exists {
-            // Usuario existente
+            
             guard let data = userDoc.data(),
                   let username = data["username"] as? String,
                   let email = data["email"] as? String else {
@@ -88,7 +88,7 @@ final class AuthRepository: AuthRepositoryProtocol {
                 username: username
             )
         } else {
-            // Crear nuevo usuario en Firestore
+            
             let user = User(
                 id: firebaseUser.uid,
                 email: firebaseUser.email ?? "",
@@ -121,13 +121,11 @@ final class AuthRepository: AuthRepositoryProtocol {
         
         try await db.collection("users").document(user.id).setData(userData)
         
-        // Enviar email de verificación
-        // Si usas Cloud Functions, esto se enviará automáticamente
-        // Si no, Firebase enviará el email con el template personalizado de la consola
+        
         do {
             try await result.user.sendEmailVerification()
         } catch {
-            // Si falla, no bloqueamos el registro
+            
             print("No se pudo enviar el email de verificación: \(error.localizedDescription)")
         }
         
@@ -154,7 +152,7 @@ final class AuthRepository: AuthRepositoryProtocol {
             throw NSError(domain: "AuthError", code: 0, userInfo: [NSLocalizedDescriptionKey: "No hay usuario autenticado"])
         }
         
-        // eliminar
+       
         try await db.collection("users").document(user.uid).delete()
         
         

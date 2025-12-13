@@ -7,120 +7,135 @@ struct CategoriasView: View {
     
     var body: some View {
         ZStack {
-                Color(.systemGray6)
-                    .ignoresSafeArea()
-                
-                if viewModel.isLoading {
-                    ProgressView()
-                } else {
-                    ScrollView {
-                        VStack(alignment: .leading, spacing: 25) {
-                            
-                           
-                            HStack {
-                                BackButton(action: {
-                                    dismiss()
-                                })
-                                
-                                Spacer()
-                                
-                                Text("Categoría")
-                                    .font(.system(size: 20, weight: .bold))
-                                    .foregroundColor(.black)
-                                
-                                Spacer()
-                                
-                                
-                                Color.clear.frame(width: 40, height: 40)
-                            }
-                            .padding(.horizontal)
-                            .padding(.top, 10)
-                            
-                            
-                            VStack(alignment: .leading, spacing: 15) {
-                                Text("Gastos")
-                                    .font(.system(size: 18, weight: .bold))
-                                    .foregroundColor(Color(hex: "#363853"))
-                                    .padding(.leading, 20)
-                                
-                                VStack(spacing: 12) {
-                                    ForEach(viewModel.gastos) { categoria in
-                                        CategoryItem(
-                                            icon: categoria.icon,
-                                            name: categoria.name,
-                                            color: categoria.color
-                                        )
-                                    }
-                                    .onDelete { indexSet in
-                                        indexSet.forEach { index in
-                                            let categoria = viewModel.gastos[index]
-                                            viewModel.deleteCategory(categoria)
-                                        }
-                                    }
-                                }
-                            }
-                            
-                            
-                            VStack(alignment: .leading, spacing: 15) {
-                                Text("Ingresos")
-                                    .font(.system(size: 18, weight: .bold))
-                                    .foregroundColor(Color(hex: "#363853"))
-                                    .padding(.leading, 20)
-                                
-                                VStack(spacing: 12) {
-                                    ForEach(viewModel.ingresos) { categoria in
-                                        CategoryItem(
-                                            icon: categoria.icon,
-                                            name: categoria.name,
-                                            color: categoria.color
-                                        )
-                                    }
-                                    .onDelete { indexSet in
-                                        indexSet.forEach { index in
-                                            let categoria = viewModel.ingresos[index]
-                                            viewModel.deleteCategory(categoria)
-                                        }
-                                    }
-                                }
-                            }
-                            
-                            Spacer(minLength: 100)
-                        }
-                        .padding(.top, 10)
+            Color.white
+                .ignoresSafeArea()
+            
+            if viewModel.isLoading {
+                ProgressView()
+            } else {
+                VStack(spacing: 0) {
+                   
+                    HStack {
+                        BackButton(action: {
+                            dismiss()
+                        })
+                        
+                        Spacer()
+                        
+                        Text("Categoría")
+                            .font(.system(size: 20, weight: .bold))
+                            .foregroundColor(.black)
+                        
+                        Spacer()
+                        
+                        Color.clear.frame(width: 40, height: 40)
                     }
+                    .padding(.horizontal)
+                    .padding(.top, 10)
+                    .padding(.bottom, 10)
+                    .background(Color.white)
+                    
+                    List {
+                        Section(header: 
+                            Text("Gastos")
+                                .font(.system(size: 18, weight: .bold))
+                                .foregroundColor(Color(hex: "#363853"))
+                                .padding(.leading, 0)
+                                .padding(.bottom, 5)
+                                .textCase(nil)
+                                .listRowInsets(EdgeInsets(top: 0, leading: 20, bottom: 0, trailing: 0))
+                        ) {
+                            ForEach(viewModel.gastos) { categoria in
+                                CategoryItem(
+                                    icon: categoria.icon,
+                                    name: categoria.name,
+                                    color: categoria.color
+                                )
+                                .listRowSeparator(.hidden)
+                                .listRowBackground(Color.clear)
+                                .listRowInsets(EdgeInsets())
+                                .swipeActions(edge: .trailing, allowsFullSwipe: true) {
+                                    Button(role: .destructive) {
+                                        viewModel.deleteCategory(categoria)
+                                    } label: {
+                                        Label("Eliminar", systemImage: "trash")
+                                    }
+                                    .tint(.red)
+                                }
+                            }
+                        }
+                        
+                        Section(header: 
+                            Text("Ingresos")
+                                .font(.system(size: 18, weight: .bold))
+                                .foregroundColor(Color(hex: "#363853"))
+                                .padding(.leading, 0)
+                                .padding(.bottom, 5)
+                                .textCase(nil)
+                                .listRowInsets(EdgeInsets(top: 15, leading: 20, bottom: 0, trailing: 0))
+                        ) {
+                            ForEach(viewModel.ingresos) { categoria in
+                                CategoryItem(
+                                    icon: categoria.icon,
+                                    name: categoria.name,
+                                    color: categoria.color
+                                )
+                                .listRowSeparator(.hidden)
+                                .listRowBackground(Color.clear)
+                                .listRowInsets(EdgeInsets())
+                                .swipeActions(edge: .trailing, allowsFullSwipe: true) {
+                                    Button(role: .destructive) {
+                                        viewModel.deleteCategory(categoria)
+                                    } label: {
+                                        Label("Eliminar", systemImage: "trash")
+                                    }
+                                    .tint(.red)
+                                }
+                            }
+                        }
+                        
+
+                        Color.clear
+                            .frame(height: 80)
+                            .listRowSeparator(.hidden)
+                            .listRowBackground(Color.clear)
+                    }
+                    .listStyle(.plain)
+                    .scrollContentBackground(.hidden)
                     .refreshable {
                         viewModel.fetchCategories()
                     }
                 }
-                
-               
-                VStack {
+            }
+            
+           
+            VStack {
+                Spacer()
+                HStack {
                     Spacer()
-                    HStack {
-                        Spacer()
-                        FloatingActionButton(action: {
-                            mostrarSheet = true
-                        })
-                        .padding(.trailing, 20)
-                        .padding(.bottom, 110)
-                    }
+                    FloatingActionButton(action: {
+                        mostrarSheet = true
+                    })
+                    .padding(.trailing, 20)
+                    .padding(.bottom, 50)
                 }
-            }
-            .navigationBarHidden(true)
-            .sheet(isPresented: $mostrarSheet) {
-                AgregarCategoriaView { nombre, icono, color, tipo in
-                    viewModel.addCategory(
-                        name: nombre,
-                        icon: icono,
-                        color: color,
-                        type: tipo
-                    )
-                }
-            }
-            .onAppear {
-                viewModel.fetchCategories()
             }
         }
+        .navigationBarHidden(true)
+        .sheet(isPresented: $mostrarSheet) {
+            AgregarCategoriaView { nombre, icono, color, tipo in
+                viewModel.addCategory(
+                    name: nombre,
+                    icon: icono,
+                    color: color,
+                    type: tipo
+                )
+            }
+        }
+        .onAppear {
+            viewModel.fetchCategories()
+        }
+    }
 }
 
 #Preview {

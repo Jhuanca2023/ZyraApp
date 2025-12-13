@@ -3,6 +3,7 @@ import SwiftUI
 struct DashboardView: View {
     @StateObject private var profileViewModel = ProfileViewModel()
     @StateObject private var cardsViewModel = CardsViewModel()
+    @StateObject private var movementsViewModel = MovementsViewModel()
     @EnvironmentObject var tabBarManager: TabBarManager
     @State private var navigateToAddCard = false
     
@@ -23,7 +24,6 @@ struct DashboardView: View {
                         }
                         
                         Spacer()
-                        
                         
                         NavigationLink(destination: ProfileView()) {
                             if let user = profileViewModel.user {
@@ -143,17 +143,9 @@ struct DashboardView: View {
                     .padding(.horizontal)
                     
                     
-                    VStack(spacing: 12) {
-                        Image(systemName: "chart.line.uptrend.xyaxis")
-                            .font(.system(size: 40))
-                            .foregroundColor(.gray.opacity(0.3))
-                        
-                        Text("No hay gastos este mes")
-                            .font(.system(size: 14))
-                            .foregroundColor(.gray.opacity(0.5))
-                    }
-                    .frame(maxWidth: .infinity)
-                    .padding(.vertical, 30)
+                    // Analytics Graph
+                    AnalyticsGraphView(movements: movementsViewModel.movements)
+                        .padding(.vertical, 10)
                     
                     
                     HStack {
@@ -163,34 +155,47 @@ struct DashboardView: View {
                         
                         Spacer()
                         
-                        Button(action: {}) {
-                            Text("ver todos")
+                        NavigationLink(destination: MovementsView()) {
+                            Text("ver todas")
                                 .font(.system(size: 14, weight: .medium))
                                 .foregroundColor(Color(hex: "#5B259F"))
                         }
                     }
                     .padding(.horizontal)
                     
-                
-                    VStack(spacing: 20) {
-                        Text("Conecta tus cuentas para ver transacciones")
-                            .font(.system(size: 14))
-                            .foregroundColor(.gray)
-                            .multilineTextAlignment(.center)
-                        
-                        Button(action: {}) {
-                            Text("Sincronizar Bancos")
-                                .font(.system(size: 16, weight: .semibold))
-                                .foregroundColor(Color(hex: "#5B259F"))
-                                .padding(.horizontal, 32)
-                                .padding(.vertical, 14)
-                                .overlay(
-                                    RoundedRectangle(cornerRadius: 25)
-                                        .stroke(Color(hex: "#5B259F"), lineWidth: 2)
-                                )
+                    // Recent Movements List (Limited)
+                    if movementsViewModel.isLoading {
+                        ProgressView()
+                            .padding()
+                    } else if movementsViewModel.movements.isEmpty {
+                        VStack(spacing: 20) {
+                            Text("Conecta tus cuentas para ver transacciones")
+                                .font(.system(size: 14))
+                                .foregroundColor(.gray)
+                                .multilineTextAlignment(.center)
+                            
+                            Button(action: {}) {
+                                Text("Sincronizar Bancos")
+                                    .font(.system(size: 16, weight: .semibold))
+                                    .foregroundColor(Color(hex: "#5B259F"))
+                                    .padding(.horizontal, 32)
+                                    .padding(.vertical, 14)
+                                    .overlay(
+                                        RoundedRectangle(cornerRadius: 25)
+                                            .stroke(Color(hex: "#5B259F"), lineWidth: 2)
+                                    )
+                            }
+                        }
+                        .padding(.vertical, 30)
+                    } else {
+                        VStack(spacing: 0) {
+                            ForEach(movementsViewModel.movements.prefix(3)) { movement in
+                                MovementItem(movement: movement)
+                                    .padding(.horizontal)
+                                    .padding(.vertical, 8)
+                            }
                         }
                     }
-                    .padding(.vertical, 30)
                     
                     Spacer(minLength: 40)
                 }
@@ -201,10 +206,12 @@ struct DashboardView: View {
                 tabBarManager.show()
                 Task {
                     await cardsViewModel.fetchCards()
+                    movementsViewModel.loadMovements()
                 }
             }
             .refreshable {
                 await cardsViewModel.fetchCards()
+                movementsViewModel.loadMovements()
             }
         }
     }

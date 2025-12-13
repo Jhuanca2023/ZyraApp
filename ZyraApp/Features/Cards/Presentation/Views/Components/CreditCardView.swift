@@ -5,6 +5,7 @@ struct CreditCardView: View {
     var cardHolderName: String = ""
     var expiryDate: String = ""
     var cvv: String = ""
+    var showDetails: Bool = true
     var showBack: Bool = false
     
     var body: some View {
@@ -59,56 +60,72 @@ struct CreditCardView: View {
                 .frame(width: 100, height: 100)
                 .offset(x: 110, y: -50)
             
-            VStack(alignment: .leading, spacing: 20) {
-                HStack {
-                    Image(systemName: "checkmark.circle.fill")
-                        .font(.system(size: 30))
-                        .foregroundColor(Color(hex: "#FFB84D"))
-                    
-                    Spacer()
-                }
-                
-                Spacer()
-                
-                Text(cardNumber.isEmpty ? "•••• •••• •••• ••••" : formatCardNumber(cardNumber))
-                    .font(.system(size: 20, weight: .semibold))
-                    .foregroundColor(.white)
-                    .tracking(2)
-                
-                HStack {
-                    VStack(alignment: .leading, spacing: 4) {
-                        Text("Titular")
-                            .font(.system(size: 10))
-                            .foregroundColor(.white.opacity(0.7))
+            if showDetails {
+                VStack(alignment: .leading, spacing: 20) {
+                    HStack {
+                        Image(systemName: "checkmark.circle.fill")
+                            .font(.system(size: 30))
+                            .foregroundColor(Color(hex: "#FFB84D"))
                         
-                        Text(cardHolderName.isEmpty ? "Nombre Apellido" : cardHolderName)
-                            .font(.system(size: 14, weight: .medium))
-                            .foregroundColor(.white)
+                        Spacer()
                     }
                     
                     Spacer()
                     
-                    VStack(alignment: .trailing, spacing: 4) {
-                        HStack(spacing: 20) {
-                            VStack(alignment: .leading, spacing: 4) {
-                                Text("Válido hasta")
-                                    .font(.system(size: 10))
-                                    .foregroundColor(.white.opacity(0.7))
+                    Text(cardNumber.isEmpty ? "•••• •••• •••• ••••" : formatCardNumber(cardNumber))
+                        .font(.system(size: 20, weight: .semibold))
+                        .foregroundColor(.white)
+                        .tracking(2)
+                    
+                    HStack {
+                        VStack(alignment: .leading, spacing: 4) {
+                            Text("Titular")
+                                .font(.system(size: 10))
+                                .foregroundColor(.white.opacity(0.7))
+                            
+                            Text(cardHolderName.isEmpty ? "Nombre Apellido" : cardHolderName)
+                                .font(.system(size: 14, weight: .medium))
+                                .foregroundColor(.white)
+                        }
+                        
+                        Spacer()
+                        
+                        VStack(alignment: .trailing, spacing: 4) {
+                            HStack(spacing: 20) {
+                                VStack(alignment: .leading, spacing: 4) {
+                                    Text("Válido hasta")
+                                        .font(.system(size: 10))
+                                        .foregroundColor(.white.opacity(0.7))
+                                    
+                                    Text(expiryDate.isEmpty ? "MM/YY" : expiryDate)
+                                        .font(.system(size: 14, weight: .medium))
+                                        .foregroundColor(.white)
+                                }
                                 
-                                Text(expiryDate.isEmpty ? "MM/YY" : expiryDate)
-                                    .font(.system(size: 14, weight: .medium))
+                                Text("VISA")
+                                    .font(.system(size: 24, weight: .bold))
+                                    .italic()
                                     .foregroundColor(.white)
                             }
-                            
-                            Text("VISA")
-                                .font(.system(size: 24, weight: .bold))
-                                .italic()
-                                .foregroundColor(.white)
                         }
                     }
                 }
+                .padding(24)
+            } else {
+                 
+                 VStack {
+                     Spacer()
+                     HStack {
+                         Text("VISA")
+                             .font(.system(size: 40, weight: .bold))
+                             .italic()
+                             .foregroundColor(.white)
+                             .padding(.leading, 30)
+                         Spacer()
+                     }
+                     .padding(.bottom, 30)
+                 }
             }
-            .padding(24)
         }
         .frame(height: 200)
     }

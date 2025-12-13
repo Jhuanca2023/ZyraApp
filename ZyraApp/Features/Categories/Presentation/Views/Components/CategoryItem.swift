@@ -33,10 +33,8 @@ struct CategoryItem: View {
                 .foregroundColor(.gray)
                 .font(.system(size: 14))
         }
-        .padding()
-        .background(Color.white)
-        .cornerRadius(16)
-        .shadow(color: .black.opacity(0.05), radius: 5, x: 0, y: 2)
+
+        .padding(.vertical, 8)
         .padding(.horizontal)
     }
 }
