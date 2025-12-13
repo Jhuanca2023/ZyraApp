@@ -29,9 +29,8 @@ struct OnboardingView: View {
                         ZStack(alignment: .top) {
                             Image("home1")
                                 .resizable()
-                                .scaledToFill()
-                                .frame(width: geo.size.width, height: geo.size.height * 0.55)
-                                .clipShape(CustomCurvedShape())
+                                .scaledToFit()
+                                .frame(width: geo.size.width, height: geo.size.height * 0.55, alignment: .top)
                                 .ignoresSafeArea(.all, edges: .top)
                                 .scaleEffect(currentPage == 0 ? 1 : 1.1)
                                 .animation(.easeOut(duration: 0.8), value: currentPage)
@@ -45,7 +44,7 @@ struct OnboardingView: View {
                                 .opacity(currentPage == 0 ? 1 : 0)
                                 .animation(.easeOut(duration: 0.8).delay(0.2), value: currentPage)
                             
-                            Text("Being your journey to\nwealth benyod money.")
+                            Text("Comienza tu viaje hacia\nla riqueza más allá del dinero.")
                                 .font(.system(size: 16))
                                 .foregroundColor(.white.opacity(0.8))
                                 .offset(y: currentPage == 0 ? 0 : 50)
@@ -118,14 +117,14 @@ struct OnboardingView: View {
                             .padding(.bottom, 40)
                         
                         VStack(alignment: .leading, spacing: 16) {
-                            Text("Live Globaly.\nBank Globaly.")
+                            Text("Vive globalmente.\nBanca global.")
                                 .font(.system(size: 32, weight: .bold))
                                 .foregroundColor(.white)
                                 .offset(y: currentPage == 2 ? 0 : 30)
                                 .opacity(currentPage == 2 ? 1 : 0)
                                 .animation(.easeOut(duration: 0.8).delay(0.5), value: currentPage)
                             
-                            Text("Being your journey to\nwealth benyod money.")
+                            Text("Comienza tu viaje hacia\nla riqueza más allá del dinero.")
                                 .font(.system(size: 16))
                                 .foregroundColor(.white.opacity(0.8))
                                 .offset(y: currentPage == 2 ? 0 : 30)

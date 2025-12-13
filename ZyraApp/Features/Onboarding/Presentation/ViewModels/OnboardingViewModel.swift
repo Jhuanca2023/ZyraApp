@@ -3,18 +3,17 @@ import Combine
 
 class OnboardingViewModel: ObservableObject {
     @Published var currentPage = 0
-    @Published var slides: [OnboardingSlide] = OnboardingSlide.slides
     
     var totalSlides: Int {
-        slides.count
+        3
     }
     
     var isLastSlide: Bool {
-        currentPage == slides.count - 1
+        currentPage == totalSlides - 1
     }
     
     func next() {
-        if currentPage < slides.count - 1 {
+        if currentPage < totalSlides - 1 {
             withAnimation {
                 currentPage += 1
             }
