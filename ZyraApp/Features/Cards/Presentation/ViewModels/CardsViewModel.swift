@@ -9,6 +9,7 @@ class CardsViewModel: ObservableObject {
     @Published var showError = false
     
     private let repository = CardsRepository()
+    private let bankingRepository = BankingRepositoryImpl()
     
     func fetchCards() async {
         guard let userId = Auth.auth().currentUser?.uid else {
@@ -21,13 +22,38 @@ class CardsViewModel: ObservableObject {
         errorMessage = nil
         
         do {
-            cards = try await repository.getCards(userId: userId)
+            // 1. Fetch Manual Cards
+            let manualCards = try await repository.getCards(userId: userId)
+            
+            // 2. Fetch Belvo Cards (Credit only)
+            let belvoAccounts = try? await bankingRepository.getAllAccounts()
+            let belvoCards = (belvoAccounts ?? [])
+                .filter { $0.accountType == .credit }
+                .map { account -> Card in
+                    Card(
+                        id: account.id,
+                        cardName: account.name,
+                        cardNumber: account.number,
+                        cardHolderName: account.publicIdentificationName ?? "Usuario Belvo",
+                        expiryDate: "**/**",
+                        cvv: "***",
+                        balance: abs(account.balance.current),
+                        createdAt: account.createdAt ?? Date(),
+                        userId: userId
+                    )
+                }
+            
+            await MainActor.run {
+                self.cards = manualCards + (belvoCards ?? [])
+                self.isLoading = false
+            }
         } catch {
-            errorMessage = "Error al cargar tarjetas: \(error.localizedDescription)"
-            showError = true
+            await MainActor.run {
+                self.errorMessage = "Error al cargar tarjetas: \(error.localizedDescription)"
+                self.showError = true
+                self.isLoading = false
+            }
         }
-        
-        isLoading = false
     }
     
     func addCard(

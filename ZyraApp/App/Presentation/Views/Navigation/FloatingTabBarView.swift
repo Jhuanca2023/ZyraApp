@@ -12,7 +12,7 @@ struct FloatingTabBarView: View {
                 case 0:
                     DashboardView()
                 case 1:
-                    CategoriasView()
+                    BudgetsView()
                 case 2:
                     NotificationsView()
                 case 3:

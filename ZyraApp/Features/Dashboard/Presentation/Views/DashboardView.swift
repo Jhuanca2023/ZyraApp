@@ -4,6 +4,7 @@ struct DashboardView: View {
     @StateObject private var profileViewModel = ProfileViewModel()
     @StateObject private var cardsViewModel = CardsViewModel()
     @StateObject private var movementsViewModel = MovementsViewModel()
+    @StateObject private var bankingViewModel = BankingViewModel()
     @EnvironmentObject var tabBarManager: TabBarManager
     @State private var navigateToAddCard = false
     
@@ -13,14 +14,25 @@ struct DashboardView: View {
                 VStack(spacing: 20) {
                    
                     HStack {
-                        VStack(alignment: .leading, spacing: 4) {
                             Text("Billetera")
                                 .font(.system(size: 28, weight: .bold))
                                 .foregroundColor(.black)
                             
-                            Text("Activa")
-                                .font(.system(size: 14))
-                                .foregroundColor(.gray.opacity(0.6))
+                            if bankingViewModel.hasConnectedBanks {
+                                NavigationLink(destination: AccountsListView()) {
+                                    HStack(spacing: 4) {
+                                        Text("Saldo Total: \(bankingViewModel.totalBalance, format: .currency(code: "PEN"))")
+                                            .font(.system(size: 14, weight: .semibold))
+                                        Image(systemName: "chevron.right")
+                                            .font(.system(size: 12, weight: .bold))
+                                    }
+                                    .foregroundColor(Color(hex: "#5B259F"))
+                                }
+                            } else {
+                                Text("Activa")
+                                    .font(.system(size: 14))
+                                    .foregroundColor(.gray.opacity(0.6))
+                            }
                         }
                         
                         Spacer()
@@ -174,7 +186,7 @@ struct DashboardView: View {
                                 .foregroundColor(.gray)
                                 .multilineTextAlignment(.center)
                             
-                            Button(action: {}) {
+                            NavigationLink(destination: BankSelectionView()) {
                                 Text("Sincronizar Bancos")
                                     .font(.system(size: 16, weight: .semibold))
                                     .foregroundColor(Color(hex: "#5B259F"))
@@ -206,11 +218,13 @@ struct DashboardView: View {
                 tabBarManager.show()
                 Task {
                     await cardsViewModel.fetchCards()
+                    await bankingViewModel.loadInitialData()
                     movementsViewModel.loadMovements()
                 }
             }
             .refreshable {
                 await cardsViewModel.fetchCards()
+                await bankingViewModel.loadInitialData()
                 movementsViewModel.loadMovements()
             }
         }
