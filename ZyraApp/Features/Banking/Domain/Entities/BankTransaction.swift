@@ -102,8 +102,7 @@ extension BankTransaction {
                 accountId: "acc_001",
                 amount: 45.50,
                 description: "UBER *VIAJE",
-                amount: 45.50,
-                description: "UBER *VIAJE",
+
                 merchant: MerchantData(merchantName: "Uber", logo: nil, website: nil),
                 internalIdentification: "INT-TRX-001",
                 collectedAt: Date(),

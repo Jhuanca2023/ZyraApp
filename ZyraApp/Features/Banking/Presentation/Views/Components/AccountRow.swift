@@ -1,4 +1,4 @@
-import SwiftUI
+                                                   import SwiftUI
 
 struct AccountRow: View {
     let account: BankAccount
@@ -20,7 +20,7 @@ struct AccountRow: View {
                 } else {
                     // Placeholder for asset images
                     // In a real app, use Image(logoName) if assets exist
-                    Text(String(account.institution.name.prefix(1)))
+                    Text(String(account.institutionName.prefix(1)))
                         .font(.title2)
                         .fontWeight(.bold)
                         .foregroundColor(.blue)
@@ -32,15 +32,13 @@ struct AccountRow: View {
                     .font(.headline)
                     .foregroundColor(.primary)
                 
-                Text(account.institution.name)
+                Text(account.institutionName)
                     .font(.caption)
                     .foregroundColor(.gray)
                 
-                if let number = account.number {
-                    Text("•••• \(String(number.suffix(4)))")
-                        .font(.caption2)
-                        .foregroundColor(.gray)
-                }
+                Text("•••• \(String(account.number.suffix(4)))")
+                    .font(.caption2)
+                    .foregroundColor(.gray)
             }
             
             Spacer()
@@ -50,7 +48,7 @@ struct AccountRow: View {
                     .font(.system(size: 16, weight: .bold))
                     .foregroundColor(account.balance.current >= 0 ? .green : .red)
                 
-                Text(account.type.rawValue.capitalized)
+                Text(account.accountType.rawValue.capitalized)
                     .font(.caption2)
                     .padding(.horizontal, 8)
                     .padding(.vertical, 2)

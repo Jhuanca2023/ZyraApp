@@ -6,8 +6,9 @@ struct ConnectedBanksView: View {
     @State private var showDeleteConfirmation = false
     @State private var linkToDelete: BankLink?
     
-    init(viewModel: BankingViewModel = BankingViewModel()) {
-        _viewModel = StateObject(wrappedValue: viewModel)
+    @MainActor
+    init(viewModel: BankingViewModel? = nil) {
+        _viewModel = StateObject(wrappedValue: viewModel ?? BankingViewModel())
     }
     
     var body: some View {

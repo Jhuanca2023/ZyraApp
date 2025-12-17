@@ -1,4 +1,5 @@
 import SwiftUI
+import SafariServices
 
 struct BankSelectionView: View {
     @StateObject private var viewModel: BankingViewModel
@@ -6,9 +7,12 @@ struct BankSelectionView: View {
     @State private var searchText = ""
     @State private var selectedInstitution: Institution?
     @State private var showCredentialsSheet = false
+    @State private var showWidget = false
+    @State private var widgetURL: URL? = nil
     
-    init(viewModel: BankingViewModel) {
-        _viewModel = StateObject(wrappedValue: viewModel)
+    @MainActor
+    init(viewModel: BankingViewModel? = nil) {
+        _viewModel = StateObject(wrappedValue: viewModel ?? BankingViewModel())
     }
     
     var filteredInstitutions: [Institution] {
@@ -21,65 +25,88 @@ struct BankSelectionView: View {
     }
     
     var body: some View {
-        NavigationView {
-            ZStack {
-                Color.zyraBackground.ignoresSafeArea()
+        ZStack {
+            Color.white.ignoresSafeArea()
+            
+            VStack(spacing: 0) {
+                // Search bar
+                HStack {
+                    Image(systemName: "magnifyingglass")
+                        .foregroundColor(.gray)
+                    TextField("Buscar banco...", text: $searchText)
+                        .textInputAutocapitalization(.never)
+                }
+                .padding()
+                .background(Color(.systemGray6))
+                .cornerRadius(Borders.radiusSmall)
+                .padding()
                 
-                VStack(spacing: 0) {
-                    // Search bar
-                    HStack {
-                        Image(systemName: "magnifyingglass")
-                            .foregroundColor(.gray)
-                        TextField("Buscar banco...", text: $searchText)
-                            .textInputAutocapitalization(.never)
-                    }
-                    .padding()
-                    .background(Color(.systemGray6))
-                    .cornerRadius(Borders.radiusSmall)
-                    .padding()
-                    
-                    // Banks list
-                    if viewModel.isLoading {
-                        Spacer()
-                        ProgressView()
-                            .scaleEffect(1.5)
-                        Spacer()
-                    } else if viewModel.institutions.isEmpty {
-                        Spacer()
-                        VStack(spacing: Spacing.medium) {
-                            Image(systemName: "building.columns.fill")
-                                .font(.system(size: 60))
-                                .foregroundColor(.gray.opacity(0.5))
-                            Text("No hay bancos disponibles")
-                                .font(.title3)
-                                .foregroundColor(.secondary)
-                        }
-                        Spacer()
-                    } else {
-                        ScrollView {
-                            LazyVStack(spacing: Spacing.small) {
-                                ForEach(filteredInstitutions) { institution in
-                                    BankRowView(institution: institution)
-                                        .onTapGesture {
-                                            selectedInstitution = institution
-                                            showCredentialsSheet = true
-                                        }
+                // Banks list
+                if viewModel.isLoading {
+                    Spacer()
+                    ProgressView()
+                        .scaleEffect(1.5)
+                    Spacer()
+                } else if viewModel.institutions.isEmpty {
+                    Spacer()
+                    VStack(spacing: Spacing.medium) {
+                        Image(systemName: "building.columns.fill")
+                            .font(.system(size: 60))
+                            .foregroundColor(.gray.opacity(0.5))
+                        Text("No hay bancos disponibles")
+                            .font(.title3)
+                            .foregroundColor(.secondary)
+                        PrimaryButton(
+                            title: "Conectar con Belvo (Widget)",
+                            isEnabled: true,
+                            isLoading: false,
+                            useGradient: true
+                        ) {
+                            Task {
+                                let tempVM = viewModel
+                                do {
+                                    let token = try await BelvoAPIService().createWidgetToken()
+                                    if let url = URL(string: "\(BelvoConfig.shared.widgetURL)?access=\(token)") {
+                                        widgetURL = url
+                                        showWidget = true
+                                    }
+                                } catch {
+                                    tempVM.errorMessage = error.localizedDescription
+                                    tempVM.showError = true
                                 }
                             }
-                            .padding(.horizontal)
                         }
+                        .padding(.top)
+                    }
+                    Spacer()
+                } else {
+                    ScrollView {
+                        LazyVStack(spacing: Spacing.small) {
+                            ForEach(filteredInstitutions) { institution in
+                                BankRowView(institution: institution)
+                                    .onTapGesture {
+                                        selectedInstitution = institution
+                                        showCredentialsSheet = true
+                                    }
+                            }
+                        }
+                        .padding(.horizontal)
                     }
                 }
             }
-            .navigationTitle("Selecciona tu banco")
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .navigationBarLeading) {
-                    Button("Cancelar") {
-                        dismiss()
-                    }
-                }
+        }
+        .navigationTitle("Selecciona tu banco")
+        .navigationBarTitleDisplayMode(.inline)
+        .navigationBarBackButtonHidden(true)
+        .toolbar {
+            ToolbarItem(placement: .navigationBarLeading) {
+                BackButton(action: { dismiss() })
             }
+        }
+        .alert("Error", isPresented: $viewModel.showError) {
+            Button("OK") {}
+        } message: {
+            Text(viewModel.errorMessage ?? "Error")
         }
         .sheet(isPresented: $showCredentialsSheet) {
             if let institution = selectedInstitution {
@@ -91,6 +118,21 @@ struct BankSelectionView: View {
                         dismiss()
                     }
                 )
+            }
+        }
+        .sheet(isPresented: $showWidget) {
+            if let url = widgetURL {
+                NavigationView {
+                    SafariView(url: url)
+                        .navigationTitle("Conectar Banco")
+                        .navigationBarTitleDisplayMode(.inline)
+                        .navigationBarBackButtonHidden(true)
+                        .toolbar {
+                            ToolbarItem(placement: .navigationBarLeading) {
+                                BackButton(action: { showWidget = false })
+                            }
+                        }
+                }
             }
         }
         .task {
@@ -152,11 +194,13 @@ struct BankCredentialsSheet: View {
     @Environment(\.dismiss) private var dismiss
     @State private var credentials: [String: String] = [:]
     @State private var isConnecting = false
+    @State private var showWidget = false
+    @State private var widgetURL: URL? = nil
     
     var body: some View {
         NavigationView {
             ZStack {
-                Color.zyraBackground.ignoresSafeArea()
+                Color.white.ignoresSafeArea()
                 
                 ScrollView {
                     VStack(spacing: Spacing.large) {
@@ -187,8 +231,8 @@ struct BankCredentialsSheet: View {
                             if let formFields = institution.formFields {
                                 ForEach(formFields, id: \.name) { field in
                                     TextFieldView(
-                                        title: field.label,
-                                        placeholder: field.placeholder ?? field.label,
+                                        title: field.label ?? field.name.capitalized,
+                                        placeholder: field.placeholder ?? field.label ?? field.name,
                                         text: Binding(
                                             get: { credentials[field.name] ?? "" },
                                             set: { credentials[field.name] = $0 }
@@ -217,7 +261,6 @@ struct BankCredentialsSheet: View {
                         // Connect button
                         PrimaryButton(
                             title: "Conectar banco",
-                            icon: "link",
                             isEnabled: !credentials.isEmpty,
                             isLoading: isConnecting,
                             useGradient: true
@@ -227,17 +270,34 @@ struct BankCredentialsSheet: View {
                             }
                         }
                         .padding(.horizontal)
+
+                        // Alternative: Belvo Link Widget (recomendado)
+                        PrimaryButton(
+                            title: "Conectar con Belvo (Widget)",
+                            isEnabled: true,
+                            isLoading: isConnecting,
+                            useGradient: false
+                        ) {
+                            Task {
+                                await connectWithWidget()
+                            }
+                        }
+                        .padding(.horizontal)
                     }
                     .padding(.bottom, Spacing.large)
                 }
             }
             .navigationTitle("Credenciales")
             .navigationBarTitleDisplayMode(.inline)
+            .navigationBarBackButtonHidden(true)
             .toolbar {
                 ToolbarItem(placement: .navigationBarLeading) {
-                    Button("Cancelar") {
-                        dismiss()
-                    }
+                    BackButton(action: { dismiss() })
+                }
+            }
+            .sheet(isPresented: $showWidget) {
+                if let url = widgetURL {
+                    SafariView(url: url)
                 }
             }
         }
@@ -246,7 +306,7 @@ struct BankCredentialsSheet: View {
     private func connectBank() async {
         isConnecting = true
         let success = await viewModel.connectBank(
-            institution: institution.code,
+            institution: institution.code ?? "",
             credentials: credentials
         )
         isConnecting = false
@@ -255,4 +315,30 @@ struct BankCredentialsSheet: View {
             onSuccess()
         }
     }
+
+    private func connectWithWidget() async {
+        isConnecting = true
+        defer { isConnecting = false }
+        do {
+            let token = try await BelvoAPIService().createWidgetToken()
+            if let url = URL(string: "\(BelvoConfig.shared.widgetURL)?access=\(token)") {
+                self.widgetURL = url
+                self.showWidget = true
+            }
+        } catch {
+            await MainActor.run {
+                viewModel.errorMessage = error.localizedDescription
+                viewModel.showError = true
+            }
+        }
+    }
+}
+
+// MARK: - Safari View
+struct SafariView: UIViewControllerRepresentable {
+    let url: URL
+    func makeUIViewController(context: Context) -> SFSafariViewController {
+        return SFSafariViewController(url: url)
+    }
+    func updateUIViewController(_ uiViewController: SFSafariViewController, context: Context) {}
 }

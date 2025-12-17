@@ -16,10 +16,10 @@ enum InstitutionStatus: String, Codable {
 
 // MARK: - Institution Entity
 struct Institution: Identifiable, Codable, Equatable {
-    let id: String
+    let id: Int
     let name: String
     let type: InstitutionType
-    let code: String
+    let code: String?  // Optional because some institutions don't have a code
     let country: String
     let website: String?
     let logo: String?
@@ -31,7 +31,7 @@ struct Institution: Identifiable, Codable, Equatable {
     struct FormField: Codable, Equatable {
         let name: String
         let type: String
-        let label: String
+        let label: String?  // Optional because some institutions don't provide it
         let validation: String?
         let placeholder: String?
     }
@@ -46,7 +46,7 @@ struct Institution: Identifiable, Codable, Equatable {
         case name
         case type
         case code
-        case country
+        case country = "country_code"  // API uses country_code, we map to country
         case website
         case logo
         case status
@@ -60,7 +60,7 @@ extension Institution {
     static var peruanInstitutions: [Institution] {
         [
             Institution(
-                id: "inst_bcp",
+                id: 1001,
                 name: "Banco de Crédito del Perú",
                 type: .bank,
                 code: "bcp_pe",
@@ -75,7 +75,7 @@ extension Institution {
                 ]
             ),
             Institution(
-                id: "inst_interbank",
+                id: 1002,
                 name: "Interbank",
                 type: .bank,
                 code: "interbank_pe",
@@ -90,7 +90,7 @@ extension Institution {
                 ]
             ),
             Institution(
-                id: "inst_bbva",
+                id: 1003,
                 name: "BBVA Continental",
                 type: .bank,
                 code: "bbva_pe",
@@ -105,7 +105,7 @@ extension Institution {
                 ]
             ),
             Institution(
-                id: "inst_scotiabank",
+                id: 1004,
                 name: "Scotiabank Perú",
                 type: .bank,
                 code: "scotiabank_pe",
@@ -120,7 +120,7 @@ extension Institution {
                 ]
             ),
             Institution(
-                id: "inst_nacion",
+                id: 1005,
                 name: "Banco de la Nación",
                 type: .bank,
                 code: "nacion_pe",

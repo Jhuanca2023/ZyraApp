@@ -14,6 +14,7 @@ struct DashboardView: View {
                 VStack(spacing: 20) {
                    
                     HStack {
+                        VStack(alignment: .leading, spacing: 4) {
                             Text("Billetera")
                                 .font(.system(size: 28, weight: .bold))
                                 .foregroundColor(.black)
@@ -98,11 +99,29 @@ struct DashboardView: View {
                             }
                         }
                         
-                        DashboardActionButton(
-                            icon: "arrow.up",
-                            label: "Payment",
-                            action: {}
-                        )
+                        NavigationLink(destination: CategoriasView()) {
+                            VStack(spacing: 10) {
+                                ZStack {
+                                    Circle()
+                                        .fill(Color.white)
+                                        .frame(width: 48, height: 48)
+                                        .shadow(
+                                            color: Color(hex: "#27224680").opacity(0.1),
+                                            radius: 12,
+                                            x: 0,
+                                            y: 4
+                                        )
+                                    
+                                    Image(systemName: "tag.fill")
+                                        .font(.system(size: 20, weight: .semibold))
+                                        .foregroundColor(Color(hex: "#5B259F"))
+                                }
+                                
+                                Text("Categorías")
+                                    .font(.system(size: 12))
+                                    .foregroundColor(Color(hex: "#5B259F"))
+                            }
+                        }
                         
                         NavigationLink(destination: MovementsView()) {
                             VStack(spacing: 10) {

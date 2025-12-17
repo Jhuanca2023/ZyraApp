@@ -115,7 +115,7 @@ class MovementsViewModel: ObservableObject {
         // Use Smart Categorization Service
         let categorization = SmartCategorizationService.shared.categorize(
             description: transaction.description,
-            merchantName: transaction.merchant?.name,
+            merchantName: transaction.merchant?.merchantName,
             originalCategory: transaction.category
         )
         

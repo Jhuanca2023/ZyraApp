@@ -11,6 +11,7 @@ class BelvoAPIService {
         let configuration = URLSessionConfiguration.default
         configuration.timeoutIntervalForRequest = 30
         configuration.timeoutIntervalForResource = 300
+        configuration.waitsForConnectivity = true
         self.session = URLSession(configuration: configuration)
     }
     
@@ -28,8 +29,11 @@ class BelvoAPIService {
         body: [String: Any]? = nil
     ) async throws -> T {
         guard let url = URL(string: "\(config.baseURL)\(endpoint)") else {
+            print("❌ [BelvoAPI] Invalid URL: \(config.baseURL)\(endpoint)")
             throw BankingError.networkError
         }
+        
+        print("🌐 [BelvoAPI] \(method) \(url)")
         
         var request = URLRequest(url: url)
         request.httpMethod = method
@@ -40,16 +44,45 @@ class BelvoAPIService {
             request.httpBody = try JSONSerialization.data(withJSONObject: body)
         }
         
-        let (data, response) = try await session.data(for: request)
-        
-        guard let httpResponse = response as? HTTPURLResponse else {
+        let (data, response): (Data, URLResponse)
+        do {
+            (data, response) = try await session.data(for: request)
+        } catch {
+            print("❌ [BelvoAPI] Network error for \(endpoint): \(error.localizedDescription)")
             throw BankingError.networkError
         }
         
+        guard let httpResponse = response as? HTTPURLResponse else {
+            print("❌ [BelvoAPI] Invalid HTTP response for \(endpoint)")
+            throw BankingError.networkError
+        }
+        
+        print("📡 [BelvoAPI] Response status: \(httpResponse.statusCode) for \(endpoint)")
+        
         guard (200...299).contains(httpResponse.statusCode) else {
             if httpResponse.statusCode == 401 {
+                print("❌ [BelvoAPI] Authentication failed (401) for \(endpoint)")
                 throw BankingError.authenticationFailed
             }
+            if httpResponse.statusCode == 428 {
+                print("❌ [BelvoAPI] MFA required (428) for \(endpoint)")
+                throw BankingError.invalidMFA
+            }
+            if let belvoErrors = try? JSONDecoder().decode([BelvoAPIError].self, from: data),
+               let first = belvoErrors.first {
+                if first.field == "institution" {
+                    print("❌ [BelvoAPI] Institution not available: \(first.message)")
+                    throw BankingError.institutionNotAvailable
+                }
+                if first.code == "required" && first.field == "mfa_token" {
+                    print("❌ [BelvoAPI] Invalid MFA token required")
+                    throw BankingError.invalidMFA
+                }
+                let fieldInfo = first.field != nil ? " (campo: \(first.field!))" : ""
+                print("❌ [BelvoAPI] API error: \(first.message)\(fieldInfo)")
+                throw BankingError.unknownError("HTTP \(httpResponse.statusCode): \(first.message)\(fieldInfo)")
+            }
+            print("❌ [BelvoAPI] HTTP error \(httpResponse.statusCode) for \(endpoint)")
             throw BankingError.unknownError("HTTP \(httpResponse.statusCode)")
         }
         
@@ -81,7 +114,27 @@ class BelvoAPIService {
                 debugDescription: "Date string does not match any expected format: \(dateString)"
             )
         }
-        return try decoder.decode(T.self, from: data)
+        
+        do {
+            let decoded = try decoder.decode(T.self, from: data)
+            print("✅ [BelvoAPI] Successfully decoded response for \(endpoint)")
+            return decoded
+        } catch let decodingError as DecodingError {
+            print("❌ [BelvoAPI] Decoding error for \(endpoint):")
+            print("   Error: \(decodingError)")
+            
+            // Log the raw response for debugging
+            if let rawString = String(data: data, encoding: .utf8) {
+                let preview = rawString.prefix(500)
+                print("   Raw response preview: \(preview)")
+            }
+            
+            // Re-throw as a more user-friendly error
+            throw BankingError.unknownError("Error al leer la respuesta del servidor. Por favor intenta de nuevo.")
+        } catch {
+            print("❌ [BelvoAPI] Unknown error decoding response for \(endpoint): \(error)")
+            throw BankingError.unknownError("Error inesperado al procesar la respuesta.")
+        }
     }
     
     // MARK: - Links
@@ -146,7 +199,10 @@ class BelvoAPIService {
     // MARK: - Widget Access Token
     func createWidgetToken(link: String? = nil) async throws -> String {
         var body: [String: Any] = [
-            "scopes": ["read_links", "write_links", "read_accounts", "read_transactions"]
+            "id": config.secretId,
+            "password": config.secretPassword,
+            // Widget only needs basic scopes - specific resource scopes cause errors
+            "scopes": "read_institutions,write_links"
         ]
         if let link = link {
             body["link"] = link
@@ -162,3 +218,11 @@ class BelvoAPIService {
 
 // MARK: - Empty Response
 private struct EmptyResponse: Codable {}
+
+// MARK: - Error Response
+private struct BelvoAPIError: Decodable {
+    let request_id: String?
+    let message: String
+    let code: String
+    let field: String?
+}

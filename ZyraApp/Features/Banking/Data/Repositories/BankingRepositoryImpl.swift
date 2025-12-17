@@ -118,9 +118,20 @@ class BankingRepositoryImpl: BankingRepository {
     // MARK: - Institutions
     func getInstitutions(country: String) async throws -> [Institution] {
         if config.isMockMode {
+            print("📦 [BankingRepository] Using mock institutions (mock mode enabled)")
             return Institution.peruanInstitutions
         }
-        return try await apiService.getInstitutions(country: country)
+        
+        do {
+            let institutions = try await apiService.getInstitutions(country: country)
+            print("✅ [BankingRepository] Loaded \(institutions.count) institutions from API")
+            return institutions
+        } catch {
+            print("⚠️ [BankingRepository] Failed to load institutions from API: \(error.localizedDescription)")
+            print("📦 [BankingRepository] Falling back to mock institutions")
+            // Fallback to mock data when API fails
+            return Institution.peruanInstitutions
+        }
     }
     
     func getInstitution(code: String) async throws -> Institution {

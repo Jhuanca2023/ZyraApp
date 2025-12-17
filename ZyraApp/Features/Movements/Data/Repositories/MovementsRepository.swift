@@ -61,7 +61,7 @@ class MovementsRepository {
         
         let cardRef = db.collection("users").document(movement.userId).collection("cards").document(movement.cardId)
         
-        try await db.runTransaction({ (transaction, errorPointer) -> Any? in
+        _ = try await db.runTransaction({ (transaction, errorPointer) -> Any? in
           
             let cardDocument: DocumentSnapshot
             do {
@@ -108,7 +108,7 @@ class MovementsRepository {
         let db = Firestore.firestore()
         let movementRef = db.collection(collection).document(movementId)
         
-        try await db.runTransaction({ (transaction, errorPointer) -> Any? in
+        _ = try await db.runTransaction({ (transaction, errorPointer) -> Any? in
             // 1. Get movement document
             let movementSnapshot: DocumentSnapshot
             do {

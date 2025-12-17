@@ -4,8 +4,9 @@ struct BankAccountsListView: View {
     @StateObject private var viewModel: BankingViewModel
     @State private var selectedAccount: BankAccount?
     
-    init(viewModel: BankingViewModel = BankingViewModel()) {
-        _viewModel = StateObject(wrappedValue: viewModel)
+    @MainActor
+    init(viewModel: BankingViewModel? = nil) {
+        _viewModel = StateObject(wrappedValue: viewModel ?? BankingViewModel())
     }
     
     var groupedAccounts: [String: [BankAccount]] {

@@ -117,7 +117,7 @@ struct CategoriasView: View {
                         mostrarSheet = true
                     })
                     .padding(.trailing, 20)
-                    .padding(.bottom, 50)
+                    .padding(.bottom, 90)
                 }
             }
         }

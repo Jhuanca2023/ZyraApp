@@ -107,7 +107,7 @@ struct SessionConfigView: View {
                             }
                         }
                         .tint(AppColors.purpleButton)
-                        .onChange(of: isSessionPersistent) { newValue in
+                        .onChange(of: isSessionPersistent) { _, newValue in
                             UserDefaults.standard.set(newValue, forKey: "isSessionPersistent")
                         }
                     } header: {

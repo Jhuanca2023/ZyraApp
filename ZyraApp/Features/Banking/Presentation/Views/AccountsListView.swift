@@ -63,10 +63,10 @@ struct AccountsListView: View {
                 } else {
                     ScrollView {
                         LazyVStack(spacing: 16) {
-                            ForEach(viewModel.accounts) { account in
+                            ForEach(viewModel.accounts, id: \.id) { account in
                                 AccountRow(
                                     account: account,
-                                    logoName: viewModel.getInstitutionLogo(for: account.institution.name)
+                                    logoName: viewModel.getInstitutionLogo(for: account.institutionName)
                                 )
                             }
                         }

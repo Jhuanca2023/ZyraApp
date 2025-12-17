@@ -55,7 +55,7 @@ struct PrimaryButton: View {
                         endPoint: .trailing
                     )
                 } else {
-                    isEnabled ? Color.zyraPrimary : Color.gray.opacity(0.5)
+                    isEnabled ? AppColors.purpleButton : Color.gray.opacity(0.5)
                 }
             }
         )

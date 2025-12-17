@@ -26,25 +26,24 @@ class CardsViewModel: ObservableObject {
             let manualCards = try await repository.getCards(userId: userId)
             
             // 2. Fetch Belvo Cards (Credit only)
-            let belvoAccounts = try? await bankingRepository.getAllAccounts()
-            let belvoCards = (belvoAccounts ?? [])
-                .filter { $0.accountType == .credit }
-                .map { account -> Card in
-                    Card(
-                        id: account.id,
-                        cardName: account.name,
-                        cardNumber: account.number,
-                        cardHolderName: account.publicIdentificationName ?? "Usuario Belvo",
-                        expiryDate: "**/**",
-                        cvv: "***",
-                        balance: abs(account.balance.current),
-                        createdAt: account.createdAt ?? Date(),
-                        userId: userId
-                    )
-                }
+            let belvoAccounts = try await bankingRepository.getAccounts(linkId: nil)
+            let creditAccounts = belvoAccounts.filter { $0.accountType == .credit }
+            let belvoCards = creditAccounts.map { account -> Card in
+                Card(
+                    id: account.id,
+                    cardName: account.name,
+                    cardNumber: account.number,
+                    cardHolderName: account.publicIdentificationName ?? "Usuario Belvo",
+                    expiryDate: "**/**",
+                    cvv: "***",
+                    balance: abs(account.balance.current),
+                    createdAt: account.createdAt ?? Date(),
+                    userId: userId
+                )
+            }
             
             await MainActor.run {
-                self.cards = manualCards + (belvoCards ?? [])
+                self.cards = manualCards + belvoCards
                 self.isLoading = false
             }
         } catch {

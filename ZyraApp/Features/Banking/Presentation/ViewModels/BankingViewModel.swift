@@ -50,18 +50,27 @@ class BankingViewModel: ObservableObject {
         isLoading = true
         defer { isLoading = false }
         
+        print("🔄 [BankingViewModel] Loading initial data...")
+        
         do {
             // Load institutions
+            print("🏦 [BankingViewModel] Loading institutions...")
             institutions = try await repository.getInstitutions(country: "PE")
+            print("✅ [BankingViewModel] Loaded \(institutions.count) institutions")
             
             // Load connected banks
+            print("🔗 [BankingViewModel] Loading connected banks...")
             connectedBanks = try await repository.getLinks()
+            print("✅ [BankingViewModel] Loaded \(connectedBanks.count) connected banks")
             
             // Load accounts if there are connected banks
             if !connectedBanks.isEmpty {
+                print("💳 [BankingViewModel] Loading accounts...")
                 accounts = try await fetchAccountsUseCase.execute()
+                print("✅ [BankingViewModel] Loaded \(accounts.count) accounts")
             }
         } catch {
+            print("❌ [BankingViewModel] Error loading initial data: \(error)")
             handleError(error)
         }
     }
