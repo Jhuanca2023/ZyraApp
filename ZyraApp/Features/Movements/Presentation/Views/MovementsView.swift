@@ -111,13 +111,15 @@ struct MovementsView: View {
                                 .listRowSeparator(.hidden)
                                 .listRowBackground(Color.clear)
                                 .listRowInsets(EdgeInsets(top: 8, leading: 20, bottom: 8, trailing: 20))
+                                .swipeActions(edge: .trailing, allowsFullSwipe: true) {
+                                    Button(role: .destructive) {
+                                        viewModel.deleteMovement(movement)
+                                    } label: {
+                                        Label("Eliminar", systemImage: "trash")
+                                    }
+                                    .tint(.red)
+                                }
                         }
-                        .onDelete(perform: { indexSet in
-                            let movementsToDelete = indexSet.map { viewModel.filteredMovements[$0] }
-                            for movement in movementsToDelete {
-                                viewModel.deleteMovement(movement)
-                            }
-                        })
                     }
                     .listStyle(.plain)
                     .scrollContentBackground(.hidden)
