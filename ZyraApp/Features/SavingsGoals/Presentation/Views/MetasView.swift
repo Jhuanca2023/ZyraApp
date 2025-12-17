@@ -13,11 +13,9 @@ struct MetasView: View {
                 VStack(alignment: .leading, spacing: 20) {
                     // Header
                     HStack {
-                        Button(action: { dismiss() }) {
-                            Image(systemName: "chevron.left")
-                                .font(.system(size: 20, weight: .semibold))
-                                .foregroundColor(.black)
-                        }
+                        BackButton(action: {
+                            dismiss()
+                        })
                         
                         Spacer()
                         
