@@ -69,6 +69,13 @@ struct SettingsView: View {
                             )
                             
                             
+                            SettingsRow(
+                                iconView: PremiumSettingsIcon(),
+                                title: "Zyra Premium",
+                                destination: AnyView(PremiumView())
+                            )
+                            
+                            
                             Button(action: {
                                 authCoordinator.logout()
                             }) {

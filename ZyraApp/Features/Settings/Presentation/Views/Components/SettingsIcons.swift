@@ -465,3 +465,24 @@ struct LogoutIcon: View {
         .frame(width: 36, height: 36)
     }
 }
+
+struct PremiumSettingsIcon: View {
+    var body: some View {
+        ZStack {
+            Circle()
+                .fill(
+                    LinearGradient(
+                        colors: [Color(hex: "#FFD700"), Color(hex: "#FFA500")],
+                        startPoint: .topLeading,
+                        endPoint: .bottomTrailing
+                    )
+                )
+            
+            Image(systemName: "crown.fill")
+                .font(.system(size: 20, weight: .bold))
+                .foregroundColor(.white)
+                .shadow(color: Color.orange.opacity(0.5), radius: 2, x: 0, y: 2)
+        }
+        .frame(width: 44, height: 44)
+    }
+}
