@@ -15,11 +15,7 @@ struct BudgetsView: View {
                         .font(.system(size: 28, weight: .bold))
                     Spacer()
                     
-                    Button(action: { showCreateBudget = true }) {
-                        Image(systemName: "plus.circle.fill")
-                            .font(.system(size: 30))
-                            .foregroundColor(Color(hex: "#5B259F"))
-                    }
+
                 }
                 .padding(.horizontal)
                 .padding(.top)
@@ -65,6 +61,18 @@ struct BudgetsView: View {
                 }
                 
                 Spacer()
+            }
+            
+            VStack {
+                Spacer()
+                HStack {
+                    Spacer()
+                    FloatingActionButton(action: {
+                        showCreateBudget = true
+                    })
+                    .padding(.trailing, 20)
+                    .padding(.bottom, 110)
+                }
             }
         }
         .onAppear {
