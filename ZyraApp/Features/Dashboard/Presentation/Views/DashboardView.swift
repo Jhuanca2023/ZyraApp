@@ -93,7 +93,7 @@ struct DashboardView: View {
                                         .foregroundColor(Color(hex: "#5B259F"))
                                 }
                                 
-                                Text("Transfer")
+                                Text("Metas")
                                     .font(.system(size: 12))
                                     .foregroundColor(Color(hex: "#5B259F"))
                             }
@@ -141,7 +141,7 @@ struct DashboardView: View {
                                         .foregroundColor(Color(hex: "#5B259F"))
                                 }
                                 
-                                Text("Payout")
+                                Text("Movimientos")
                                     .font(.system(size: 12))
                                     .foregroundColor(Color(hex: "#5B259F"))
                             }
@@ -165,7 +165,7 @@ struct DashboardView: View {
                                         .foregroundColor(Color(hex: "#5B259F"))
                                 }
                                 
-                                Text("Top up")
+                                Text("Targeta")
                                     .font(.system(size: 12))
                                     .foregroundColor(Color(hex: "#5B259F"))
                             }

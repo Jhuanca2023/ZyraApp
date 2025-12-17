@@ -5,7 +5,7 @@ struct AgregarCategoriaView: View {
     @Environment(\.dismiss) var dismiss
     
     @State private var nombre = ""
-    @State private var icono = "cart.fill"
+    @State private var icono = "🍔"
     @State private var color = "#5B259F"
     @State private var tipo: CategoriaType = .expense
     @State private var showIconPicker = false
@@ -24,12 +24,15 @@ struct AgregarCategoriaView: View {
                             .foregroundColor(.gray)
                         
                         HStack(spacing: 15) {
-                            Image(systemName: icono)
-                                .font(.system(size: 20))
-                                .foregroundColor(.white)
-                                .frame(width: 45, height: 45)
-                                .background(Color(hex: color))
-                                .clipShape(Circle())
+                            ZStack {
+                                Circle()
+                                    .fill(Color.white)
+                                    .frame(width: 45, height: 45)
+                                    .shadow(color: Color.black.opacity(0.1), radius: 4, x: 0, y: 2)
+                                
+                                Text(icono)
+                                    .font(.system(size: 24))
+                            }
                             
                             Text(nombre.isEmpty ? "Nueva Categoría" : nombre)
                                 .font(.system(size: 16, weight: .medium))
@@ -60,7 +63,7 @@ struct AgregarCategoriaView: View {
                             )
                     }
                     
-                   
+                    
                     VStack(alignment: .leading, spacing: 8) {
                         Text("Tipo")
                             .font(.system(size: 14, weight: .bold))
@@ -89,7 +92,7 @@ struct AgregarCategoriaView: View {
                         }
                     }
                     
-                   
+                    
                     VStack(alignment: .leading, spacing: 8) {
                         Text("Icono")
                             .font(.system(size: 14, weight: .bold))
@@ -97,12 +100,15 @@ struct AgregarCategoriaView: View {
                         
                         Button(action: { showIconPicker = true }) {
                             HStack {
-                                Image(systemName: icono)
-                                    .font(.system(size: 20))
-                                    .foregroundColor(.white)
-                                    .frame(width: 40, height: 40)
-                                    .background(Color(hex: color))
-                                    .clipShape(Circle())
+                                ZStack {
+                                    Circle()
+                                        .fill(Color.white)
+                                        .frame(width: 40, height: 40)
+                                        .shadow(color: Color.black.opacity(0.1), radius: 2, x: 0, y: 1)
+                                    
+                                    Text(icono)
+                                        .font(.system(size: 20))
+                                }
                                 
                                 Text("Seleccionar icono")
                                     .foregroundColor(.black)
@@ -122,7 +128,7 @@ struct AgregarCategoriaView: View {
                     
                     
                     VStack(alignment: .leading, spacing: 12) {
-                        Text("Color")
+                        Text("Color (Opcional)")
                             .font(.system(size: 14, weight: .bold))
                             .foregroundColor(.black)
                         
@@ -131,7 +137,7 @@ struct AgregarCategoriaView: View {
                     
                     Spacer(minLength: 30)
                     
-                   
+                    
                     Button(action: {
                         onSave(nombre, icono, color, tipo)
                         dismiss()
@@ -158,7 +164,7 @@ struct AgregarCategoriaView: View {
                 }
             )
             .sheet(isPresented: $showIconPicker) {
-                IconPickerView(selectedIcon: $icono)
+                EmojiPickerView(selectedEmoji: $icono)
             }
         }
     }
