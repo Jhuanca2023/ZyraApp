@@ -401,3 +401,9 @@ exports.sendVerificationEmail = functions.auth.user().onCreate(async (user) => {
   }
 });
 
+// Stripe Functions
+const stripeFunctions = require('./stripe');
+exports.createPaymentIntent = stripeFunctions.createPaymentIntent;
+exports.createPremiumSubscription = stripeFunctions.createPremiumSubscription;
+exports.stripeWebhook = stripeFunctions.stripeWebhook;
+exports.cancelPremiumSubscription = stripeFunctions.cancelPremiumSubscription;

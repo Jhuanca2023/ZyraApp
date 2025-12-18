@@ -88,15 +88,11 @@ class MovementsViewModel: ObservableObject {
         isLoading = true
         Task {
             do {
-                // 1. Fetch manual movements
+                // Fetch manual movements
                 let manualMovements = try await repository.fetchMovements(for: userId, cardId: cardId)
                 
-                // 2. Fetch Belvo transactions
-                let belvoTransactions = try? await fetchTransactionsUseCase.getAllTransactions()
-                let mappedBelvoMovements = (belvoTransactions ?? []).compactMap { self.mapToMovement($0, userId: userId) }
-                
-                // 3. Merge and sort
-                let allMovements = (manualMovements + mappedBelvoMovements).sorted { $0.date > $1.date }
+                // Sort movements
+                let allMovements = manualMovements.sorted { $0.date > $1.date }
                 
                 await MainActor.run {
                     self.movements = allMovements

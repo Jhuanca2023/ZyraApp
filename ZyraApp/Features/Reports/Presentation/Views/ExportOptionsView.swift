@@ -3,6 +3,8 @@ import SwiftUI
 struct ExportOptionsView: View {
     @Binding var isPresented: Bool
     var onExport: (ExportFormat) -> Void
+    @StateObject private var subscriptionViewModel = SubscriptionViewModel()
+    @State private var showPremiumView = false
     
     enum ExportFormat {
         case pdf
@@ -28,20 +30,43 @@ struct ExportOptionsView: View {
             
             HStack(spacing: 20) {
                 Button(action: {
-                    onExport(.pdf)
-                    isPresented = false
+                    if subscriptionViewModel.canExportPDF() {
+                        onExport(.pdf)
+                        isPresented = false
+                    } else {
+                        showPremiumView = true
+                    }
                 }) {
                     VStack {
-                        Image(systemName: "doc.text.fill")
-                            .font(.system(size: 30))
-                            .foregroundColor(.red)
+                        ZStack(alignment: .topTrailing) {
+                            Image(systemName: "doc.text.fill")
+                                .font(.system(size: 30))
+                                .foregroundColor(.red)
+                            
+                            if !subscriptionViewModel.canExportPDF() {
+                                Image(systemName: "crown.fill")
+                                    .font(.system(size: 12))
+                                    .foregroundColor(.yellow)
+                                    .offset(x: 5, y: -5)
+                            }
+                        }
                         Text("PDF")
                             .font(.headline)
                             .foregroundColor(.primary)
+                        
+                        if !subscriptionViewModel.canExportPDF() {
+                            Text("Premium")
+                                .font(.caption2)
+                                .foregroundColor(.yellow)
+                        }
                     }
                     .frame(width: 100, height: 100)
                     .background(Color.red.opacity(0.1))
                     .cornerRadius(15)
+                    .overlay(
+                        RoundedRectangle(cornerRadius: 15)
+                            .stroke(subscriptionViewModel.canExportPDF() ? Color.clear : Color.yellow, lineWidth: 2)
+                    )
                 }
                 
                 Button(action: {
@@ -72,5 +97,11 @@ struct ExportOptionsView: View {
         .padding()
         .background(Color.white)
         .cornerRadius(20)
+        .task {
+            await subscriptionViewModel.fetchSubscription()
+        }
+        .sheet(isPresented: $showPremiumView) {
+            PremiumView()
+        }
     }
 }

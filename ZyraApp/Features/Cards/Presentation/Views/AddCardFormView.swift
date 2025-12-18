@@ -11,6 +11,7 @@ struct AddCardFormView: View {
     @State private var cvv = ""
     @State private var isCVVFocused = false
     @State private var showSuccessAlert = false
+    @State private var showPremiumView = false
     @FocusState private var focusedField: Field?
     
     enum Field {
@@ -180,6 +181,17 @@ struct AddCardFormView: View {
             Button("OK", role: .cancel) { }
         } message: {
             Text(viewModel.errorMessage ?? "Error desconocido")
+        }
+        .sheet(isPresented: $viewModel.showPremiumRequired) {
+            PremiumView()
+        }
+        .alert("Límite de tarjetas alcanzado", isPresented: $viewModel.cardLimitReached) {
+            Button("Ver Premium", role: .none) {
+                showPremiumView = true
+            }
+            Button("Cancelar", role: .cancel) { }
+        } message: {
+            Text("Has alcanzado el límite de 3 tarjetas del plan gratuito. Actualiza a Premium para crear tarjetas ilimitadas.")
         }
     }
     

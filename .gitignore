@@ -92,9 +92,6 @@ iOSInjectionProject/
 # Firebase
 GoogleService-Info.plist
 
-# Belvo secrets (local only)
-ZyraApp/BelvoSecrets.plist
-
 # Node modules (para functions)
 functions/node_modules/
 functions/.env

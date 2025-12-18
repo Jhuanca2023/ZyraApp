@@ -24,5 +24,10 @@
 	</array>
 	<key>NSFaceIDUsageDescription</key>
 	<string>Usamos Face ID para autenticar tu identidad de forma segura y rápida al acceder a tu billetera y realizar transacciones.</string>
+	<key>NSAppTransportSecurity</key>
+	<dict>
+		<key>NSAllowsArbitraryLoads</key>
+		<true/>
+	</dict>
 </dict>
 </plist>

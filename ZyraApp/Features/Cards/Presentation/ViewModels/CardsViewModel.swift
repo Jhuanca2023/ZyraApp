@@ -7,9 +7,12 @@ class CardsViewModel: ObservableObject {
     @Published var isLoading = false
     @Published var errorMessage: String?
     @Published var showError = false
+    @Published var showPremiumRequired = false
+    @Published var cardLimitReached = false
     
     private let repository = CardsRepository()
     private let bankingRepository = BankingRepositoryImpl()
+    private let subscriptionRepository: SubscriptionRepository = SubscriptionRepositoryImpl()
     
     func fetchCards() async {
         guard let userId = Auth.auth().currentUser?.uid else {
@@ -22,28 +25,11 @@ class CardsViewModel: ObservableObject {
         errorMessage = nil
         
         do {
-            // 1. Fetch Manual Cards
+            // Fetch Manual Cards
             let manualCards = try await repository.getCards(userId: userId)
             
-            // 2. Fetch Belvo Cards (Credit only)
-            let belvoAccounts = try await bankingRepository.getAccounts(linkId: nil)
-            let creditAccounts = belvoAccounts.filter { $0.accountType == "credit_card" }
-            let belvoCards = creditAccounts.map { account -> Card in
-                Card(
-                    id: account.id,
-                    cardName: account.name,
-                    cardNumber: account.number,
-                    cardHolderName: account.publicIdentificationName ?? "Usuario Belvo",
-                    expiryDate: "**/**",
-                    cvv: "***",
-                    balance: abs(account.balance.current),
-                    createdAt: account.createdAt ?? Date(),
-                    userId: userId
-                )
-            }
-            
             await MainActor.run {
-                self.cards = manualCards + belvoCards
+                self.cards = manualCards
                 self.isLoading = false
             }
         } catch {
@@ -70,6 +56,24 @@ class CardsViewModel: ObservableObject {
         
         isLoading = true
         errorMessage = nil
+        cardLimitReached = false
+        
+        // Check card limit before creating
+        do {
+            let currentCardCount = cards.count
+            let canCreate = try await subscriptionRepository.canCreateCard(userId: userId, currentCardCount: currentCardCount)
+            
+            if !canCreate {
+                print("⚠️ [CardsViewModel] Card limit reached")
+                cardLimitReached = true
+                showPremiumRequired = true
+                isLoading = false
+                return false
+            }
+        } catch {
+            print("⚠️ [CardsViewModel] Error checking card limit: \(error)")
+            // Continue anyway if check fails
+        }
         
         let card = Card(
             cardName: cardName,

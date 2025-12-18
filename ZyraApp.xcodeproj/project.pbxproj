@@ -139,6 +139,7 @@
 			packageReferences = (
 				B76F36E22EDF948B00F6A2A3 /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */,
 				B77C0C8D2EE9DD0800C7E818 /* XCRemoteSwiftPackageReference "GoogleSignIn-iOS" */,
+				B73978802EF49B0700C2B550 /* XCRemoteSwiftPackageReference "stripe-ios" */,
 			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = B77B60682EDF8544003BD9D7 /* Products */;
@@ -377,6 +378,14 @@
 /* End XCConfigurationList section */
 
 /* Begin XCRemoteSwiftPackageReference section */
+		B73978802EF49B0700C2B550 /* XCRemoteSwiftPackageReference "stripe-ios" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/stripe/stripe-ios";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 25.3.0;
+			};
+		};
 		B76F36E22EDF948B00F6A2A3 /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */ = {
 			isa = XCRemoteSwiftPackageReference;
 			repositoryURL = "https://github.com/firebase/firebase-ios-sdk.git";

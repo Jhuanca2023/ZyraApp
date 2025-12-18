@@ -89,13 +89,7 @@ class SmartCategorizationService {
             }
         }
         
-        // 2. Fallback to Belvo/Original category if provided and valid
-        if let original = originalCategory, !original.isEmpty {
-            let mapped = mapBelvoCategory(original)
-            return mapped
-        }
-        
-        // 3. Default
+        // Default
         return ("General", "💰")
     }
     
@@ -108,18 +102,5 @@ class SmartCategorizationService {
         case .startsWith:
             return text.hasPrefix(rule.keyword.lowercased())
         }
-    }
-    
-    private func mapBelvoCategory(_ category: String) -> (String, String) {
-        let lowerCat = category.lowercased()
-        
-        if lowerCat.contains("transporte") || lowerCat.contains("transport") { return ("Transporte", "🚗") }
-        if lowerCat.contains("comida") || lowerCat.contains("food") { return ("Alimentación", "🍔") }
-        if lowerCat.contains("bills") || lowerCat.contains("utilities") { return ("Servicios", "💡") }
-        if lowerCat.contains("shopping") || lowerCat.contains("compras") { return ("Compras", "🛒") }
-        if lowerCat.contains("entertainment") || lowerCat.contains("entretenimiento") { return ("Entretenimiento", "🎬") }
-        if lowerCat.contains("health") || lowerCat.contains("salud") { return ("Salud", "💊") }
-        
-        return ("General", "💰")
     }
 }

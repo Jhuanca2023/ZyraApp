@@ -1,8 +1,14 @@
 import SwiftUI
+import FirebaseAuth
 
 struct BankAccountsSettingsView: View {
     @StateObject private var viewModel = AccountsViewModel()
+    @StateObject private var bankingViewModel = BankingViewModel()
+    @StateObject private var widgetManager = FintocWidgetManager()
     @Environment(\.dismiss) private var dismiss
+    @State private var showWidget = false
+    @State private var widgetURL: URL?
+    @State private var isLoadingWidget = false
     
     var body: some View {
         ZStack {
@@ -49,6 +55,58 @@ struct BankAccountsSettingsView: View {
                             .background(Color.white)
                             .cornerRadius(12)
                         }
+                        
+                        // Connect new bank button
+                        Button(action: {
+                            Task {
+                                await openWidget()
+                            }
+                        }) {
+                            HStack {
+                                ZStack {
+                                    Circle()
+                                        .fill(
+                                            LinearGradient(
+                                                colors: [
+                                                    Color(hex: "#45197D"),
+                                                    Color(hex: "#5B259F")
+                                                ],
+                                                startPoint: .topLeading,
+                                                endPoint: .bottomTrailing
+                                            )
+                                        )
+                                        .frame(width: 44, height: 44)
+                                    
+                                    if isLoadingWidget {
+                                        ProgressView()
+                                            .tint(.white)
+                                    } else {
+                                        Image(systemName: "plus.circle.fill")
+                                            .font(.system(size: 20, weight: .semibold))
+                                            .foregroundColor(.white)
+                                    }
+                                }
+                                
+                                VStack(alignment: .leading, spacing: 4) {
+                                    Text("Conectar Banco")
+                                        .font(.system(size: 16, weight: .semibold))
+                                        .foregroundColor(.black)
+                                    Text("Sincroniza una nueva cuenta bancaria")
+                                        .font(.system(size: 14))
+                                        .foregroundColor(.gray)
+                                }
+                                
+                                Spacer()
+                                
+                                Image(systemName: "chevron.right")
+                                    .font(.system(size: 14))
+                                    .foregroundColor(.gray)
+                            }
+                            .padding()
+                            .background(Color.white)
+                            .cornerRadius(12)
+                        }
+                        .disabled(isLoadingWidget)
                         
                         // View all accounts button
                         if !viewModel.accounts.isEmpty {
@@ -164,6 +222,51 @@ struct BankAccountsSettingsView: View {
         } message: {
             if let error = viewModel.errorMessage {
                 Text(error)
+            }
+        }
+        .sheet(isPresented: $showWidget) {
+            if let url = widgetURL {
+                FintocWidgetView(
+                    url: url,
+                    onSuccess: { linkId in
+                        print("✅ [Settings] Account linked successfully: \(linkId)")
+                        Task {
+                            await bankingViewModel.syncAllData()
+                            await viewModel.loadAccounts()
+                            await MainActor.run {
+                                showWidget = false
+                            }
+                        }
+                    },
+                    onError: { error in
+                        print("❌ [Settings] Fintoc Widget error: \(error)")
+                        viewModel.errorMessage = error
+                        showWidget = false
+                    },
+                    onExit: {
+                        print("🚪 [Settings] User exited Fintoc Widget")
+                        showWidget = false
+                    }
+                )
+            }
+        }
+    }
+    
+    private func openWidget() async {
+        isLoadingWidget = true
+        
+        do {
+            let url = try await widgetManager.getWidgetURL()
+            
+            await MainActor.run {
+                self.widgetURL = url
+                self.showWidget = true
+                self.isLoadingWidget = false
+            }
+        } catch {
+            await MainActor.run {
+                isLoadingWidget = false
+                viewModel.errorMessage = "Error al abrir Fintoc: \(error.localizedDescription)"
             }
         }
     }

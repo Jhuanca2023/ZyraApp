@@ -107,7 +107,7 @@ struct BankAccount: Identifiable, Codable, Equatable {
         
         institutionName = try container.decodeIfPresent(String.self, forKey: .institutionName)
         name = try container.decode(String.self, forKey: .name)
-        // Belvo can return Int or String for number? usually String.
+        // The number can be Int or String, usually String.
         number = try container.decode(String.self, forKey: .number)
         
         // Handle enums simply as strings for now to avoid errors, or try/catch if strictly typed

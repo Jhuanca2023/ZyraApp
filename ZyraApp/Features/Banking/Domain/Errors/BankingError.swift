@@ -4,6 +4,7 @@ import Foundation
 enum BankingError: LocalizedError {
     case invalidCredentials
     case linkNotFound
+    case accountNotFound
     case institutionNotAvailable
     case networkError
     case authenticationFailed
@@ -16,6 +17,8 @@ enum BankingError: LocalizedError {
             return "Las credenciales proporcionadas no son válidas"
         case .linkNotFound:
             return "No se encontró la conexión bancaria"
+        case .accountNotFound:
+            return "No se encontró la cuenta bancaria"
         case .institutionNotAvailable:
             return "La institución bancaria no está disponible"
         case .networkError:

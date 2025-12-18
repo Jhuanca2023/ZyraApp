@@ -4,10 +4,13 @@ struct AdvancedFiltersView: View {
     @ObservedObject var viewModel: AdvancedFiltersViewModel
     @Binding var isPresented: Bool
     var onApply: () -> Void
+    @StateObject private var subscriptionViewModel = SubscriptionViewModel()
+    @State private var showPremiumView = false
     
     var body: some View {
         NavigationView {
-            Form {
+            ZStack {
+                Form {
                 Section(header: Text("Fecha")) {
                     ScrollView(.horizontal, showsIndicators: false) {
                         HStack {
@@ -81,9 +84,59 @@ struct AdvancedFiltersView: View {
                             .foregroundColor(.red)
                     }
                 }
+                }
+                .navigationTitle("Filtros Avanzados")
+                .navigationBarItems(trailing: Button("Cerrar") { isPresented = false })
+                .blur(radius: subscriptionViewModel.isPremium ? 0 : 3)
+                .disabled(!subscriptionViewModel.isPremium)
+                
+                // Premium Overlay
+                if !subscriptionViewModel.isPremium {
+                    VStack(spacing: 20) {
+                        Image(systemName: "crown.fill")
+                            .font(.system(size: 60))
+                            .foregroundColor(.yellow)
+                        
+                        Text("Filtros Avanzados")
+                            .font(.title2)
+                            .fontWeight(.bold)
+                        
+                        Text("Esta función es exclusiva para usuarios Premium")
+                            .font(.body)
+                            .foregroundColor(.secondary)
+                            .multilineTextAlignment(.center)
+                            .padding(.horizontal)
+                        
+                        Button(action: {
+                            showPremiumView = true
+                        }) {
+                            HStack {
+                                Image(systemName: "crown.fill")
+                                Text("Obtener Premium")
+                                    .fontWeight(.semibold)
+                            }
+                            .foregroundColor(.white)
+                            .padding()
+                            .background(
+                                LinearGradient(
+                                    colors: [Color(hex: "#5B259F"), Color(hex: "#7B3FC9")],
+                                    startPoint: .leading,
+                                    endPoint: .trailing
+                                )
+                            )
+                            .cornerRadius(12)
+                        }
+                    }
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                    .background(Color(.systemBackground).opacity(0.95))
+                }
             }
-            .navigationTitle("Filtros")
-            .navigationBarItems(trailing: Button("Cerrar") { isPresented = false })
+            .task {
+                await subscriptionViewModel.fetchSubscription()
+            }
+            .sheet(isPresented: $showPremiumView) {
+                PremiumView()
+            }
         }
     }
 }

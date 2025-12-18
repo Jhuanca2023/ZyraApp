@@ -1,8 +1,13 @@
 
 import SwiftUI
+import StripePaymentSheet
 
 struct PremiumView: View {
     @Environment(\.dismiss) var dismiss
+    @StateObject private var viewModel = SubscriptionViewModel()
+    @State private var paymentSheet: PaymentSheet?
+    @State private var isProcessingPayment = false
+    private let paymentService = PaymentService()
     
     var body: some View {
         ZStack {
@@ -30,6 +35,40 @@ struct PremiumView: View {
                 
                 ScrollView(showsIndicators: false) {
                     VStack(spacing: 30) {
+                        // Current Plan (if subscription exists)
+                        if let subscription = viewModel.subscription {
+                            VStack(alignment: .leading, spacing: 8) {
+                                Text("Plan Actual")
+                                    .font(.caption)
+                                    .foregroundColor(.gray)
+                                    .padding(.horizontal)
+                                
+                                HStack {
+                                    Image(systemName: subscription.isPremium ? "crown.fill" : "person.fill")
+                                        .foregroundColor(subscription.isPremium ? .yellow : .gray)
+                                    
+                                    Text(subscription.plan.displayName)
+                                        .font(.headline)
+                                    
+                                    Spacer()
+                                    
+                                    if subscription.isPremium {
+                                        Text("Activo")
+                                            .font(.caption)
+                                            .padding(.horizontal, 12)
+                                            .padding(.vertical, 6)
+                                            .background(Color.green.opacity(0.2))
+                                            .foregroundColor(.green)
+                                            .cornerRadius(12)
+                                    }
+                                }
+                                .padding()
+                                .background(Color(.systemGray6))
+                                .cornerRadius(12)
+                                .padding(.horizontal)
+                            }
+                        }
+                        
                         // Hero Section
                         VStack(spacing: 20) {
                             ZStack {
@@ -71,16 +110,17 @@ struct PremiumView: View {
                         
                         // Features List
                         VStack(spacing: 24) {
-                            FeatureRow(icon: "chart.xyaxis.line", title: "Análisis Avanzados", description: "Gráficos detallados y reportes mensuales de tus gastos.")
-                            FeatureRow(icon: "arrow.triangle.2.circlepath", title: "Sincronización Ilimitada", description: "Conecta todos tus bancos sin límites.")
-                            FeatureRow(icon: "square.and.arrow.down", title: "Exportación de Datos", description: "Descarga tus movimientos en PDF y Excel.")
-                            FeatureRow(icon: "shield.check.fill", title: "Respaldo en la Nube", description: "Tus datos siempre seguros y sincronizados.")
+                            FeatureRow(icon: "creditcard.fill", title: "Tarjetas Ilimitadas", description: "Crea todas las tarjetas virtuales que necesites.")
+                            FeatureRow(icon: "doc.text.fill", title: "Exportación PDF", description: "Descarga tus movimientos en formato PDF.")
+                            FeatureRow(icon: "chart.xyaxis.line", title: "Análisis Avanzados", description: "Gráficos detallados y reportes mensuales.")
+                            FeatureRow(icon: "star.fill", title: "Soporte Prioritario", description: "Atención preferencial para resolver tus dudas.")
+                            FeatureRow(icon: "eye.slash.fill", title: "Sin Anuncios", description: "Experiencia premium sin interrupciones.")
                         }
                         .padding(.horizontal)
                         
                         // Pricing Plan
                         VStack(spacing: 16) {
-                            Text("Plan Anual")
+                            Text("Plan Mensual")
                                 .font(.caption)
                                 .fontWeight(.bold)
                                 .foregroundColor(.white)
@@ -92,13 +132,13 @@ struct PremiumView: View {
                                 .zIndex(1)
                             
                             VStack(spacing: 10) {
-                                Text("$19.99 / año")
+                                Text("$9.99 / mes")
                                     .font(.system(size: 24, weight: .bold))
                                     .foregroundColor(.black)
                                 
-                                Text("Ahorra 50% vs plan mensual")
-                                    .font(.system(size: 14))
-                                    .foregroundColor(.green)
+                                Text("Modo de prueba - Sin cargos reales")
+                                    .font(.system(size: 12))
+                                    .foregroundColor(.orange)
                             }
                             .frame(maxWidth: .infinity)
                             .padding(.vertical, 30)
@@ -121,30 +161,70 @@ struct PremiumView: View {
                 
                 // Action Button
                 VStack {
-                    Button(action: {
-                        // Placeholder for Stripe logic
-                    }) {
-                        Text("Obtener Premium")
-                            .font(.system(size: 18, weight: .bold))
-                            .foregroundColor(.white)
-                            .frame(maxWidth: .infinity)
-                            .padding()
-                            .background(
-                                LinearGradient(
-                                    colors: [Color(hex: "#5B259F"), Color(hex: "#7B3FC9")],
-                                    startPoint: .leading,
-                                    endPoint: .trailing
+                    if let subscription = viewModel.subscription {
+                        if subscription.isPremium {
+                            Button(action: {
+                                Task {
+                                    _ = await viewModel.cancelSubscription()
+                                }
+                            }) {
+                                HStack {
+                                    if viewModel.isLoading {
+                                        ProgressView()
+                                            .tint(.white)
+                                    } else {
+                                        Text("Cancelar Suscripción")
+                                            .font(.system(size: 18, weight: .bold))
+                                            .foregroundColor(.white)
+                                    }
+                                }
+                                .frame(maxWidth: .infinity)
+                                .padding()
+                                .background(Color.red)
+                                .cornerRadius(16)
+                                .shadow(color: Color.red.opacity(0.4), radius: 10, x: 0, y: 5)
+                            }
+                            .disabled(viewModel.isLoading)
+                            .padding(.horizontal, 24)
+                            .padding(.bottom, 30)
+                        } else {
+                            Button(action: {
+                                Task {
+                                    await presentPaymentSheet()
+                                }
+                            }) {
+                                HStack {
+                                    if isProcessingPayment {
+                                        ProgressView()
+                                            .tint(.white)
+                                    } else {
+                                        Image(systemName: "crown.fill")
+                                        Text("Obtener Premium")
+                                            .font(.system(size: 18, weight: .bold))
+                                    }
+                                }
+                                .foregroundColor(.white)
+                                .frame(maxWidth: .infinity)
+                                .padding()
+                                .background(
+                                    LinearGradient(
+                                        colors: [Color(hex: "#5B259F"), Color(hex: "#7B3FC9")],
+                                        startPoint: .leading,
+                                        endPoint: .trailing
+                                    )
                                 )
-                            )
-                            .cornerRadius(16)
-                            .shadow(color: Color(hex: "#5B259F").opacity(0.4), radius: 10, x: 0, y: 5)
-                            .overlay(
-                                RoundedRectangle(cornerRadius: 16)
-                                    .stroke(Color.white.opacity(0.2), lineWidth: 1)
-                            )
+                                .cornerRadius(16)
+                                .shadow(color: Color(hex: "#5B259F").opacity(0.4), radius: 10, x: 0, y: 5)
+                                .overlay(
+                                    RoundedRectangle(cornerRadius: 16)
+                                        .stroke(Color.white.opacity(0.2), lineWidth: 1)
+                                )
+                            }
+                            .disabled(isProcessingPayment)
+                            .padding(.horizontal, 24)
+                            .padding(.bottom, 30)
+                        }
                     }
-                    .padding(.horizontal, 24)
-                    .padding(.bottom, 30)
                 }
                 .background(
                     LinearGradient(
@@ -156,6 +236,101 @@ struct PremiumView: View {
             }
         }
         .navigationBarHidden(true)
+        .task {
+            await viewModel.fetchSubscription()
+        }
+        .alert("Error", isPresented: $viewModel.showError) {
+            Button("OK", role: .cancel) {}
+        } message: {
+            Text(viewModel.errorMessage ?? "Error desconocido")
+        }
+        .alert("¡Éxito!", isPresented: $viewModel.showSuccess) {
+            Button("OK", role: .cancel) {}
+        } message: {
+            Text(viewModel.successMessage ?? "")
+        }
+    }
+    
+    private func presentPaymentSheet() async {
+        isProcessingPayment = true
+        
+        do {
+            let response = try await paymentService.createPaymentIntent()
+            
+            var configuration = PaymentSheet.Configuration()
+            configuration.merchantDisplayName = "Zyra App"
+            configuration.allowsDelayedPaymentMethods = false
+            configuration.appearance = createPaymentSheetAppearance()
+            
+            await MainActor.run {
+                paymentSheet = PaymentSheet(
+                    paymentIntentClientSecret: response.clientSecret,
+                    configuration: configuration
+                )
+                
+                if let windowScene = UIApplication.shared.connectedScenes.first as? UIWindowScene,
+                   let rootViewController = windowScene.windows.first?.rootViewController {
+                    paymentSheet?.present(from: rootViewController) { result in
+                        Task {
+                            await handlePaymentResult(result)
+                        }
+                    }
+                }
+            }
+        } catch {
+            await MainActor.run {
+                viewModel.errorMessage = error.localizedDescription
+                viewModel.showError = true
+                isProcessingPayment = false
+            }
+        }
+    }
+    
+    private func handlePaymentResult(_ result: PaymentSheetResult) async {
+        switch result {
+        case .completed:
+            print("✅ [PremiumView] Payment completed")
+            await viewModel.fetchSubscription()
+            await MainActor.run {
+                viewModel.successMessage = "¡Bienvenido a Premium! 🎉"
+                viewModel.showSuccess = true
+                isProcessingPayment = false
+                
+                DispatchQueue.main.asyncAfter(deadline: .now() + 2) {
+                    dismiss()
+                }
+            }
+            
+        case .canceled:
+            print("ℹ️ [PremiumView] Payment canceled by user")
+            await MainActor.run {
+                isProcessingPayment = false
+            }
+            
+        case .failed(let error):
+            print("❌ [PremiumView] Payment failed: \(error.localizedDescription)")
+            await MainActor.run {
+                viewModel.errorMessage = "Error al procesar el pago: \(error.localizedDescription)"
+                viewModel.showError = true
+                isProcessingPayment = false
+            }
+        }
+    }
+    
+    private func createPaymentSheetAppearance() -> PaymentSheet.Appearance {
+        var appearance = PaymentSheet.Appearance()
+        
+        appearance.colors.primary = UIColor(Color(hex: "#5B259F"))
+        appearance.colors.background = .white
+        appearance.colors.componentBackground = .systemGray6
+        
+        appearance.font.base = UIFont.systemFont(ofSize: 16)
+        appearance.font.sizeScaleFactor = 1.0
+        
+        appearance.cornerRadius = 12
+        appearance.borderWidth = 1
+        
+        return appearance
     }
 }
 
