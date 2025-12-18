@@ -86,6 +86,12 @@ class BelvoAPIService {
             throw BankingError.unknownError("HTTP \(httpResponse.statusCode)")
         }
         
+        // Handle 204 No Content (successful DELETE operations)
+        if httpResponse.statusCode == 204 {
+            print("✅ [BelvoAPI] Successfully completed \(method) \(endpoint) (204 No Content)")
+            return EmptyResponse() as! T
+        }
+        
         let decoder = JSONDecoder()
         decoder.dateDecodingStrategy = .custom { decoder in
             let container = try decoder.singleValueContainer()
@@ -97,8 +103,12 @@ class BelvoAPIService {
             formatter.timeZone = TimeZone(secondsFromGMT: 0)
             
             let formats = [
+                "yyyy-MM-dd'T'HH:mm:ss.SSSSSSZ",
+                "yyyy-MM-dd'T'HH:mm:ss.SSSSSS",
                 "yyyy-MM-dd'T'HH:mm:ss.SSSZ",
+                "yyyy-MM-dd'T'HH:mm:ss.SSS",
                 "yyyy-MM-dd'T'HH:mm:ssZ",
+                "yyyy-MM-dd'T'HH:mm:ss",
                 "yyyy-MM-dd"
             ]
             
@@ -148,11 +158,15 @@ class BelvoAPIService {
         return try await makeRequest(endpoint: "/api/links/", method: "POST", body: body)
     }
     
-    func getLinks() async throws -> [BankLink] {
+    func getLinks(externalId: String? = nil) async throws -> [BankLink] {
         struct Response: Codable {
             let results: [BankLink]
         }
-        let response: Response = try await makeRequest(endpoint: "/api/links/")
+        var endpoint = "/api/links/"
+        if let externalId = externalId {
+            endpoint += "?external_id=\(externalId)"
+        }
+        let response: Response = try await makeRequest(endpoint: endpoint)
         return response.results
     }
     
@@ -177,9 +191,13 @@ class BelvoAPIService {
         return response.results
     }
     
+    func getAccountDetails(accountId: String) async throws -> BankAccount {
+        return try await makeRequest(endpoint: "/api/accounts/\(accountId)/")
+    }
+    
     // MARK: - Transactions
-    func getTransactions(accountId: String, dateFrom: String, dateTo: String) async throws -> [BankTransaction] {
-        let endpoint = "/api/transactions/?account=\(accountId)&date_from=\(dateFrom)&date_to=\(dateTo)"
+    func getTransactions(accountId: String, linkId: String, dateFrom: String, dateTo: String) async throws -> [BankTransaction] {
+        let endpoint = "/api/transactions/?link=\(linkId)&account=\(accountId)&date_from=\(dateFrom)&date_to=\(dateTo)"
         struct Response: Codable {
             let results: [BankTransaction]
         }
@@ -197,15 +215,17 @@ class BelvoAPIService {
     }
     
     // MARK: - Widget Access Token
-    func createWidgetToken(link: String? = nil) async throws -> String {
+    func createWidgetToken(link: String? = nil, externalId: String? = nil) async throws -> String {
         var body: [String: Any] = [
             "id": config.secretId,
             "password": config.secretPassword,
-            // Widget only needs basic scopes - specific resource scopes cause errors
             "scopes": "read_institutions,write_links"
         ]
         if let link = link {
             body["link"] = link
+        }
+        if let externalId = externalId {
+            body["external_id"] = externalId
         }
         
         struct TokenResponse: Codable {
@@ -213,6 +233,21 @@ class BelvoAPIService {
         }
         let response: TokenResponse = try await makeRequest(endpoint: "/api/token/", method: "POST", body: body)
         return response.access
+    }
+    
+    // MARK: - Widget URL
+    func generateWidgetURL(token: String, country: String = "PE") -> URL? {
+        // Don't use callback URLs - let the polling mechanism handle connection detection
+        // This avoids Safari "invalid address" errors completely
+        
+        // Configure widget for sandbox testing (no country filter to show all test banks)
+        var components = URLComponents(string: config.widgetURL)
+        components?.queryItems = [
+            URLQueryItem(name: "access_token", value: token),
+            URLQueryItem(name: "locale", value: "es")
+        ]
+        
+        return components?.url
     }
 }
 

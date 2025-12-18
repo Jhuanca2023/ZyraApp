@@ -93,18 +93,6 @@ struct ConnectedBanksView: View {
                 }
             }
             .navigationTitle("Bancos conectados")
-            .toolbar {
-                if !viewModel.connectedBanks.isEmpty {
-                    ToolbarItem(placement: .navigationBarTrailing) {
-                        Button {
-                            showBankSelection = true
-                        } label: {
-                            Image(systemName: "plus.circle.fill")
-                                .foregroundColor(AppColors.purpleButton)
-                        }
-                    }
-                }
-            }
             .alert("¿Desconectar banco?", isPresented: $showDeleteConfirmation) {
                 Button("Cancelar", role: .cancel) {}
                 Button("Desconectar", role: .destructive) {
@@ -154,7 +142,7 @@ struct ConnectedBankCard: View {
                 }
                 
                 VStack(alignment: .leading, spacing: 4) {
-                    Text(link.institutionName)
+                    Text(link.institutionName ?? link.institution)
                         .font(.body.weight(.semibold))
                     
                     HStack(spacing: 8) {

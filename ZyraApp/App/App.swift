@@ -14,7 +14,14 @@ struct ZyraApp: App {
             ContentView()
                 .environmentObject(authCoordinator)
                 .onOpenURL { url in
+                    // Handle Google Sign In
                     GIDSignIn.sharedInstance.handle(url)
+                    
+                    // Handle Belvo widget callbacks
+                    if url.scheme == "zyraapp" && url.host == "belvo" {
+                        print("✅ [App] Belvo callback received: \(url)")
+                        // ASWebAuthenticationSession will handle this automatically
+                    }
                 }
         }
     }

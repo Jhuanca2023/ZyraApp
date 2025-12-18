@@ -21,14 +21,14 @@ struct BankAccount: Identifiable, Codable, Equatable {
     let id: String
     let linkId: String
     let institution: String
-    let institutionName: String
+    let institutionName: String?
     let name: String
     let number: String
-    let accountType: AccountType
-    let accountCategory: AccountCategory
+    let accountType: String
+    let accountCategory: String
     let balance: Balance
     let currency: String
-    let lastUpdate: Date
+    let lastUpdate: Date?
     let publicIdentificationName: String?
     let publicIdentificationValue: String?
     let agency: String?
@@ -55,7 +55,15 @@ struct BankAccount: Identifiable, Codable, Equatable {
     }
     
     var isCredit: Bool {
-        accountType == .credit
+        accountType == "credit_card"
+    }
+    
+    var accountTypeEnum: AccountType? {
+        AccountType(rawValue: accountType)
+    }
+    
+    var accountCategoryEnum: AccountCategory? {
+        AccountCategory(rawValue: accountCategory)
     }
     
     // MARK: - CodingKeys
@@ -79,6 +87,68 @@ struct BankAccount: Identifiable, Codable, Equatable {
         case collectedAt = "collected_at"
         case createdAt = "created_at"
     }
+    
+    // MARK: - Custom Decoding
+    init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        id = try container.decode(String.self, forKey: .id)
+        linkId = try container.decode(String.self, forKey: .linkId)
+        
+        // Handle institution as String or Object
+        if let institutionString = try? container.decode(String.self, forKey: .institution) {
+            institution = institutionString
+        } else {
+            struct InstitutionData: Codable {
+                let name: String
+            }
+            let institutionData = try container.decode(InstitutionData.self, forKey: .institution)
+            institution = institutionData.name
+        }
+        
+        institutionName = try container.decodeIfPresent(String.self, forKey: .institutionName)
+        name = try container.decode(String.self, forKey: .name)
+        // Belvo can return Int or String for number? usually String.
+        number = try container.decode(String.self, forKey: .number)
+        
+        // Handle enums simply as strings for now to avoid errors, or try/catch if strictly typed
+        // The logs showed "type": "PROGRESSIVA" which is NOT in our enum (checking, savings, etc)
+        // So safe bet is change to String or add "unknown" case. Changing to String for safety.
+        accountType = try container.decode(String.self, forKey: .accountType)
+        accountCategory = try container.decode(String.self, forKey: .accountCategory)
+        
+        balance = try container.decode(Balance.self, forKey: .balance)
+        currency = try container.decode(String.self, forKey: .currency)
+        lastUpdate = try container.decodeIfPresent(Date.self, forKey: .lastUpdate)
+        publicIdentificationName = try container.decodeIfPresent(String.self, forKey: .publicIdentificationName)
+        publicIdentificationValue = try container.decodeIfPresent(String.self, forKey: .publicIdentificationValue)
+        agency = try container.decodeIfPresent(String.self, forKey: .agency)
+        checkDigit = try container.decodeIfPresent(String.self, forKey: .checkDigit)
+        internalIdentification = try container.decodeIfPresent(String.self, forKey: .internalIdentification)
+        collectedAt = try container.decodeIfPresent(Date.self, forKey: .collectedAt)
+        createdAt = try container.decodeIfPresent(Date.self, forKey: .createdAt)
+    }
+    
+     // Default init for mocks
+    init(id: String, linkId: String, institution: String, institutionName: String?, name: String, number: String, accountType: String, accountCategory: String, balance: Balance, currency: String, lastUpdate: Date?, publicIdentificationName: String?, publicIdentificationValue: String?, agency: String?, checkDigit: String?, internalIdentification: String?, collectedAt: Date?, createdAt: Date?) {
+        self.id = id
+        self.linkId = linkId
+        self.institution = institution
+        self.institutionName = institutionName
+        self.name = name
+        self.number = number
+        self.accountType = accountType
+        self.accountCategory = accountCategory
+        self.balance = balance
+        self.currency = currency
+        self.lastUpdate = lastUpdate
+        self.publicIdentificationName = publicIdentificationName
+        self.publicIdentificationValue = publicIdentificationValue
+        self.agency = agency
+        self.checkDigit = checkDigit
+        self.internalIdentification = internalIdentification
+        self.collectedAt = collectedAt
+        self.createdAt = createdAt
+    }
 }
 
 // MARK: - Mock Data Extension
@@ -92,8 +162,8 @@ extension BankAccount {
                 institutionName: "Banco de Crédito del Perú",
                 name: "Cuenta de Ahorros",
                 number: "1234567890123456",
-                accountType: .savings,
-                accountCategory: .asset,
+                accountType: "savings",
+                accountCategory: "ASSET",
                 balance: Balance(current: 5420.50, available: 5420.50, limit: nil),
                 currency: "PEN",
                 lastUpdate: Date(),
@@ -112,8 +182,8 @@ extension BankAccount {
                 institutionName: "Banco de Crédito del Perú",
                 name: "Tarjeta de Crédito Visa",
                 number: "4532123456789012",
-                accountType: .credit,
-                accountCategory: .liability,
+                accountType: "credit_card",
+                accountCategory: "LIABILITY",
                 balance: Balance(current: -1250.00, available: 3750.00, limit: 5000.00),
                 currency: "PEN",
                 lastUpdate: Date(),
@@ -132,8 +202,8 @@ extension BankAccount {
                 institutionName: "Interbank",
                 name: "Cuenta Corriente",
                 number: "9876543210987654",
-                accountType: .checking,
-                accountCategory: .asset,
+                accountType: "checking",
+                accountCategory: "ASSET",
                 balance: Balance(current: 12580.75, available: 12580.75, limit: nil),
                 currency: "PEN",
                 lastUpdate: Date(),

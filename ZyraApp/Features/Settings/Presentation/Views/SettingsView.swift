@@ -57,6 +57,12 @@ struct SettingsView: View {
                             )
                             
                             SettingsRow(
+                                iconView: BankAccountsSettingsIcon(),
+                                title: "Cuentas Conectadas",
+                                destination: AnyView(BankAccountsSettingsView())
+                            )
+                            
+                            SettingsRow(
                                 iconView: ConfigSettingsIcon(),
                                 title: "Configuración de sesión",
                                 destination: AnyView(SessionConfigView())

@@ -18,8 +18,8 @@ enum LinkAccessMode: String, Codable {
 struct BankLink: Identifiable, Codable, Equatable {
     let id: String
     let institution: String
-    let institutionName: String
-    let institutionType: String
+    let institutionName: String?
+    let institutionType: String?
     let accessMode: LinkAccessMode
     let status: LinkStatus
     let createdAt: Date
@@ -63,6 +63,48 @@ struct BankLink: Identifiable, Codable, Equatable {
         case lastAccessedAt = "last_accessed_at"
         case externalId = "external_id"
         case refreshRate = "refresh_rate"
+    }
+    
+    // MARK: - Custom Decoding
+    init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        id = try container.decode(String.self, forKey: .id)
+        
+        // Handle institution as String or Object
+        if let institutionString = try? container.decode(String.self, forKey: .institution) {
+            institution = institutionString
+        } else {
+            struct InstitutionData: Codable {
+                let name: String
+            }
+            let institutionData = try container.decode(InstitutionData.self, forKey: .institution)
+            institution = institutionData.name
+        }
+        
+        institutionName = try container.decodeIfPresent(String.self, forKey: .institutionName)
+        institutionType = try container.decodeIfPresent(String.self, forKey: .institutionType)
+        accessMode = try container.decode(LinkAccessMode.self, forKey: .accessMode)
+        status = try container.decode(LinkStatus.self, forKey: .status)
+        createdAt = try container.decode(Date.self, forKey: .createdAt)
+        createdBy = try container.decode(String.self, forKey: .createdBy)
+        lastAccessedAt = try container.decodeIfPresent(Date.self, forKey: .lastAccessedAt)
+        externalId = try container.decodeIfPresent(String.self, forKey: .externalId)
+        refreshRate = try container.decodeIfPresent(String.self, forKey: .refreshRate)
+    }
+    
+    // Default init for mocks
+    init(id: String, institution: String, institutionName: String?, institutionType: String?, accessMode: LinkAccessMode, status: LinkStatus, createdAt: Date, createdBy: String, lastAccessedAt: Date?, externalId: String?, refreshRate: String?) {
+        self.id = id
+        self.institution = institution
+        self.institutionName = institutionName
+        self.institutionType = institutionType
+        self.accessMode = accessMode
+        self.status = status
+        self.createdAt = createdAt
+        self.createdBy = createdBy
+        self.lastAccessedAt = lastAccessedAt
+        self.externalId = externalId
+        self.refreshRate = refreshRate
     }
 }
 

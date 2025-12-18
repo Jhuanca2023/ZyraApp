@@ -20,7 +20,7 @@ struct AccountRow: View {
                 } else {
                     // Placeholder for asset images
                     // In a real app, use Image(logoName) if assets exist
-                    Text(String(account.institutionName.prefix(1)))
+                    Text(String((account.institutionName ?? account.institution).prefix(1)))
                         .font(.title2)
                         .fontWeight(.bold)
                         .foregroundColor(.blue)
@@ -32,7 +32,7 @@ struct AccountRow: View {
                     .font(.headline)
                     .foregroundColor(.primary)
                 
-                Text(account.institutionName)
+                Text(account.institutionName ?? account.institution)
                     .font(.caption)
                     .foregroundColor(.gray)
                 
@@ -48,7 +48,7 @@ struct AccountRow: View {
                     .font(.system(size: 16, weight: .bold))
                     .foregroundColor(account.balance.current >= 0 ? .green : .red)
                 
-                Text(account.accountType.rawValue.capitalized)
+                Text(account.accountType.replacingOccurrences(of: "_", with: " ").capitalized)
                     .font(.caption2)
                     .padding(.horizontal, 8)
                     .padding(.vertical, 2)

@@ -6,9 +6,8 @@ struct MovementItem: View {
     var body: some View {
         HStack(spacing: 16) {
            
-            Image(systemName: movement.categoryIcon)
+            Text(movement.categoryIcon)
                 .font(.system(size: 24))
-                .foregroundColor(Color(hex: "#5B259F"))
                 .frame(width: 50, height: 50)
                 .background(Color(hex: "#5B259F").opacity(0.1))
                 .clipShape(Circle())

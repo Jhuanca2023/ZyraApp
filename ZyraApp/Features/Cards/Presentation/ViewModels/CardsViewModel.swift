@@ -27,7 +27,7 @@ class CardsViewModel: ObservableObject {
             
             // 2. Fetch Belvo Cards (Credit only)
             let belvoAccounts = try await bankingRepository.getAccounts(linkId: nil)
-            let creditAccounts = belvoAccounts.filter { $0.accountType == .credit }
+            let creditAccounts = belvoAccounts.filter { $0.accountType == "credit_card" }
             let belvoCards = creditAccounts.map { account -> Card in
                 Card(
                     id: account.id,

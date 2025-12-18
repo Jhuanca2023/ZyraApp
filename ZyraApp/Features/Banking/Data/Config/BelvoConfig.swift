@@ -15,12 +15,7 @@ enum BelvoEnvironment {
     }
     
     var widgetURL: String {
-        switch self {
-        case .sandbox:
-            return "https://widget.sandbox.belvo.com"
-        case .production:
-            return "https://widget.belvo.com"
-        }
+        return "https://widget.belvo.io/"
     }
 }
 
@@ -59,7 +54,10 @@ struct BelvoConfig {
     
     // MARK: - Mock Mode
     var isMockMode: Bool {
-        // Use mock mode if credentials are not configured
-        secretId == "sandbox_secret_id" || secretId.isEmpty
+        // Force mock mode to bypass Belvo widget issues
+        return true
+        
+        // Original logic (commented out):
+        // secretId == "sandbox_secret_id" || secretId.isEmpty
     }
 }

@@ -4,20 +4,20 @@ struct BankAccountCardView: View {
     let account: BankAccount
     
     var gradientColors: [Color] {
-        switch account.accountType {
+        switch account.accountTypeEnum ?? .other {
         case .savings:
             return [Color(hex: "#667eea"), Color(hex: "#764ba2")]
         case .checking:
             return [Color(hex: "#f093fb"), Color(hex: "#f5576c")]
         case .credit:
             return [Color(hex: "#fa709a"), Color(hex: "#fee140")]
-        default:
+        case .loan, .pension, .other:
             return [AppColors.purpleGradientStart, AppColors.purpleGradientEnd]
         }
     }
     
     var accountTypeDisplay: String {
-        switch account.accountType {
+        switch account.accountTypeEnum {
         case .checking:
             return "Cuenta Corriente"
         case .savings:
@@ -30,6 +30,8 @@ struct BankAccountCardView: View {
             return "Cuenta de Pensión"
         case .other:
             return "Otra"
+        case .none:
+            return account.accountType.replacingOccurrences(of: "_", with: " ").capitalized
         }
     }
     
@@ -46,7 +48,7 @@ struct BankAccountCardView: View {
                 // Header
                 HStack {
                     VStack(alignment: .leading, spacing: 4) {
-                        Text(account.institutionName)
+                        Text(account.institutionName ?? account.institution)
                             .font(.caption.weight(.semibold))
                             .foregroundColor(.white.opacity(0.9))
                         

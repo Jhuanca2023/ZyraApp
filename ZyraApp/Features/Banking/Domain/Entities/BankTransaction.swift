@@ -15,7 +15,7 @@ enum TransactionStatus: String, Codable {
 
 // MARK: - Merchant Data
 struct MerchantData: Codable, Equatable {
-    let merchantName: String
+    let merchantName: String?
     let logo: String?
     let website: String?
     
@@ -90,6 +90,68 @@ struct BankTransaction: Identifiable, Codable, Equatable {
         case currency
         case reference
         case observations
+    }
+    
+    // MARK: - Custom Decoding
+    init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        id = try container.decode(String.self, forKey: .id)
+        
+        // Handle account as String or Object
+        if let accountString = try? container.decode(String.self, forKey: .accountId) {
+            accountId = accountString
+        } else {
+            struct AccountData: Codable {
+                let id: String
+            }
+            let accountData = try container.decode(AccountData.self, forKey: .accountId)
+            accountId = accountData.id
+        }
+        
+        amount = try container.decode(Double.self, forKey: .amount)
+        description = try container.decode(String.self, forKey: .description)
+        merchant = try container.decodeIfPresent(MerchantData.self, forKey: .merchant)
+        internalIdentification = try container.decodeIfPresent(String.self, forKey: .internalIdentification)
+        collectedAt = try container.decodeIfPresent(Date.self, forKey: .collectedAt)
+        transactedAt = try container.decodeIfPresent(Date.self, forKey: .transactedAt)
+        localCurrencyAmount = try container.decodeIfPresent(Double.self, forKey: .localCurrencyAmount)
+        type = try container.decode(TransactionType.self, forKey: .type)
+        status = try container.decode(TransactionStatus.self, forKey: .status)
+        category = try container.decodeIfPresent(String.self, forKey: .category)
+        subcategory = try container.decodeIfPresent(String.self, forKey: .subcategory)
+        categoryId = try container.decodeIfPresent(String.self, forKey: .categoryId)
+        valueDate = try container.decode(Date.self, forKey: .valueDate)
+        accountingDate = try container.decode(Date.self, forKey: .accountingDate)
+        createdAt = try container.decode(Date.self, forKey: .createdAt)
+        balance = try container.decodeIfPresent(Double.self, forKey: .balance)
+        currency = try container.decode(String.self, forKey: .currency)
+        reference = try container.decodeIfPresent(String.self, forKey: .reference)
+        observations = try container.decodeIfPresent(String.self, forKey: .observations)
+    }
+    
+    // MARK: - Default Init for Mocks
+    init(id: String, accountId: String, amount: Double, description: String, merchant: MerchantData?, internalIdentification: String?, collectedAt: Date?, transactedAt: Date?, localCurrencyAmount: Double?, type: TransactionType, status: TransactionStatus, category: String?, subcategory: String?, categoryId: String?, valueDate: Date, accountingDate: Date, createdAt: Date, balance: Double?, currency: String, reference: String?, observations: String?) {
+        self.id = id
+        self.accountId = accountId
+        self.amount = amount
+        self.description = description
+        self.merchant = merchant
+        self.internalIdentification = internalIdentification
+        self.collectedAt = collectedAt
+        self.transactedAt = transactedAt
+        self.localCurrencyAmount = localCurrencyAmount
+        self.type = type
+        self.status = status
+        self.category = category
+        self.subcategory = subcategory
+        self.categoryId = categoryId
+        self.valueDate = valueDate
+        self.accountingDate = accountingDate
+        self.createdAt = createdAt
+        self.balance = balance
+        self.currency = currency
+        self.reference = reference
+        self.observations = observations
     }
 }
 

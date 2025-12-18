@@ -7,6 +7,7 @@ class AccountsViewModel: ObservableObject {
     @Published var accounts: [BankAccount] = []
     @Published var isLoading = false
     @Published var errorMessage: String?
+    @Published var showDeleteAllAlert = false
     
     private let repository: BankingRepository
     
@@ -46,5 +47,45 @@ class AccountsViewModel: ObservableObject {
         formatter.numberStyle = .currency
         formatter.currencyCode = currency
         return formatter.string(from: NSNumber(value: amount)) ?? "\(currency) \(amount)"
+    }
+    
+    // MARK: - Delete All Accounts (for Sandbox Development)
+    func deleteAllConnectedAccounts() async {
+        isLoading = true
+        defer { isLoading = false }
+        
+        do {
+            // Get all links
+            let links = try await repository.getLinks()
+            
+            print("🗑️ [AccountsViewModel] Deleting \(links.count) connected banks...")
+            
+            // Delete each link with delay to avoid rate limiting
+            for (index, link) in links.enumerated() {
+                print("   [\(index + 1)/\(links.count)] Deleting link: \(link.institution ?? "Unknown")")
+                
+                do {
+                    try await repository.deleteLink(linkId: link.id)
+                    print("   ✅ Deleted successfully")
+                    
+                    // Add delay between deletions to avoid rate limiting (429)
+                    if index < links.count - 1 {
+                        try await Task.sleep(nanoseconds: 2_000_000_000) // 2 second delay
+                    }
+                } catch {
+                    print("   ⚠️ Failed to delete link \(link.id): \(error)")
+                    // Continue with next link even if one fails
+                }
+            }
+            
+            print("✅ [AccountsViewModel] Finished deleting banks")
+            
+            // Reload accounts to reflect changes
+            await loadAccounts()
+            
+        } catch {
+            print("❌ [AccountsViewModel] Error deleting accounts: \(error)")
+            errorMessage = "Error eliminando cuentas: \(error.localizedDescription)"
+        }
     }
 }

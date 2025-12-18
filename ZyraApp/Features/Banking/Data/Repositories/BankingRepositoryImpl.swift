@@ -1,4 +1,6 @@
 import Foundation
+import FirebaseAuth
+import FirebaseFirestore
 
 // MARK: - Banking Repository Implementation
 class BankingRepositoryImpl: BankingRepository {
@@ -29,16 +31,26 @@ class BankingRepositoryImpl: BankingRepository {
     }
     
     func getLinks() async throws -> [BankLink] {
-        if config.isMockMode {
-            return BankLink.mockLinks
+        guard let userId = Auth.auth().currentUser?.uid else {
+            print("⚠️ [BankingRepository] No authenticated user, returning empty links")
+            return []
         }
-        return try await apiService.getLinks()
+        
+        if config.isMockMode {
+            // In mock mode, return only banks that user has connected
+            let connectedBankIds = try await getConnectedMockBanks(userId: userId)
+            return BankLink.mockLinks.filter { connectedBankIds.contains($0.id) }
+        }
+        
+        print("🔍 [BankingRepository] Fetching links for user: \(userId)")
+        return try await apiService.getLinks(externalId: userId)
     }
     
     func deleteLink(linkId: String) async throws {
         if config.isMockMode {
-            // Mock: simulate deletion
-            try await Task.sleep(nanoseconds: 500_000_000)
+            // In mock mode, remove from user's connected banks
+            guard let userId = Auth.auth().currentUser?.uid else { return }
+            try await removeConnectedMockBank(userId: userId, linkId: linkId)
             return
         }
         try await apiService.deleteLink(linkId: linkId)
@@ -56,7 +68,16 @@ class BankingRepositoryImpl: BankingRepository {
         if let linkId = linkId {
             return try await apiService.getAccounts(linkId: linkId)
         } else {
-            return try await apiService.getAllAccounts()
+            // Get all accounts for the current user's links only
+            let userLinks = try await getLinks()
+            var allAccounts: [BankAccount] = []
+            
+            for link in userLinks {
+                let accounts = try await apiService.getAccounts(linkId: link.id)
+                allAccounts.append(contentsOf: accounts)
+            }
+            
+            return allAccounts
         }
     }
     
@@ -74,12 +95,16 @@ class BankingRepositoryImpl: BankingRepository {
             return BankTransaction.mockTransactions.filter { $0.accountId == accountId }
         }
         
+        // Get account to retrieve linkId
+        let account = try await apiService.getAccountDetails(accountId: accountId)
+        
         let formatter = ISO8601DateFormatter()
         let fromString = formatter.string(from: dateFrom ?? Date().addingTimeInterval(-86400 * 30))
         let toString = formatter.string(from: dateTo ?? Date())
         
         return try await apiService.getTransactions(
             accountId: accountId,
+            linkId: account.linkId,
             dateFrom: fromString,
             dateTo: toString
         )
@@ -106,6 +131,7 @@ class BankingRepositoryImpl: BankingRepository {
             
             let transactions = try await apiService.getTransactions(
                 accountId: account.id,
+                linkId: account.linkId,
                 dateFrom: dateFrom,
                 dateTo: dateTo
             )
@@ -149,7 +175,7 @@ class BankingRepositoryImpl: BankingRepository {
         
         let inst = try await getInstitution(code: institution)
         
-        return BankLink(
+        let link = BankLink(
             id: "link_\(institution)_\(UUID().uuidString.prefix(8))",
             institution: institution,
             institutionName: inst.name,
@@ -162,5 +188,45 @@ class BankingRepositoryImpl: BankingRepository {
             externalId: "ext_\(institution)_001",
             refreshRate: "24h"
         )
+        
+        // Save to Firebase in mock mode
+        guard let userId = Auth.auth().currentUser?.uid else {
+            return link
+        }
+        try await addConnectedMockBank(userId: userId, linkId: link.id)
+        
+        return link
+    }
+    
+    // MARK: - Firebase Mock Bank Management
+    private func getConnectedMockBanks(userId: String) async throws -> [String] {
+        let db = Firestore.firestore()
+        let snapshot = try await db.collection("users")
+            .document(userId)
+            .collection("connectedMockBanks")
+            .getDocuments()
+        
+        return snapshot.documents.map { $0.documentID }
+    }
+    
+    private func addConnectedMockBank(userId: String, linkId: String) async throws {
+        let db = Firestore.firestore()
+        try await db.collection("users")
+            .document(userId)
+            .collection("connectedMockBanks")
+            .document(linkId)
+            .setData([
+                "linkId": linkId,
+                "connectedAt": Date()
+            ])
+    }
+    
+    private func removeConnectedMockBank(userId: String, linkId: String) async throws {
+        let db = Firestore.firestore()
+        try await db.collection("users")
+            .document(userId)
+            .collection("connectedMockBanks")
+            .document(linkId)
+            .delete()
     }
 }
