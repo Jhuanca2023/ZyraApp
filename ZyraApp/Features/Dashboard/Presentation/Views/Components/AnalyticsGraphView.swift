@@ -202,7 +202,7 @@ struct CurveShape: Shape {
         
         for i in 1..<data.count {
             let p2 = CGPoint(x: stepX * CGFloat(i), y: height * (1 - CGFloat(data[i])))
-            let midPoint = CGPoint(x: (p1.x + p2.x) / 2, y: (p1.y + p2.y) / 2) 
+            // let midPoint = CGPoint(x: (p1.x + p2.x) / 2, y: (p1.y + p2.y) / 2) 
             
            
             let control1 = CGPoint(x: (p1.x + p2.x) / 2, y: p1.y)

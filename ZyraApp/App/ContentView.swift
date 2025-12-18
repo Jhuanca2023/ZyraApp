@@ -12,11 +12,16 @@ struct ContentView: View {
                 .environmentObject(authCoordinator)
         } else {
             NavigationStack(path: $authCoordinator.path) {
-                if authCoordinator.showLogin {
+                if authCoordinator.showForgotPassword {
+                    ForgotPasswordView(onBack: authCoordinator.navigateBackToLogin)
+                } else if authCoordinator.showLogin {
                     LoginView(
                         showSuccessModal: $authCoordinator.showSuccessModal,
                         onNavigateToSignUp: {
                             authCoordinator.showSignUp()
+                        },
+                        onNavigateToForgotPassword: {
+                            authCoordinator.navigateToForgotPassword()
                         }
                     )
                     .environmentObject(authCoordinator)

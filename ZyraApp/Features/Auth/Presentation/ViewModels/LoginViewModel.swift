@@ -39,21 +39,8 @@ final class LoginViewModel: ObservableObject {
         isLoading = false
     }
     
-    func sendPasswordReset() async -> Bool {
-        guard !email.isEmpty else {
-            showError("Por favor ingresa tu correo electrónico")
-            return false
-        }
-        
-        do {
-            _ = try await authRepository.sendPasswordReset(email: email)
-            return true
-        } catch {
-            showError(getErrorMessage(from: error))
-            return false
-        }
-    }
     
+
     func signInWithGoogle() async {
         isLoading = true
         

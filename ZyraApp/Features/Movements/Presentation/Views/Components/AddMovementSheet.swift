@@ -277,7 +277,7 @@ struct AddMovementSheet: View {
             loadCategories()
             loadCards()
         }
-        .onChange(of: selectedType) { _ in
+        .onChange(of: selectedType) {
             
             if let first = filteredCategories.first {
                 selectedCategory = first
