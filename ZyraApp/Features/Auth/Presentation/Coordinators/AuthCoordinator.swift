@@ -6,6 +6,7 @@ final class AuthCoordinator: ObservableObject {
     @Published var isAuthenticated = false
     @Published var showLogin = true
     @Published var showSuccessModal = false
+    @Published var showForgotPassword = false
     
     
     var onAuthSuccess: (() -> Void)?
@@ -62,10 +63,23 @@ final class AuthCoordinator: ObservableObject {
         }
     }
     
+    func navigateToForgotPassword() {
+        withAnimation {
+            showForgotPassword = true
+        }
+    }
+    
+    func navigateBackToLogin() {
+        withAnimation {
+            showForgotPassword = false
+        }
+    }
+    
     
     func navigateToLogin() {
         withAnimation {
             showLogin = true
+            showForgotPassword = false
         }
     }
     
@@ -125,10 +139,13 @@ struct AuthCoordinatorView: View {
     
     var body: some View {
         ZStack {
-            if coordinator.showLogin {
+            if coordinator.showForgotPassword {
+                ForgotPasswordView(onBack: coordinator.navigateBackToLogin)
+            } else if coordinator.showLogin {
                 LoginView(
                     showSuccessModal: $coordinator.showSuccessModal,
-                    onNavigateToSignUp: coordinator.showSignUp
+                    onNavigateToSignUp: coordinator.showSignUp,
+                    onNavigateToForgotPassword: coordinator.navigateToForgotPassword
                 )
             } else {
                 SignUpView(

@@ -57,7 +57,7 @@ struct AddCardFormView: View {
                     )
                     .keyboardType(.numberPad)
                     .focused($focusedField, equals: .cardNumber)
-                    .onChange(of: cardNumber) { newValue in
+                    .onChange(of: cardNumber) { _, newValue in
                         let filtered = newValue.filter { $0.isNumber }
                         if filtered.count > 16 {
                             cardNumber = String(filtered.prefix(16))
@@ -84,7 +84,7 @@ struct AddCardFormView: View {
                         )
                         .keyboardType(.numberPad)
                         .focused($focusedField, equals: .expiry)
-                        .onChange(of: expiryDate) { newValue in
+                        .onChange(of: expiryDate) { _, newValue in
                             let filtered = newValue.filter { $0.isNumber }
                             if filtered.count > 4 {
                                 expiryDate = formatExpiryDate(String(filtered.prefix(4)))
@@ -99,7 +99,7 @@ struct AddCardFormView: View {
                         )
                         .keyboardType(.numberPad)
                         .focused($focusedField, equals: .cvv)
-                        .onChange(of: cvv) { newValue in
+                        .onChange(of: cvv) { _, newValue in
                             let filtered = newValue.filter { $0.isNumber }
                             if filtered.count > 3 {
                                 cvv = String(filtered.prefix(3))
@@ -107,7 +107,7 @@ struct AddCardFormView: View {
                                 cvv = filtered
                             }
                         }
-                        .onChange(of: focusedField) { focused in
+                        .onChange(of: focusedField) { _, focused in
                             withAnimation {
                                 isCVVFocused = (focused == .cvv)
                             }

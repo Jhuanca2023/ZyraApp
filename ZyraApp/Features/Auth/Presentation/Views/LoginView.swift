@@ -4,6 +4,7 @@ struct LoginView: View {
     @StateObject private var viewModel = LoginViewModel()
     @Binding var showSuccessModal: Bool
     let onNavigateToSignUp: () -> Void
+    let onNavigateToForgotPassword: () -> Void
     
     var body: some View {
         ZStack {
@@ -62,13 +63,7 @@ struct LoginView: View {
                         )
                         .textContentType(.password)
                         
-                        Button(action: {
-                            Task {
-                                if await viewModel.sendPasswordReset() {
-                                    showAlert("Correo enviado", "Revisa tu bandeja de entrada para restablecer tu contraseña")
-                                }
-                            }
-                        }) {
+                        Button(action: onNavigateToForgotPassword) {
                             Text("¿Olvidaste tu contraseña?")
                                 .font(.system(size: 14, weight: .medium))
                                 .foregroundColor(AppColors.linkBlue)
@@ -153,5 +148,9 @@ struct LoginView: View {
 }
 
 #Preview {
-    LoginView(showSuccessModal: .constant(false), onNavigateToSignUp: {})
+    LoginView(
+        showSuccessModal: .constant(false),
+        onNavigateToSignUp: {},
+        onNavigateToForgotPassword: {}
+    )
 }

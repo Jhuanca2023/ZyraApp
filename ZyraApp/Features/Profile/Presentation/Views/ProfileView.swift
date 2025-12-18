@@ -5,9 +5,9 @@ struct ProfileView: View {
     @StateObject private var viewModel: ProfileViewModel
     @Environment(\.dismiss) private var dismiss
     @EnvironmentObject private var authCoordinator: AuthCoordinator
+    @EnvironmentObject private var themeManager: ThemeManager
     @State private var showDeleteAlert = false
     @State private var isDeleting = false
-    // @State private var selectedImage: PhotosPickerItem?  //
     
     init(viewModel: ProfileViewModel = ProfileViewModel()) {
         _viewModel = StateObject(wrappedValue: viewModel)
@@ -20,12 +20,20 @@ struct ProfileView: View {
                     .ignoresSafeArea()
                 
                 VStack(spacing: 0) {
+                    // Header
                     HStack {
                         BackButton(action: {
                             dismiss()
                         })
-                        
                         Spacer()
+                        Text("Perfil")
+                            .font(.headline)
+                            .foregroundColor(.black)
+                        Spacer()
+                        // Placeholder for balance
+                         Image(systemName: "arrow.left")
+                            .font(.system(size: 20, weight: .semibold))
+                            .foregroundColor(.clear)
                     }
                     .padding(.horizontal, 20)
                     .padding(.top, 20)
@@ -33,88 +41,122 @@ struct ProfileView: View {
                     
                     ScrollView(showsIndicators: false) {
                         VStack(spacing: 24) {
-                            ZStack(alignment: .bottom) {
+                            // User Info (Read Only)
+                            VStack(spacing: 16) {
                                 if let user = viewModel.user {
                                     AvatarView(
                                         name: user.name,
                                         email: user.email,
                                         photoURL: user.photoURL,
-                                        size: 140
+                                        size: 100
                                     )
+                                    
+                                    VStack(spacing: 4) {
+                                        Text(user.name ?? "Usuario")
+                                            .font(.system(size: 22, weight: .bold))
+                                            .foregroundColor(.black)
+                                        
+                                        Text(user.email)
+                                            .font(.system(size: 14))
+                                            .foregroundColor(.gray)
+                                    }
                                 }
-                                
-                                Button(action: {
-                               
-                            }) {
-                                Text("change")
-                                    .font(.system(size: 14, weight: .semibold))
-                                    .foregroundColor(.white)
-                                    .padding(.horizontal, 20)
-                                    .padding(.vertical, 6)
-                                    .background(Color(hex: "#45197D"))
-                                    .cornerRadius(12)
-                            }
-                                .offset(y: 10)
                             }
                             .padding(.top, 10)
                             
-                            HStack(spacing: 8) {
-                                if let user = viewModel.user {
-                                    Text(user.name ?? "Usuario")
-                                        .font(.system(size: 28, weight: .bold))
-                                        .foregroundColor(.black)
-                                }
-                                
-                                Button(action: {
-                                    
-                                }) {
-                                    Image(systemName: "pencil")
-                                        .font(.system(size: 18, weight: .semibold))
-                                        .foregroundColor(Color(hex: "#45197D"))
-                                }
-                            }
-                            
+                            // Settings List
                             VStack(spacing: 0) {
-                                // Wallet feature deleted
-                                /*
-                                SimpleSettingsRow(
-                                    title: "Tu Cartera",
-                                    destination: AnyView(WalletView())
-                                )
-                                */
+                                // Theme Toggle
+                                Toggle(isOn: $themeManager.isDarkMode) {
+                                    HStack(spacing: 12) {
+                                        Image(systemName: "moon.fill")
+                                            .font(.system(size: 18))
+                                            .foregroundColor(Color(hex: "#45197D"))
+                                            .frame(width: 24)
+                                        Text("Modo Oscuro")
+                                            .font(.system(size: 16))
+                                            .foregroundColor(.black)
+                                    }
+                                }
+                                .padding()
+                                .background(Color.white)
                                 
                                 Divider()
+                                    .padding(.leading, 56)
+                                
+                                // Connected Banks
+                                NavigationLink(destination: ConnectedAccountView(viewModel: viewModel)) {
+                                    HStack(spacing: 12) {
+                                        Image(systemName: "building.columns.fill")
+                                            .font(.system(size: 18))
+                                            .foregroundColor(Color(hex: "#45197D"))
+                                            .frame(width: 24)
+                                        Text("Ver bancos conectados")
+                                            .font(.system(size: 16))
+                                            .foregroundColor(.black)
+                                        Spacer()
+                                        Image(systemName: "chevron.right")
+                                            .font(.system(size: 14, weight: .semibold))
+                                            .foregroundColor(.gray.opacity(0.5))
+                                    }
+                                    .padding()
+                                    .background(Color.white)
+                                }
+                                
+                                Divider()
+                                    .padding(.leading, 56)
+                                
+                                // Notifications
+                                NavigationLink(destination: NotificationSettingsView()) {
+                                    HStack(spacing: 12) {
+                                        Image(systemName: "bell.fill")
+                                            .font(.system(size: 18))
+                                            .foregroundColor(Color(hex: "#45197D"))
+                                            .frame(width: 24)
+                                        Text("Configurar notificaciones")
+                                            .font(.system(size: 16))
+                                            .foregroundColor(.black)
+                                        Spacer()
+                                        Image(systemName: "chevron.right")
+                                            .font(.system(size: 14, weight: .semibold))
+                                            .foregroundColor(.gray.opacity(0.5))
+                                    }
+                                    .padding()
+                                    .background(Color.white)
+                                }
                             }
+                            .cornerRadius(12)
                             .padding(.horizontal, 20)
-                            .padding(.top, 20)
                             
+                            // Delete Account Section
                             Button(action: {
                                 showDeleteAlert = true
                             }) {
-                                VStack(spacing: 12) {
+                                HStack(spacing: 12) {
                                     ZStack {
-                                        Circle()
-                                            .fill(Color.white)
-                                            .frame(width: 64, height: 64)
-                                            .shadow(color: Color.black.opacity(0.1), radius: 10, x: 0, y: 4)
-                                        
                                         if isDeleting {
                                             ProgressView()
-                                                .tint(Color(hex: "#45197D"))
+                                                .tint(.red)
                                         } else {
-                                            Image(systemName: "trash")
-                                                .font(.system(size: 24, weight: .semibold))
-                                                .foregroundColor(Color(hex: "#45197D"))
+                                            Image(systemName: "trash.fill")
+                                                .font(.system(size: 18))
+                                                .foregroundColor(.red)
                                         }
                                     }
+                                    .frame(width: 24)
                                     
                                     Text("Eliminar cuenta")
-                                        .font(.system(size: 16, weight: .semibold))
-                                        .foregroundColor(Color(hex: "#45197D"))
+                                        .font(.system(size: 16, weight: .medium))
+                                        .foregroundColor(.red)
+                                    
+                                    Spacer()
                                 }
-                                .padding(.top, 40)
+                                .padding()
+                                .background(Color.white)
+                                .cornerRadius(12)
                             }
                             .disabled(isDeleting)
+                            .padding(.horizontal, 20)
                         }
                         .padding(.bottom, 40)
                     }
@@ -137,19 +179,6 @@ struct ProfileView: View {
             } message: {
                 Text("Esta acción no se puede deshacer. Se eliminarán todos tus datos de forma permanente.")
             }
-            /*
-            // imagen storage
-            .onChange(of: selectedImage) { newValue in
-                Task {
-                    if let newValue = newValue,
-                       let data = try? await newValue.loadTransferable(type: Data.self),
-                       let uiImage = UIImage(data: data) {
-                        await viewModel.updateProfileImage(uiImage)
-                    }
-                    selectedImage = nil
-                }
-            }
-            */
         }
     }
 }
@@ -158,5 +187,6 @@ struct ProfileView: View {
     NavigationStack {
         ProfileView(viewModel: ProfileViewModel.mock())
             .environmentObject(AuthCoordinator())
+            .environmentObject(ThemeManager())
     }
 }
