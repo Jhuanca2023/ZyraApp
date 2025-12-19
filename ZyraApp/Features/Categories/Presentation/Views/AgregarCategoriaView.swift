@@ -19,20 +19,12 @@ struct AgregarCategoriaView: View {
                     
                     
                     VStack(spacing: 10) {
-                        Text("Preview")
+                        Text("Vista Previa")
                             .font(.system(size: 14))
                             .foregroundColor(.gray)
                         
                         HStack(spacing: 15) {
-                            ZStack {
-                                Circle()
-                                    .fill(Color.white)
-                                    .frame(width: 45, height: 45)
-                                    .shadow(color: Color.black.opacity(0.1), radius: 4, x: 0, y: 2)
-                                
-                                Text(icono)
-                                    .font(.system(size: 24))
-                            }
+                            CategoryIconView(icon: icono, colorHex: color)
                             
                             Text(nombre.isEmpty ? "Nueva Categoría" : nombre)
                                 .font(.system(size: 16, weight: .medium))

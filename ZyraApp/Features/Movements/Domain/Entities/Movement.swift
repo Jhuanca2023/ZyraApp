@@ -31,6 +31,7 @@ struct Movement: Identifiable, Codable {
     let amount: Double
     let category: String
     let categoryIcon: String
+    let categoryColor: String
     let date: Date
     let cardId: String
     
@@ -42,6 +43,7 @@ struct Movement: Identifiable, Codable {
         amount: Double,
         category: String,
         categoryIcon: String = "💰",
+        categoryColor: String = "#5B259F",
         date: Date = Date(),
         cardId: String = "default"
     ) {
@@ -52,6 +54,7 @@ struct Movement: Identifiable, Codable {
         self.amount = amount
         self.category = category
         self.categoryIcon = categoryIcon
+        self.categoryColor = categoryColor
         self.date = date
         self.cardId = cardId
     }

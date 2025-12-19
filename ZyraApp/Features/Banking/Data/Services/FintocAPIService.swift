@@ -19,7 +19,7 @@ class FintocAPIService {
         let body: [String: Any] = [
             "product": "movements",
             "holder_type": "individual",
-            "country": "cl"
+            "country": "pe"
         ]
         request.httpBody = try JSONSerialization.data(withJSONObject: body)
         

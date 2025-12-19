@@ -87,7 +87,7 @@ struct AddMovementSheet: View {
                             .padding(.vertical, 14)
                             .background(
                                 selectedType == .expense
-                                ? Color.gray.opacity(0.3)
+                                ? Color(hex: "#5B259F")
                                 : Color.clear
                             )
                             .cornerRadius(15)
@@ -202,14 +202,7 @@ struct AddMovementSheet: View {
                                     selectedIcon = category.icon
                                 }) {
                                     VStack(spacing: 8) {
-                                        Image(systemName: category.icon)
-                                            .font(.system(size: 20))
-                                            .foregroundColor(.white)
-                                            .frame(width: 50, height: 50)
-                                            .background(
-                                                Circle()
-                                                    .fill(Color(hex: category.color))
-                                            )
+                                        CategoryIconView(icon: category.icon, colorHex: category.color, size: 50, fontSize: 20)
                                             .overlay(
                                                 Circle()
                                                     .stroke(selectedCategory?.id == category.id ? Color.black : Color.clear, lineWidth: 2)
@@ -222,7 +215,6 @@ struct AddMovementSheet: View {
                                     }
                                 }
                             }
-                            
                             
                             if filteredCategories.isEmpty {
                                 Text("No hay categorías")
@@ -237,12 +229,12 @@ struct AddMovementSheet: View {
                 
                 Spacer()
                 
-                
                 Button(action: {
                     guard !description.isEmpty,
                           !amount.isEmpty,
                           let amountValue = Double(amount),
-                          !selectedCardId.isEmpty else {
+                          !selectedCardId.isEmpty,
+                          let category = selectedCategory else {
                         return
                     }
                     
@@ -250,8 +242,9 @@ struct AddMovementSheet: View {
                         type: selectedType,
                         description: description,
                         amount: amountValue,
-                        category: selectedCategory?.name ?? "General",
-                        categoryIcon: selectedIcon,
+                        category: category.name,
+                        categoryIcon: category.icon,
+                        categoryColor: category.color,
                         cardId: selectedCardId
                     )
                     

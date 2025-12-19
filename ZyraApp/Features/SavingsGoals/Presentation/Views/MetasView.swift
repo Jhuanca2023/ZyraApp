@@ -9,36 +9,41 @@ struct MetasView: View {
     
     var body: some View {
         ZStack {
-            ScrollView(showsIndicators: false) {
-                VStack(alignment: .leading, spacing: 20) {
-                    // Header
-                    HStack {
-                        BackButton(action: {
-                            dismiss()
-                        })
-                        
-                        Spacer()
-                        
-                        Text("Metas")
-                            .font(.system(size: 24, weight: .bold))
-                            .foregroundColor(.black)
-                        
-                        Spacer()
-                        
-                        // Invisible spacer for centering
-                        Image(systemName: "chevron.left")
-                            .font(.system(size: 20))
-                            .opacity(0)
-                    }
-                    .padding(.horizontal)
-                    .padding(.top, 10)
+            VStack(spacing: 0) {
+                // Header
+                HStack {
+                    BackButton(action: {
+                        dismiss()
+                    })
                     
-                    if viewModel.isLoading {
+                    Spacer()
+                    
+                    Text("Metas")
+                        .font(.system(size: 24, weight: .bold))
+                        .foregroundColor(.black)
+                    
+                    Spacer()
+                    
+                    Image(systemName: "chevron.left")
+                        .font(.system(size: 20))
+                        .opacity(0)
+                }
+                .padding(.horizontal)
+                .padding(.top, 10)
+                .padding(.bottom, 10)
+                .background(Color(.systemGray6))
+                
+                if viewModel.isLoading && viewModel.metas.isEmpty {
+                    VStack {
+                        Spacer()
                         ProgressView()
-                            .frame(maxWidth: .infinity, alignment: .center)
-                            .padding(.top, 50)
-                    } else if viewModel.metas.isEmpty {
-                        // Empty State
+                        Spacer()
+                    }
+                    .frame(maxWidth: .infinity)
+                } else if viewModel.metas.isEmpty {
+                    // Empty State
+                    VStack {
+                        Spacer()
                         VStack(spacing: 16) {
                             Image(systemName: "target")
                                 .font(.system(size: 50))
@@ -53,45 +58,76 @@ struct MetasView: View {
                                 .foregroundColor(.gray.opacity(0.6))
                                 .multilineTextAlignment(.center)
                         }
-                        .frame(maxWidth: .infinity)
-                        .padding(.vertical, 60)
-                    } else {
+                        .padding(.horizontal, 40)
+                        Spacer()
+                    }
+                    .frame(maxWidth: .infinity)
+                } else {
+                    List {
                         // Metas en Progreso
                         if !viewModel.metasEnProgreso.isEmpty {
-                            VStack(alignment: .leading, spacing: 12) {
+                            Section(header: Text("En Progreso")
+                                .font(.system(size: 14, weight: .semibold))
+                                .foregroundColor(.gray)
+                                .textCase(nil)
+                            ) {
                                 ForEach(viewModel.metasEnProgreso) { meta in
                                     NavigationLink(destination: DetalleMetaView(meta: meta, viewModel: viewModel)) {
                                         MetaItemView(meta: meta)
                                     }
-                                    .buttonStyle(PlainButtonStyle())
+                                    .listRowInsets(EdgeInsets(top: 8, leading: 16, bottom: 8, trailing: 16))
+                                    .listRowSeparator(.hidden)
+                                    .listRowBackground(Color.clear)
+                                    .swipeActions(edge: .trailing, allowsFullSwipe: true) {
+                                        Button(role: .destructive) {
+                                            viewModel.deleteMeta(meta.id ?? "")
+                                        } label: {
+                                            Label("Eliminar", systemImage: "trash")
+                                        }
+                                        .tint(.red)
+                                    }
                                 }
                             }
-                            .padding(.horizontal)
                         }
                         
                         // Metas Completadas
                         if !viewModel.metasCompletadas.isEmpty {
-                            VStack(alignment: .leading, spacing: 12) {
-                                Text("Completadas")
-                                    .font(.system(size: 18, weight: .bold))
-                                    .foregroundColor(.black)
-                                    .padding(.horizontal)
-                                    .padding(.top, 10)
-                                
+                            Section(header: Text("Completadas")
+                                .font(.system(size: 14, weight: .semibold))
+                                .foregroundColor(.gray)
+                                .textCase(nil)
+                            ) {
                                 ForEach(viewModel.metasCompletadas) { meta in
                                     NavigationLink(destination: DetalleMetaView(meta: meta, viewModel: viewModel)) {
                                         MetaItemView(meta: meta)
                                     }
-                                    .buttonStyle(PlainButtonStyle())
+                                    .listRowInsets(EdgeInsets(top: 8, leading: 16, bottom: 8, trailing: 16))
+                                    .listRowSeparator(.hidden)
+                                    .listRowBackground(Color.clear)
+                                    .swipeActions(edge: .trailing, allowsFullSwipe: true) {
+                                        Button(role: .destructive) {
+                                            viewModel.deleteMeta(meta.id ?? "")
+                                        } label: {
+                                            Label("Eliminar", systemImage: "trash")
+                                        }
+                                        .tint(.red)
+                                    }
                                 }
                             }
-                            .padding(.horizontal)
                         }
+                        
+                        // Bottom padding for List
+                        Color.clear
+                            .frame(height: 80)
+                            .listRowSeparator(.hidden)
+                            .listRowBackground(Color.clear)
                     }
-                    
-                    Spacer(minLength: 100)
+                    .listStyle(.plain)
+                    .scrollContentBackground(.hidden)
+                    .refreshable {
+                        viewModel.fetchMetas()
+                    }
                 }
-                .padding(.bottom, 100)
             }
             .background(Color(.systemGray6))
             

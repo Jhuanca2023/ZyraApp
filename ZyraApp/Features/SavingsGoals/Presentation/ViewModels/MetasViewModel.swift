@@ -1,5 +1,6 @@
 import Foundation
 import FirebaseAuth
+import Combine
 
 @MainActor
 class MetasViewModel: ObservableObject {
@@ -7,10 +8,9 @@ class MetasViewModel: ObservableObject {
     @Published var showError = false
     @Published var errorMessage = ""
     @Published var isLoading = false
+    @Published var metas: [Meta] = []
     
-    var metas: [Meta] {
-        repository.metas
-    }
+    private var cancellables = Set<AnyCancellable>()
     
     var metasEnProgreso: [Meta] {
         metas.filter { $0.estado == .enProgreso }
@@ -21,7 +21,28 @@ class MetasViewModel: ObservableObject {
     }
     
     init() {
+        setupSubscribers()
         fetchMetas()
+    }
+    
+    private func setupSubscribers() {
+        // Observar cambios en las metas del repositorio
+        repository.$metas
+            .assign(to: \.metas, on: self)
+            .store(in: &cancellables)
+        
+        // Observar estado de carga
+        repository.$isLoading
+            .assign(to: \.isLoading, on: self)
+            .store(in: &cancellables)
+        
+        // Observar errores
+        repository.$error
+            .compactMap { $0 }
+            .sink { [weak self] message in
+                self?.showErrorMessage(message)
+            }
+            .store(in: &cancellables)
     }
     
     func fetchMetas() {
@@ -30,6 +51,7 @@ class MetasViewModel: ObservableObject {
             return
         }
         
+        print("📋 [MetasViewModel] Fetching metas for user: \(userId)")
         repository.fetchMetas(for: userId)
     }
     
@@ -84,15 +106,16 @@ class MetasViewModel: ObservableObject {
         }
     }
     
-    func deleteMeta(_ metaId: String) async {
-        isLoading = true
-        
-        do {
-            try await repository.deleteMeta(metaId)
-            isLoading = false
-        } catch {
-            isLoading = false
-            showErrorMessage("Error al eliminar la meta: \(error.localizedDescription)")
+    func deleteMeta(_ metaId: String) {
+        Task {
+            isLoading = true
+            do {
+                try await repository.deleteMeta(metaId)
+                isLoading = false
+            } catch {
+                isLoading = false
+                showErrorMessage("Error al eliminar la meta: \(error.localizedDescription)")
+            }
         }
     }
     

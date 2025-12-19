@@ -115,6 +115,10 @@ class MovementsViewModel: ObservableObject {
             originalCategory: transaction.category
         )
         
+        let color = DefaultCategories.expense.first(where: { $0.name == categorization.category })?.color ?? 
+                    DefaultCategories.income.first(where: { $0.name == categorization.category })?.color ?? 
+                    "#5B259F"
+        
         return Movement(
             id: transaction.id,
             userId: userId,
@@ -123,6 +127,7 @@ class MovementsViewModel: ObservableObject {
             amount: abs(transaction.amount),
             category: categorization.category,
             categoryIcon: categorization.icon,
+            categoryColor: color,
             date: transaction.valueDate,
             cardId: transaction.accountId
         )
@@ -134,6 +139,7 @@ class MovementsViewModel: ObservableObject {
         amount: Double,
         category: String,
         categoryIcon: String,
+        categoryColor: String,
         cardId: String
     ) {
         guard let userId = Auth.auth().currentUser?.uid else { return }
@@ -145,6 +151,7 @@ class MovementsViewModel: ObservableObject {
             amount: amount,
             category: category,
             categoryIcon: categoryIcon,
+            categoryColor: categoryColor,
             cardId: cardId
         )
         
