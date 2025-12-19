@@ -1,4 +1,3 @@
-
 import SwiftUI
 
 struct AnalyticsGraphView: View {
@@ -6,21 +5,24 @@ struct AnalyticsGraphView: View {
     @State private var selectedIndex: Int? = nil
     @State private var dragLocation: CGPoint = .zero
     
+   
     private var dataPoints: [Double] {
+       
         if movements.isEmpty {
             return [0, 0, 0, 0, 0, 0, 0]
         }
-        
+       
         let sorted = movements.sorted(by: { $0.date < $1.date })
         let suffix = sorted.suffix(10)
         return suffix.map { $0.amount }
     }
     
+  
     private var normalizedData: [Double] {
         guard let max = dataPoints.max(), let min = dataPoints.min(), max > min else {
             return Array(repeating: 0.5, count: dataPoints.count)
         }
-        
+
         let range = max - min
         return dataPoints.map { ($0 - min) / range }
     }
@@ -34,6 +36,12 @@ struct AnalyticsGraphView: View {
                 ZStack {
                     if let index = selectedIndex, index < dataPoints.count {
                         TooltipView(amount: dataPoints[index])
+                             // Position relative to the view's center. 
+                             // Tooltip is in a ZStack. ZStack centers content.
+                             // We want to offset it to match the point.
+                             // Point X is index * stepX.
+                             // Offset = Point X - (Width / 2).
+                             // We need stepX here too.
                              .offset(x: getTooltipOffset(for: index, totalWidth: totalWidth), y: -10)
                             .transition(.scale.combined(with: .opacity))
                     }
@@ -243,4 +251,8 @@ struct CurveFillShape: Shape {
         
         return path
     }
+}
+
+#Preview {
+    AnalyticsGraphView(movements: [])
 }

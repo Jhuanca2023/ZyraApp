@@ -139,7 +139,48 @@ final class AuthRepository: AuthRepositoryProtocol {
     }
     
     func sendPasswordReset(email: String) async throws -> Bool {
-        try await auth.sendPasswordReset(withEmail: email)
+        // Use URLSession to call Cloud Function directly (avoids missing module issue)
+        let projectId = "zyra-873d8"
+        let region = "us-central1"
+        let functionName = "sendCustomPasswordReset"
+        let urlString = "https://\(region)-\(projectId).cloudfunctions.net/\(functionName)"
+        
+        guard let url = URL(string: urlString) else {
+            throw NSError(domain: "AuthError", code: 0, userInfo: [NSLocalizedDescriptionKey: "URL de función inválida"])
+        }
+        
+        var request = URLRequest(url: url)
+        request.httpMethod = "POST"
+        request.setValue("application/json", forHTTPHeaderField: "Content-Type")
+        
+        // Firebase Callable Functions expect body wrapped in "data", but onRequest uses raw body
+        let body: [String: Any] = [
+            "email": email
+        ]
+        
+        request.httpBody = try JSONSerialization.data(withJSONObject: body)
+        
+        let (data, response) = try await URLSession.shared.data(for: request)
+        
+        guard let httpResponse = response as? HTTPURLResponse else {
+             throw NSError(domain: "AuthError", code: 0, userInfo: [NSLocalizedDescriptionKey: "Error de red"])
+        }
+        
+        if httpResponse.statusCode != 200 {
+            // Try to parse error message
+            if let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
+               let message = json["error"] as? String { // onRequest returns { "error": "msg" }
+                throw NSError(domain: "AuthError", code: httpResponse.statusCode, userInfo: [NSLocalizedDescriptionKey: message])
+            }
+            throw NSError(domain: "AuthError", code: httpResponse.statusCode, userInfo: [NSLocalizedDescriptionKey: "Error en el servidor: \(httpResponse.statusCode)"])
+        }
+        
+        // Check for success in response
+        if let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
+           let success = json["success"] as? Bool {
+            return success
+        }
+        
         return true
     }
     

@@ -6,9 +6,9 @@ struct ConnectedAccountView: View {
     
     var body: some View {
         ZStack {
-            Color.white.ignoresSafeArea()
+            Color(.systemGray6).ignoresSafeArea()
             
-            VStack {
+            VStack(spacing: 0) {
                 HStack {
                     Button(action: {
                         dismiss()
@@ -17,17 +17,68 @@ struct ConnectedAccountView: View {
                             .font(.system(size: 20, weight: .semibold))
                             .foregroundColor(.black)
                     }
-                    .padding()
                     
                     Spacer()
+                    
+                    Text("Bancos Conectados")
+                        .font(.headline)
+                        .foregroundColor(.black)
+                    
+                    Spacer()
+                    
+                    // Invisible spacer for alignment
+                    Image(systemName: "arrow.left")
+                        .font(.system(size: 20, weight: .semibold))
+                        .foregroundColor(.clear)
                 }
+                .padding()
+                .background(Color.white)
                 
-                Spacer()
-                
-                Text("Vista vacía")
-                    .foregroundColor(.gray)
-                
-                Spacer()
+                if viewModel.connectedBanks.isEmpty {
+                    Spacer()
+                    VStack(spacing: 16) {
+                        Image(systemName: "building.columns.fill")
+                            .font(.system(size: 48))
+                            .foregroundColor(.gray)
+                        Text("No tienes bancos conectados")
+                            .font(.headline)
+                            .foregroundColor(.gray)
+                    }
+                    Spacer()
+                } else {
+                    List {
+                        ForEach(viewModel.connectedBanks) { bank in
+                            HStack {
+                                VStack(alignment: .leading, spacing: 4) {
+                                    Text(bank.name)
+                                        .font(.system(size: 16, weight: .semibold))
+                                        .foregroundColor(.black)
+                                    Text(bank.accountNumber)
+                                        .font(.system(size: 14))
+                                        .foregroundColor(.gray)
+                                }
+                                
+                                Spacer()
+                                
+                                Button(action: {
+                                    viewModel.disconnectBank(id: bank.id)
+                                }) {
+                                    Text("Desconectar")
+                                        .font(.system(size: 12, weight: .medium))
+                                        .foregroundColor(.red)
+                                        .padding(.horizontal, 12)
+                                        .padding(.vertical, 6)
+                                        .background(Color.red.opacity(0.1))
+                                        .cornerRadius(8)
+                                }
+                                .buttonStyle(PlainButtonStyle()) 
+                            }
+                            .padding(.vertical, 8)
+                        }
+                    }
+                    .listStyle(.insetGrouped)
+                    .scrollContentBackground(.hidden)
+                }
             }
         }
         .navigationBarHidden(true)

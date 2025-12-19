@@ -5,6 +5,7 @@ import GoogleSignIn
 @main
 struct ZyraApp: App {
     @StateObject private var authCoordinator = AuthCoordinator()
+    @StateObject private var themeManager = ThemeManager()
     
     @UIApplicationDelegateAdaptor(AppDelegate.self) var delegate
 
@@ -13,8 +14,9 @@ struct ZyraApp: App {
         WindowGroup {
             ContentView()
                 .environmentObject(authCoordinator)
+                .environmentObject(themeManager)
+                .preferredColorScheme(themeManager.colorScheme)
                 .onOpenURL { url in
-                    // Handle Google Sign In
                     GIDSignIn.sharedInstance.handle(url)
                 }
         }

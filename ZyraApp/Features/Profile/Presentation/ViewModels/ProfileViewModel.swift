@@ -2,8 +2,22 @@ import SwiftUI
 import FirebaseAuth
 import FirebaseFirestore
 
+struct ConnectedBank: Identifiable {
+    let id: String
+    let name: String
+    let accountNumber: String
+    let isConnected: Bool
+}
+
+
 class ProfileViewModel: ObservableObject {
     @Published var user: UserProfile? = nil
+    @Published var connectedBanks: [ConnectedBank] = [
+        ConnectedBank(id: "1", name: "BCP", accountNumber: "**** 1234", isConnected: true),
+        ConnectedBank(id: "2", name: "Interbank", accountNumber: "**** 5678", isConnected: true),
+        ConnectedBank(id: "3", name: "BBVA", accountNumber: "**** 9012", isConnected: true)
+    ]
+
     // @Published var isUploadingImage = false
     
     private let db = Firestore.firestore()
@@ -47,6 +61,12 @@ class ProfileViewModel: ObservableObject {
                     photoURL: currentUser.photoURL?.absoluteString
                 )
             }
+        }
+    }
+
+    func disconnectBank(id: String) {
+        if let index = connectedBanks.firstIndex(where: { $0.id == id }) {
+            connectedBanks.remove(at: index)
         }
     }
     
