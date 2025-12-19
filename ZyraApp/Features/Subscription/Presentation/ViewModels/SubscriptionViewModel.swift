@@ -100,6 +100,10 @@ class SubscriptionViewModel: ObservableObject {
         return subscription?.canExportPDF ?? false
     }
     
+    func canExportExcel() -> Bool {
+        return subscription?.canExportExcel ?? false
+    }
+    
     func canUseAdvancedFilters() -> Bool {
         return subscription?.canUseAdvancedFilters ?? false
     }

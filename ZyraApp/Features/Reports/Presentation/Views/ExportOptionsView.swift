@@ -70,20 +70,44 @@ struct ExportOptionsView: View {
                 }
                 
                 Button(action: {
-                    onExport(.csv)
-                    isPresented = false
+                    if subscriptionViewModel.canExportExcel() {
+                        onExport(.csv)
+                        isPresented = false
+                    } else {
+                        showPremiumView = true
+                    }
                 }) {
                     VStack {
-                        Image(systemName: "tablecells.fill")
-                            .font(.system(size: 30))
-                            .foregroundColor(.green)
+                        ZStack(alignment: .topTrailing) {
+                            Image(systemName: "tablecells.fill")
+                                .font(.system(size: 30))
+                                .foregroundColor(.green)
+                            
+                            if !subscriptionViewModel.canExportExcel() {
+                                Image(systemName: "crown.fill")
+                                    .font(.system(size: 12))
+                                    .foregroundColor(.yellow)
+                                    .offset(x: 5, y: -5)
+                            }
+                        }
+                        
                         Text("Excel / CSV")
                             .font(.headline)
                             .foregroundColor(.primary)
+                        
+                        if !subscriptionViewModel.canExportExcel() {
+                            Text("Premium")
+                                .font(.caption2)
+                                .foregroundColor(.yellow)
+                        }
                     }
                     .frame(width: 100, height: 100)
                     .background(Color.green.opacity(0.1))
                     .cornerRadius(15)
+                    .overlay(
+                        RoundedRectangle(cornerRadius: 15)
+                            .stroke(subscriptionViewModel.canExportExcel() ? Color.clear : Color.yellow, lineWidth: 2)
+                    )
                 }
             }
             .padding(.top, 10)

@@ -7,7 +7,9 @@ struct PremiumView: View {
     @StateObject private var viewModel = SubscriptionViewModel()
     @State private var paymentSheet: PaymentSheet?
     @State private var isProcessingPayment = false
+    @State private var currentClientSecret: String?
     private let paymentService = PaymentService()
+
     
     var body: some View {
         ZStack {
@@ -256,6 +258,7 @@ struct PremiumView: View {
         
         do {
             let response = try await paymentService.createPaymentIntent()
+            currentClientSecret = response.clientSecret
             
             var configuration = PaymentSheet.Configuration()
             configuration.merchantDisplayName = "Zyra App"
@@ -269,11 +272,23 @@ struct PremiumView: View {
                 )
                 
                 if let windowScene = UIApplication.shared.connectedScenes.first as? UIWindowScene,
-                   let rootViewController = windowScene.windows.first?.rootViewController {
-                    paymentSheet?.present(from: rootViewController) { result in
-                        Task {
-                            await handlePaymentResult(result)
+                   let window = windowScene.windows.first {
+                    
+                    // Find the top-most view controller to present from
+                    var topController = window.rootViewController
+                    while let presentedViewController = topController?.presentedViewController {
+                        topController = presentedViewController
+                    }
+                    
+                    if let topController = topController {
+                        paymentSheet?.present(from: topController) { result in
+                            Task {
+                                await handlePaymentResult(result)
+                            }
                         }
+                    } else {
+                        print("❌ [PremiumView] Error: Could not find top view controller")
+                        isProcessingPayment = false
                     }
                 }
             }
@@ -290,6 +305,22 @@ struct PremiumView: View {
         switch result {
         case .completed:
             print("✅ [PremiumView] Payment completed")
+            
+            // Extract PaymentIntentID from Client Secret
+            // Format: pi_123456789_secret_987654321
+            if let clientSecret = currentClientSecret {
+                let components = clientSecret.components(separatedBy: "_secret_")
+                if let paymentIntentId = components.first {
+                    do {
+                        try await paymentService.confirmPremiumSubscription(paymentIntentId: paymentIntentId)
+                        print("✅ [PremiumView] Subscription confirmed with backend")
+                    } catch {
+                        print("❌ [PremiumView] Failed to confirm subscription: \(error.localizedDescription)")
+                        // Even if this fails, we should try to fetch subscription as it might have been updated by webhook (if configured)
+                    }
+                }
+            }
+            
             await viewModel.fetchSubscription()
             await MainActor.run {
                 viewModel.successMessage = "¡Bienvenido a Premium! 🎉"

@@ -93,6 +93,10 @@ struct UserSubscription: Identifiable, Codable {
         return isPremium
     }
     
+    var canExportExcel: Bool {
+        return isPremium
+    }
+    
     var canUseAdvancedFilters: Bool {
         return isPremium
     }
