@@ -13,7 +13,9 @@ struct NotificationsView: View {
               
                 HStack {
                     BackButton(action: {
-                        dismiss()
+                        withAnimation {
+                            tabBarManager.selectedTab = 0
+                        }
                     })
                     
                     Spacer()
