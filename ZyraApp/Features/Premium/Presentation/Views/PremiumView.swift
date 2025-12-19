@@ -1,6 +1,7 @@
 
 import SwiftUI
 import StripePaymentSheet
+import FirebaseAuth
 
 struct PremiumView: View {
     @Environment(\.dismiss) var dismiss
@@ -318,6 +319,20 @@ struct PremiumView: View {
                     do {
                         try await paymentService.confirmPremiumSubscription(paymentIntentId: paymentIntentId)
                         print("✅ [PremiumView] Subscription confirmed with backend")
+                        
+                        // Trigger notification
+                        if let userId = Auth.auth().currentUser?.uid {
+                            let notificationsRepo = NotificationsRepository()
+                            let notification = NotificationModel(
+                                date: Date(),
+                                message: "¡Bienvenido a Zyra Premium! 🎉 Disfruta de todas las funciones ilimitadas.",
+                                app: "Zyra",
+                                type: .suscripcion,
+                                amount: 9.99,
+                                category: "Suscripción"
+                            )
+                            try? await notificationsRepo.addNotification(userId: userId, notification: notification)
+                        }
                     } catch {
                         print("❌ [PremiumView] Failed to confirm subscription: \(error.localizedDescription)")
                         // Even if this fails, we should try to fetch subscription as it might have been updated by webhook (if configured)

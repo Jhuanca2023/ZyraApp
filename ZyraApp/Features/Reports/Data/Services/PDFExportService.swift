@@ -1,13 +1,16 @@
 import SwiftUI
 import PDFKit
 import UIKit
+import FirebaseAuth
 
 class PDFExportService {
     static let shared = PDFExportService()
+    private let notificationsRepository = NotificationsRepository()
     
     private init() {}
     
     func generatePDF(movements: [Movement], dateRange: String) -> URL? {
+        guard let userId = Auth.auth().currentUser?.uid else { return nil }
         // 1. Setup page (A4)
         let pageWidth: CGFloat = 595.2
         let pageHeight: CGFloat = 841.8
@@ -39,6 +42,20 @@ class PDFExportService {
         
         do {
             try pdfData.write(to: tempURL)
+            
+            // Trigger notification
+            Task {
+                let notification = NotificationModel(
+                    date: Date(),
+                    message: "Tu reporte PDF ha sido generado con éxito.",
+                    app: "Zyra",
+                    type: .exportacion,
+                    amount: nil,
+                    category: "Reporte"
+                )
+                try? await notificationsRepository.addNotification(userId: userId, notification: notification)
+            }
+            
             return tempURL
         } catch {
             print("Error saving PDF: \(error)")
