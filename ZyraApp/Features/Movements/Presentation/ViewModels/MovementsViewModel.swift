@@ -17,6 +17,7 @@ class MovementsViewModel: ObservableObject {
     
     private let repository = MovementsRepository()
     private let bankingRepository = BankingRepositoryImpl()
+    private let notificationsRepository = NotificationsRepository()
     private lazy var fetchTransactionsUseCase = FetchTransactionsUseCase(repository: bankingRepository)
     
     var filteredMovements: [Movement] {
@@ -158,6 +159,18 @@ class MovementsViewModel: ObservableObject {
         Task {
             do {
                 try await repository.addMovement(movement)
+                
+                // Trigger notification
+                let notification = NotificationModel(
+                    date: Date(),
+                    message: movement.type == .income ? "¡Recibiste un ingreso!" : "Se registró un nuevo gasto",
+                    app: "Zyra",
+                    type: movement.type == .income ? .ingreso : .retiro,
+                    amount: movement.amount,
+                    category: movement.category
+                )
+                try? await notificationsRepository.addNotification(userId: userId, notification: notification)
+                
                 loadMovements()
             } catch {
                 self.errorMessage = "Error guardando movimiento: \(error.localizedDescription)"

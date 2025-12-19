@@ -33,27 +33,26 @@ struct NotificationsView: View {
                 .padding(.bottom, 10)
                 
                 ScrollView {
-                    VStack(alignment: .leading) {
-                        
-                        Text("Nuevo")
-                            .font(.system(size: 18, weight: .light))
-                            .foregroundColor(.gray.opacity(0.6))
-                            .padding(.top, 10)
-                        
-                        ForEach(viewModel.notifications.prefix(2)) { item in
-                            NotificationItem(notification: item)
-                        }
-                        
-                        Text("Reciente")
-                            .font(.system(size: 18, weight: .light))
-                            .foregroundColor(.gray.opacity(0.6))
-                            .padding(.top, 10)
-                        
+                    VStack(alignment: .leading, spacing: 16) {
                         ForEach(viewModel.notifications) { item in
                             NotificationItem(notification: item)
                         }
+                        
+                        if viewModel.notifications.isEmpty && !viewModel.isLoading {
+                            VStack(spacing: 20) {
+                                Spacer().frame(height: 100)
+                                Image(systemName: "bell.slash")
+                                    .font(.system(size: 50))
+                                    .foregroundColor(.gray.opacity(0.3))
+                                Text("No tienes notificaciones")
+                                    .font(.system(size: 16))
+                                    .foregroundColor(.gray)
+                                Spacer()
+                            }
+                            .frame(maxWidth: .infinity)
+                        }
                     }
-                    .padding()
+                    .padding(.vertical)
                 }
             }
         }

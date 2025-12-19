@@ -1,11 +1,14 @@
 import Foundation
+import FirebaseAuth
 
 class CSVExportService {
     static let shared = CSVExportService()
+    private let notificationsRepository = NotificationsRepository()
     
     private init() {}
     
     func generateCSV(movements: [Movement]) -> URL? {
+        guard let userId = Auth.auth().currentUser?.uid else { return nil }
         var csvString = "Fecha,Concepto,Categoría,Tipo,Monto\n"
         
         let dateFormatter = DateFormatter()
@@ -27,6 +30,20 @@ class CSVExportService {
         
         do {
             try csvString.write(to: tempURL, atomically: true, encoding: .utf8)
+            
+            // Trigger notification
+            Task {
+                let notification = NotificationModel(
+                    date: Date(),
+                    message: "Tu reporte Excel (CSV) ha sido generado con éxito.",
+                    app: "Zyra",
+                    type: .exportacion,
+                    amount: nil,
+                    category: "Reporte"
+                )
+                try? await notificationsRepository.addNotification(userId: userId, notification: notification)
+            }
+            
             return tempURL
         } catch {
             print("Error creating CSV: \(error)")

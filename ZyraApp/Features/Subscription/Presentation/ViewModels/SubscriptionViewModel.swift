@@ -11,6 +11,7 @@ class SubscriptionViewModel: ObservableObject {
     @Published var successMessage: String?
     
     private let repository: SubscriptionRepository = SubscriptionRepositoryImpl()
+    private let notificationsRepository = NotificationsRepository()
     
     func fetchSubscription() async {
         guard let userId = Auth.auth().currentUser?.uid else {
@@ -54,6 +55,18 @@ class SubscriptionViewModel: ObservableObject {
             )
             
             self.subscription = sub
+            
+            // Trigger notification
+            let notification = NotificationModel(
+                date: Date(),
+                message: "¡Bienvenido a Zyra Premium! 🎉 Disfruta de todas las funciones ilimitadas.",
+                app: "Zyra",
+                type: .suscripcion,
+                amount: 0.0,
+                category: "Suscripción"
+            )
+            try? await notificationsRepository.addNotification(userId: userId, notification: notification)
+            
             successMessage = "¡Bienvenido a Premium! 🎉"
             showSuccess = true
             isLoading = false
@@ -79,6 +92,18 @@ class SubscriptionViewModel: ObservableObject {
         do {
             let sub = try await repository.cancelSubscription(userId: userId)
             self.subscription = sub
+            
+            // Trigger notification
+            let notification = NotificationModel(
+                date: Date(),
+                message: "Tu suscripción ha sido cancelada.",
+                app: "Zyra",
+                type: .suscripcion,
+                amount: 0.0,
+                category: "Suscripción"
+            )
+            try? await notificationsRepository.addNotification(userId: userId, notification: notification)
+            
             successMessage = "Suscripción cancelada"
             showSuccess = true
             isLoading = false

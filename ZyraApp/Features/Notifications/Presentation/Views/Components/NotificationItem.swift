@@ -8,6 +8,8 @@ struct NotificationItem: View {
         switch notification.type {
         case .ingreso: return .green
         case .retiro: return .red
+        case .suscripcion: return .purple
+        case .exportacion: return .blue
         }
     }
     
@@ -15,6 +17,8 @@ struct NotificationItem: View {
         switch notification.type {
         case .ingreso: return "arrow.down"
         case .retiro: return "arrow.up"
+        case .suscripcion: return "star.fill"
+        case .exportacion: return "doc.fill"
         }
     }
     
@@ -23,36 +27,43 @@ struct NotificationItem: View {
             
             ZStack {
                 Circle()
-                    .stroke(iconColor, lineWidth: 3)
-                    .frame(width: 36, height: 36)
+                    .stroke(iconColor.opacity(0.2), lineWidth: 3)
+                    .frame(width: 40, height: 40)
                 
                 Image(systemName: iconSymbol)
-                    .font(.system(size: 14, weight: .bold))
+                    .font(.system(size: 16, weight: .bold))
                     .foregroundColor(iconColor)
             }
             
             VStack(alignment: .leading, spacing: 4) {
-                Text(notification.date)
-                    .font(.system(size: 13))
-                    .foregroundColor(.gray.opacity(0.7))
+                Text(notification.formattedDate)
+                    .font(.system(size: 12))
+                    .foregroundColor(.gray)
                 
                 Text(notification.message)
-                    .font(.system(size: 17, weight: .semibold))
+                    .font(.system(size: 16, weight: .semibold))
                     .foregroundColor(.black)
+                    .fixedSize(horizontal: false, vertical: true)
+                
+                if let amount = notification.amount {
+                    Text("Monto: S/ \(String(format: "%.2f", amount))")
+                        .font(.system(size: 14))
+                        .foregroundColor(.gray)
+                }
                 
                 Text(notification.app)
-                    .font(.system(size: 14))
+                    .font(.system(size: 12))
                     .foregroundColor(.gray.opacity(0.6))
             }
             
             Spacer()
         }
         .padding()
-        .frame(maxWidth: .infinity)     // 🔥 Hace que TODOS los cards midan igual
+        .frame(maxWidth: .infinity)
         .background(Color.white)
         .cornerRadius(18)
-        .shadow(color: .black.opacity(0.08), radius: 10, x: 0, y: 4)
-        .padding(.horizontal)           // 🔥 Mantiene margen uniforme
+        .shadow(color: .black.opacity(0.05), radius: 8, x: 0, y: 4)
+        .padding(.horizontal)
     }
 }
 
