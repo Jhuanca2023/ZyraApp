@@ -4,11 +4,13 @@ enum SocialProvider {
     case google
     case facebook
     
-    var icon: String {
-        switch self {
-        case .google: return "g.circle.fill"
-        case .facebook: return "f.circle.fill"
-        }
+    var icon: Image {
+            switch self {
+            case .google:
+                return Image("google")
+            case .facebook:
+                return Image("facebook")
+            }
     }
     
     var text: String {
@@ -40,8 +42,10 @@ struct SocialButton: View {
     var body: some View {
         Button(action: action) {
             HStack(spacing: 8) {
-                Image(systemName: provider.icon)
-                    .font(.title2)
+                provider.icon
+                    .resizable()
+                      .scaledToFit()
+                      .frame(width: 20, height: 20)
                 Text(provider.text)
                     .font(.system(size: 14, weight: .medium))
             }
