@@ -2,6 +2,7 @@ import SwiftUI
 
 struct NotificationsView: View {
     @Environment(\.dismiss) private var dismiss
+    @EnvironmentObject var tabBarManager: TabBarManager
     @StateObject private var viewModel = NotificationsViewModel()
     
     var body: some View {
@@ -12,7 +13,9 @@ struct NotificationsView: View {
               
                 HStack {
                     BackButton(action: {
-                        dismiss()
+                        withAnimation {
+                            tabBarManager.selectedTab = 0
+                        }
                     })
                     
                     Spacer()
@@ -55,6 +58,9 @@ struct NotificationsView: View {
             }
         }
         .navigationBarHidden(true)
+        .onAppear {
+            tabBarManager.show()
+        }
     }
 }
 

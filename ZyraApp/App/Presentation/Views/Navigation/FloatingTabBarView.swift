@@ -1,18 +1,17 @@
 import SwiftUI
 
 struct FloatingTabBarView: View {
-    @State private var selectedTab = 0
     @StateObject private var tabBarManager = TabBarManager()
     
     var body: some View {
         ZStack {
             
             Group {
-                switch selectedTab {
+                switch tabBarManager.selectedTab {
                 case 0:
                     DashboardView()
                 case 1:
-                    CategoriasView()
+                    BudgetsView()
                 case 2:
                     NotificationsView()
                 case 3:
@@ -32,7 +31,7 @@ struct FloatingTabBarView: View {
                         TabBarButton(
                             iconType: .wallet,
                             index: 0,
-                            selectedTab: $selectedTab
+                            selectedTab: $tabBarManager.selectedTab
                         )
                         
                         Spacer()
@@ -40,7 +39,7 @@ struct FloatingTabBarView: View {
                         TabBarButton(
                             iconType: .chart,
                             index: 1,
-                            selectedTab: $selectedTab
+                            selectedTab: $tabBarManager.selectedTab
                         )
                         
                         Spacer()
@@ -48,7 +47,7 @@ struct FloatingTabBarView: View {
                         TabBarButton(
                             iconType: .bell,
                             index: 2,
-                            selectedTab: $selectedTab
+                            selectedTab: $tabBarManager.selectedTab
                         )
                         
                         Spacer()
@@ -56,7 +55,7 @@ struct FloatingTabBarView: View {
                         TabBarButton(
                             iconType: .settings,
                             index: 3,
-                            selectedTab: $selectedTab
+                            selectedTab: $tabBarManager.selectedTab
                         )
                     }
                     .padding(.horizontal, 30)

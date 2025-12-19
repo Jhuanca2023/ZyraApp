@@ -8,20 +8,74 @@ class MovementsViewModel: ObservableObject {
     @Published var isLoading = false
     @Published var errorMessage: String?
     
+    @Published var filterViewModel = AdvancedFiltersViewModel()
+    @Published var exportedFileURL: URL?
+    @Published var showShareSheet = false
+    
     // Filtro por tarjeta activa (se implementará gestión completa más adelante)
     @AppStorage("activeCardId") private var activeCardId: String = "default"
     
     private let repository = MovementsRepository()
+    private let bankingRepository = BankingRepositoryImpl()
+    private lazy var fetchTransactionsUseCase = FetchTransactionsUseCase(repository: bankingRepository)
     
     var filteredMovements: [Movement] {
+        // 1. Base list
+        var result = movements
+        
+        // 2. Tab filter
         switch selectedTab {
         case 1:
-            return movements.filter { $0.type == .expense }
+            result = result.filter { $0.type == .expense }
         case 2:
-            return movements.filter { $0.type == .income }
+            result = result.filter { $0.type == .income }
         default:
-            return movements
+            break
         }
+        
+        // 3. Advanced Filters
+        
+        // Date Range
+        result = result.filter { $0.date >= filterViewModel.startDate && $0.date <= filterViewModel.endDate }
+        
+        // Categories
+        if !filterViewModel.selectedCategories.isEmpty {
+            result = result.filter { filterViewModel.selectedCategories.contains($0.category) }
+        }
+        
+        // Amount Range
+        if let min = Double(filterViewModel.minAmount), min > 0 {
+            result = result.filter { $0.amount >= min }
+        }
+        if let max = Double(filterViewModel.maxAmount), max > 0 {
+            result = result.filter { $0.amount <= max }
+        }
+        
+        return result
+    }
+    
+    func exportData(format: ExportOptionsView.ExportFormat) {
+        let dataToExport = filteredMovements
+        
+        switch format {
+        case .pdf:
+            let dateRange = "\(formatDate(filterViewModel.startDate)) - \(formatDate(filterViewModel.endDate))"
+            if let url = PDFExportService.shared.generatePDF(movements: dataToExport, dateRange: dateRange) {
+                self.exportedFileURL = url
+                self.showShareSheet = true
+            }
+        case .csv:
+            if let url = CSVExportService.shared.generateCSV(movements: dataToExport) {
+                self.exportedFileURL = url
+                self.showShareSheet = true
+            }
+        }
+    }
+    
+    private func formatDate(_ date: Date) -> String {
+        let formatter = DateFormatter()
+        formatter.dateFormat = "dd/MM/yyyy"
+        return formatter.string(from: date)
     }
     
     init() {
@@ -34,9 +88,14 @@ class MovementsViewModel: ObservableObject {
         isLoading = true
         Task {
             do {
-                let fetchedMovements = try await repository.fetchMovements(for: userId, cardId: cardId)
+                // Fetch manual movements
+                let manualMovements = try await repository.fetchMovements(for: userId, cardId: cardId)
+                
+                // Sort movements
+                let allMovements = manualMovements.sorted { $0.date > $1.date }
+                
                 await MainActor.run {
-                    self.movements = fetchedMovements
+                    self.movements = allMovements
                     self.isLoading = false
                 }
             } catch {
@@ -48,12 +107,39 @@ class MovementsViewModel: ObservableObject {
         }
     }
     
+    private func mapToMovement(_ transaction: BankTransaction, userId: String) -> Movement {
+        // Use Smart Categorization Service
+        let categorization = SmartCategorizationService.shared.categorize(
+            description: transaction.description,
+            merchantName: transaction.merchant?.merchantName,
+            originalCategory: transaction.category
+        )
+        
+        let color = DefaultCategories.expense.first(where: { $0.name == categorization.category })?.color ?? 
+                    DefaultCategories.income.first(where: { $0.name == categorization.category })?.color ?? 
+                    "#5B259F"
+        
+        return Movement(
+            id: transaction.id,
+            userId: userId,
+            type: transaction.type == .inflow ? .income : .expense,
+            description: transaction.description,
+            amount: abs(transaction.amount),
+            category: categorization.category,
+            categoryIcon: categorization.icon,
+            categoryColor: color,
+            date: transaction.valueDate,
+            cardId: transaction.accountId
+        )
+    }
+    
     func addMovement(
         type: MovementType,
         description: String,
         amount: Double,
         category: String,
         categoryIcon: String,
+        categoryColor: String,
         cardId: String
     ) {
         guard let userId = Auth.auth().currentUser?.uid else { return }
@@ -65,6 +151,7 @@ class MovementsViewModel: ObservableObject {
             amount: amount,
             category: category,
             categoryIcon: categoryIcon,
+            categoryColor: categoryColor,
             cardId: cardId
         )
         

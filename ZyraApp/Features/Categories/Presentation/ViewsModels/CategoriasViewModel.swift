@@ -31,10 +31,10 @@ class CategoriasViewModel: ObservableObject {
         
         Task {
             do {
-                let hasCategories = try await repository.hasCategories(for: user.id)
-                if !hasCategories {
-                    try await repository.createDefaultCategories(for: user.id)
-                }
+                // let hasCategories = try await repository.hasCategories(for: user.id)
+                // if !hasCategories {
+                //    try await repository.createDefaultCategories(for: user.id)
+                // }
                 
                 let fetchedCategories = try await repository.fetchCategories(for: user.id)
                 

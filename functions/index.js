@@ -62,54 +62,179 @@ const getVerificationEmailTemplate = (verificationLink, username, images = {}) =
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Verifica tu cuenta - Zyra</title>
     <style>
-        * { margin: 0; padding: 0; box-sizing: border-box; }
-        body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif; background-color: #f5f5f7; padding: 20px; color: #333; line-height: 1.6; }
-        .email-container { max-width: 600px; margin: 0 auto; background-color: #ffffff; border-radius: 16px; overflow: hidden; box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1); }
-        .header-image { width: 100%; max-height: 200px; object-fit: cover; }
-        .content { padding: 40px 30px; }
-        .greeting { font-size: 24px; font-weight: 600; color: #1d1d1f; margin-bottom: 20px; text-align: center; }
-        .welcome-text { font-size: 18px; color: #333; margin-bottom: 20px; text-align: center; }
-        .message { font-size: 16px; line-height: 1.6; color: #555; margin-bottom: 20px; }
-        .content-image { width: 100%; max-width: 400px; margin: 20px auto; display: block; border-radius: 12px; }
-        .button-container { text-align: center; margin: 30px 0; }
-        .verify-button { display: inline-block; background: linear-gradient(135deg, #4a6cf7 0%, #6a11cb 100%); color: #ffffff; text-decoration: none; padding: 16px 40px; border-radius: 30px; font-size: 16px; font-weight: 600; box-shadow: 0 4px 12px rgba(106, 17, 203, 0.3); transition: all 0.3s ease; }
-        .verify-button:hover { transform: translateY(-2px); box-shadow: 0 6px 16px rgba(106, 17, 203, 0.4); }
-        .footer { background-color: #f8f9fa; padding: 30px; text-align: center; border-top: 1px solid #e5e5e7; }
-        .footer-logo { width: 120px; margin-bottom: 20px; }
-        .footer-text { font-size: 13px; color: #6e6e73; line-height: 1.6; margin-bottom: 10px; }
-        .footer-link { color: #4a6cf7; text-decoration: none; font-weight: 500; }
-        .conditions { margin-top: 30px; padding-top: 20px; border-top: 1px solid #e5e5e7; font-size: 12px; color: #86868b; line-height: 1.5; }
-        @media only screen and (max-width: 600px) { .content { padding: 25px 20px; } .greeting { font-size: 22px; } .welcome-text { font-size: 16px; } .verify-button { padding: 14px 30px; font-size: 15px; } }
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background-color: #f5f5f7;
+            padding: 20px;
+            color: #333;
+            line-height: 1.6;
+        }
+        .email-container {
+            max-width: 600px;
+            margin: 0 auto;
+            background-color: #ffffff;
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+        }
+        .header-image {
+            width: 100%;
+            max-height: 200px;
+            object-fit: cover;
+            object-fit: cover;
+        }
+        .content {
+            padding: 40px 30px;
+        }
+        .greeting {
+            font-size: 24px;
+            font-weight: 600;
+            color: #1d1d1f;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+        .welcome-text {
+            font-size: 18px;
+            color: #333;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+        .message {
+            font-size: 16px;
+            line-height: 1.6;
+            color: #555;
+            margin-bottom: 20px;
+        }
+        .content-image {
+            width: 100%;
+            max-width: 400px;
+            margin: 20px auto;
+            display: block;
+            border-radius: 12px;
+        }
+        .button-container {
+            text-align: center;
+            margin: 30px 0;
+        }
+        .verify-button {
+            display: inline-block;
+            background: linear-gradient(135deg, #4a6cf7 0%, #6a11cb 100%);
+            color: #ffffff;
+            text-decoration: none;
+            padding: 16px 40px;
+            border-radius: 30px;
+            font-size: 16px;
+            font-weight: 600;
+            box-shadow: 0 4px 12px rgba(106, 17, 203, 0.3);
+            transition: all 0.3s ease;
+        }
+        .verify-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(106, 17, 203, 0.4);
+        }
+        .footer {
+            background-color: #f8f9fa;
+            padding: 30px;
+            text-align: center;
+            border-top: 1px solid #e5e5e7;
+        }
+        .footer-logo {
+            width: 120px;
+            margin-bottom: 20px;
+        }
+        .footer-text {
+            font-size: 13px;
+            color: #6e6e73;
+            line-height: 1.6;
+            margin-bottom: 10px;
+        }
+        .footer-link {
+            color: #4a6cf7;
+            text-decoration: none;
+            font-weight: 500;
+        }
+        .conditions {
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 1px solid #e5e5e7;
+            font-size: 12px;
+            color: #86868b;
+            line-height: 1.5;
+        }
+        @media only screen and (max-width: 600px) {
+            .content {
+                padding: 25px 20px;
+            }
+            .greeting {
+                font-size: 22px;
+            }
+            .welcome-text {
+                font-size: 16px;
+            }
+            .verify-button {
+                padding: 14px 30px;
+                font-size: 15px;
+            }
+        }
     </style>
 </head>
 <body>
     <div class="email-container">
+
         <img src="cid:banner" alt="Bienvenido a Zyra" class="header-image">
+        
         <div class="content">
             <h1 class="greeting">¡Bienvenido a Zyra!</h1>
             <p class="welcome-text">Gracias por registrarte en nuestra plataforma</p>
-            <p class="message">Estamos emocionados de tenerte como parte de nuestra comunidad financiera. Para comenzar a disfrutar de todos los beneficios, por favor verifica tu dirección de correo electrónico.</p>
+            
+            <p class="message">
+                Estamos emocionados de tenerte como parte de nuestra comunidad financiera. 
+                Para comenzar a disfrutar de todos los beneficios, por favor verifica tu dirección de correo electrónico.
+            </p>
+            
+
             <img src="cid:content" alt="Mejora tu experiencia financiera" class="content-image">
-            <p class="message">Al verificar tu cuenta, podrás:</p>
+            
+            <p class="message">
+                Al verificar tu cuenta, podrás:
+            </p>
             <ul style="margin: 20px 0; padding-left: 25px; color: #555;">
                 <li style="margin-bottom: 10px;">Acceder a todas las funcionalidades de Zyra</li>
                 <li style="margin-bottom: 10px;">Realizar transacciones de forma segura</li>
                 <li style="margin-bottom: 10px;">Recibir actualizaciones y ofertas exclusivas</li>
                 <li>Gestionar tus finanzas de manera inteligente</li>
             </ul>
+            
             <div class="button-container">
                 <a href="${verificationLink}" class="verify-button">Verificar mi correo</a>
             </div>
-            <p style="font-size: 14px; color: #666; text-align: center; margin-top: 30px;">Si no has creado una cuenta en Zyra, puedes ignorar este mensaje.</p>
+            
+            <p style="font-size: 14px; color: #666; text-align: center; margin-top: 30px;">
+                Si no has creado una cuenta en Zyra, puedes ignorar este mensaje.
+            </p>
         </div>
+        
         <div class="footer">
             <img src="cid:footer" alt="Logo de Zyra" class="footer-logo">
-            <p class="footer-text">Zyra - Tu billetera digital inteligente<br>Gestiona tu dinero de forma fácil y segura</p>
-            <p class="footer-text" style="margin-top: 20px;"><a href="#" class="footer-link">Ayuda</a> | <a href="#" class="footer-link">Soporte</a> | <a href="#" class="footer-link">Contáctanos</a></p>
+            <p class="footer-text">
+                Zyra - Tu billetera digital inteligente<br>
+                Gestiona tu dinero de forma fácil y segura
+            </p>
+            <p class="footer-text" style="margin-top: 20px;">
+                <a href="#" class="footer-link">Ayuda</a> | 
+                <a href="#" class="footer-link">Soporte</a> | 
+                <a href="#" class="footer-link">Contáctanos</a>
+            </p>
             <div class="conditions">
                 © ${new Date().getFullYear()} Zyra. Todos los derechos reservados.<br>
                 Este es un correo automático, por favor no respondas a este mensaje.<br>
-                Para más información, consulta nuestros <a href="#" style="color: #4a6cf7; text-decoration: none;">Términos de Uso</a> y <a href="#" style="color: #4a6cf7; text-decoration: none;">Política de Privacidad</a>.
+                Para más información, consulta nuestros <a href="#" style="color: #4a6cf7; text-decoration: none;">Términos de Uso</a> y 
+                <a href="#" style="color: #4a6cf7; text-decoration: none;">Política de Privacidad</a>.
             </div>
         </div>
     </div>
@@ -417,3 +542,10 @@ exports.sendCustomPasswordReset = onRequest({
     return res.status(500).json({ error: `Unable to send password reset email: ${error.message}` });
   }
 });
+
+// Stripe Functions
+const stripeFunctions = require('./stripe');
+exports.createPaymentIntent = stripeFunctions.createPaymentIntent;
+exports.createPremiumSubscription = stripeFunctions.createPremiumSubscription;
+exports.stripeWebhook = stripeFunctions.stripeWebhook;
+exports.cancelPremiumSubscription = stripeFunctions.cancelPremiumSubscription;

@@ -2,8 +2,11 @@ import SwiftUI
 
 struct MovementsView: View {
     @StateObject private var viewModel = MovementsViewModel()
+    @EnvironmentObject var tabBarManager: TabBarManager
     @Environment(\.dismiss) private var dismiss
     @State private var showAddSheet = false
+    @State private var showFilters = false
+    @State private var showExport = false
     
     var body: some View {
         ZStack {
@@ -24,11 +27,48 @@ struct MovementsView: View {
                     
                     Spacer()
                     
-                    Color.clear.frame(width: 36, height: 36)
+                    HStack(spacing: 12) {
+                        Button {
+                           showFilters = true
+                        } label: {
+                            Image(systemName: "line.3.horizontal.decrease.circle")
+                                .font(.system(size: 22))
+                                .foregroundColor(.black)
+                        }
+                        
+                        Button {
+                           showExport = true
+                        } label: {
+                            Image(systemName: "square.and.arrow.up")
+                                .font(.system(size: 22))
+                                .foregroundColor(.black)
+                        }
+                    }
                 }
                 .padding(.horizontal, 20)
                 .padding(.top, 20)
                 .padding(.bottom, 20)
+                
+                // Active Filters Indicator
+                if !viewModel.filterViewModel.selectedCategories.isEmpty || viewModel.filterViewModel.minAmount != "" {
+                     HStack {
+                         Text("Filtros activos")
+                             .font(.caption)
+                             .foregroundColor(.white)
+                             .padding(.horizontal, 10)
+                             .padding(.vertical, 4)
+                             .background(Color.blue)
+                             .cornerRadius(10)
+                         Spacer()
+                         Button("Borrar") {
+                             viewModel.filterViewModel.reset()
+                         }
+                         .font(.caption)
+                         .foregroundColor(.red)
+                     }
+                     .padding(.horizontal, 20)
+                     .padding(.bottom, 10)
+                }
                 
                
                 HStack(spacing: 12) {
@@ -72,13 +112,15 @@ struct MovementsView: View {
                                 .listRowSeparator(.hidden)
                                 .listRowBackground(Color.clear)
                                 .listRowInsets(EdgeInsets(top: 8, leading: 20, bottom: 8, trailing: 20))
+                                .swipeActions(edge: .trailing, allowsFullSwipe: true) {
+                                    Button(role: .destructive) {
+                                        viewModel.deleteMovement(movement)
+                                    } label: {
+                                        Label("Eliminar", systemImage: "trash")
+                                    }
+                                    .tint(.red)
+                                }
                         }
-                        .onDelete(perform: { indexSet in
-                            let movementsToDelete = indexSet.map { viewModel.filteredMovements[$0] }
-                            for movement in movementsToDelete {
-                                viewModel.deleteMovement(movement)
-                            }
-                        })
                     }
                     .listStyle(.plain)
                     .scrollContentBackground(.hidden)
@@ -100,11 +142,47 @@ struct MovementsView: View {
             }
         }
         .navigationBarHidden(true)
+        .onAppear {
+            tabBarManager.show()
+        }
         .sheet(isPresented: $showAddSheet) {
             AddMovementSheet(viewModel: viewModel)
                 .presentationDetents([.large])
         }
+        .sheet(isPresented: $showFilters) {
+            AdvancedFiltersView(
+                viewModel: viewModel.filterViewModel,
+                isPresented: $showFilters,
+                onApply: {
+                   // ViewModel reacts automatically to published changes
+                }
+            )
+        }
+        .sheet(isPresented: $showExport) {
+            ExportOptionsView(isPresented: $showExport) { format in
+                viewModel.exportData(format: format)
+            }
+            .presentationDetents([.height(300)])
+        }
+        .sheet(isPresented: $viewModel.showShareSheet) {
+            if let url = viewModel.exportedFileURL {
+                ShareSheet(activityItems: [url])
+            }
+        }
     }
+}
+
+// Helper for Share Sheet
+struct ShareSheet: UIViewControllerRepresentable {
+    var activityItems: [Any]
+    var applicationActivities: [UIActivity]? = nil
+
+    func makeUIViewController(context: Context) -> UIActivityViewController {
+        let controller = UIActivityViewController(activityItems: activityItems, applicationActivities: applicationActivities)
+        return controller
+    }
+
+    func updateUIViewController(_ uiViewController: UIActivityViewController, context: Context) {}
 }
 
 struct TabButton: View {

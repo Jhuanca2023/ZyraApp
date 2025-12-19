@@ -23,6 +23,7 @@ struct Borders {
     static let radiusSmall: CGFloat = 8
     static let radiusMedium: CGFloat = 12
     static let radiusLarge: CGFloat = 16
+    static let radiusXLarge: CGFloat = 24
     static let width: CGFloat = 1
 }
 

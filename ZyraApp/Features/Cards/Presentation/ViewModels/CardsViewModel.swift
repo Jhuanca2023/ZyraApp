@@ -7,8 +7,12 @@ class CardsViewModel: ObservableObject {
     @Published var isLoading = false
     @Published var errorMessage: String?
     @Published var showError = false
+    @Published var showPremiumRequired = false
+    @Published var cardLimitReached = false
     
     private let repository = CardsRepository()
+    private let bankingRepository = BankingRepositoryImpl()
+    private let subscriptionRepository: SubscriptionRepository = SubscriptionRepositoryImpl()
     
     func fetchCards() async {
         guard let userId = Auth.auth().currentUser?.uid else {
@@ -21,13 +25,20 @@ class CardsViewModel: ObservableObject {
         errorMessage = nil
         
         do {
-            cards = try await repository.getCards(userId: userId)
+            // Fetch Manual Cards
+            let manualCards = try await repository.getCards(userId: userId)
+            
+            await MainActor.run {
+                self.cards = manualCards
+                self.isLoading = false
+            }
         } catch {
-            errorMessage = "Error al cargar tarjetas: \(error.localizedDescription)"
-            showError = true
+            await MainActor.run {
+                self.errorMessage = "Error al cargar tarjetas: \(error.localizedDescription)"
+                self.showError = true
+                self.isLoading = false
+            }
         }
-        
-        isLoading = false
     }
     
     func addCard(
@@ -45,6 +56,24 @@ class CardsViewModel: ObservableObject {
         
         isLoading = true
         errorMessage = nil
+        cardLimitReached = false
+        
+        // Check card limit before creating
+        do {
+            let currentCardCount = cards.count
+            let canCreate = try await subscriptionRepository.canCreateCard(userId: userId, currentCardCount: currentCardCount)
+            
+            if !canCreate {
+                print("⚠️ [CardsViewModel] Card limit reached")
+                cardLimitReached = true
+                showPremiumRequired = true
+                isLoading = false
+                return false
+            }
+        } catch {
+            print("⚠️ [CardsViewModel] Error checking card limit: \(error)")
+            // Continue anyway if check fails
+        }
         
         let card = Card(
             cardName: cardName,

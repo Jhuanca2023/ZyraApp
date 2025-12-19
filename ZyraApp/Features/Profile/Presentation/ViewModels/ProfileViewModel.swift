@@ -1,6 +1,5 @@
 import SwiftUI
 import FirebaseAuth
-import FirebaseAuth
 import FirebaseFirestore
 
 struct ConnectedBank: Identifiable {

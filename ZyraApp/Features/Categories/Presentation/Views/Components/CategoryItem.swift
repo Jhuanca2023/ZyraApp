@@ -15,13 +15,8 @@ struct CategoryItem: View {
     var body: some View {
         HStack(spacing: 15) {
             
-            
-            Image(systemName: icon)
-                .font(.system(size: 20))
-                .foregroundColor(.white)
-                .frame(width: 45, height: 45)
-                .background(Color(hex: color))
-                .clipShape(Circle())
+            // Emoji Container
+            CategoryIconView(icon: icon, colorHex: color)
             
             Text(name)
                 .font(.system(size: 16, weight: .medium))

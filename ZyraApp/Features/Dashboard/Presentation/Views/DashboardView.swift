@@ -4,6 +4,7 @@ struct DashboardView: View {
     @StateObject private var profileViewModel = ProfileViewModel()
     @StateObject private var cardsViewModel = CardsViewModel()
     @StateObject private var movementsViewModel = MovementsViewModel()
+    @StateObject private var bankingViewModel = BankingViewModel()
     @EnvironmentObject var tabBarManager: TabBarManager
     @State private var navigateToAddCard = false
     
@@ -18,9 +19,21 @@ struct DashboardView: View {
                                 .font(.system(size: 28, weight: .bold))
                                 .foregroundColor(.black)
                             
-                            Text("Activa")
-                                .font(.system(size: 14))
-                                .foregroundColor(.gray.opacity(0.6))
+                            if bankingViewModel.hasConnectedBanks {
+                                NavigationLink(destination: AccountsListView()) {
+                                    HStack(spacing: 4) {
+                                        Text("Saldo Total: \(bankingViewModel.totalBalance, format: .currency(code: "PEN"))")
+                                            .font(.system(size: 14, weight: .semibold))
+                                        Image(systemName: "chevron.right")
+                                            .font(.system(size: 12, weight: .bold))
+                                    }
+                                    .foregroundColor(Color(hex: "#5B259F"))
+                                }
+                            } else {
+                                Text("Activa")
+                                    .font(.system(size: 14))
+                                    .foregroundColor(.gray.opacity(0.6))
+                            }
                         }
                         
                         Spacer()
@@ -80,17 +93,35 @@ struct DashboardView: View {
                                         .foregroundColor(Color(hex: "#5B259F"))
                                 }
                                 
-                                Text("Transfer")
+                                Text("Metas")
                                     .font(.system(size: 12))
                                     .foregroundColor(Color(hex: "#5B259F"))
                             }
                         }
                         
-                        DashboardActionButton(
-                            icon: "arrow.up",
-                            label: "Payment",
-                            action: {}
-                        )
+                        NavigationLink(destination: CategoriasView()) {
+                            VStack(spacing: 10) {
+                                ZStack {
+                                    Circle()
+                                        .fill(Color.white)
+                                        .frame(width: 48, height: 48)
+                                        .shadow(
+                                            color: Color(hex: "#27224680").opacity(0.1),
+                                            radius: 12,
+                                            x: 0,
+                                            y: 4
+                                        )
+                                    
+                                    Image(systemName: "tag.fill")
+                                        .font(.system(size: 20, weight: .semibold))
+                                        .foregroundColor(Color(hex: "#5B259F"))
+                                }
+                                
+                                Text("Categorías")
+                                    .font(.system(size: 12))
+                                    .foregroundColor(Color(hex: "#5B259F"))
+                            }
+                        }
                         
                         NavigationLink(destination: MovementsView()) {
                             VStack(spacing: 10) {
@@ -110,7 +141,7 @@ struct DashboardView: View {
                                         .foregroundColor(Color(hex: "#5B259F"))
                                 }
                                 
-                                Text("Payout")
+                                Text("Movimientos")
                                     .font(.system(size: 12))
                                     .foregroundColor(Color(hex: "#5B259F"))
                             }
@@ -134,7 +165,7 @@ struct DashboardView: View {
                                         .foregroundColor(Color(hex: "#5B259F"))
                                 }
                                 
-                                Text("Top up")
+                                Text("Targeta")
                                     .font(.system(size: 12))
                                     .foregroundColor(Color(hex: "#5B259F"))
                             }
@@ -174,7 +205,7 @@ struct DashboardView: View {
                                 .foregroundColor(.gray)
                                 .multilineTextAlignment(.center)
                             
-                            Button(action: {}) {
+                            NavigationLink(destination: BankSelectionView()) {
                                 Text("Sincronizar Bancos")
                                     .font(.system(size: 16, weight: .semibold))
                                     .foregroundColor(Color(hex: "#5B259F"))
@@ -206,11 +237,13 @@ struct DashboardView: View {
                 tabBarManager.show()
                 Task {
                     await cardsViewModel.fetchCards()
+                    await bankingViewModel.loadInitialData()
                     movementsViewModel.loadMovements()
                 }
             }
             .refreshable {
                 await cardsViewModel.fetchCards()
+                await bankingViewModel.loadInitialData()
                 movementsViewModel.loadMovements()
             }
         }

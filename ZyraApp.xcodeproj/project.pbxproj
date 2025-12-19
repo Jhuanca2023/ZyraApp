@@ -7,6 +7,10 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		B7162EAB2EF5A09500E5AEB2 /* Stripe in Frameworks */ = {isa = PBXBuildFile; productRef = B7162EAA2EF5A09500E5AEB2 /* Stripe */; };
+		B7162EAD2EF5A1B500E5AEB2 /* StripePaymentSheet in Frameworks */ = {isa = PBXBuildFile; productRef = B7162EAC2EF5A1B500E5AEB2 /* StripePaymentSheet */; };
+		B7162EAF2EF5A23C00E5AEB2 /* StripePayments in Frameworks */ = {isa = PBXBuildFile; productRef = B7162EAE2EF5A23C00E5AEB2 /* StripePayments */; };
+		B7162EB12EF5A2E300E5AEB2 /* FirebaseFunctions in Frameworks */ = {isa = PBXBuildFile; productRef = B7162EB02EF5A2E300E5AEB2 /* FirebaseFunctions */; };
 		B76F36E42EDF948B00F6A2A3 /* FirebaseAuth in Frameworks */ = {isa = PBXBuildFile; productRef = B76F36E32EDF948B00F6A2A3 /* FirebaseAuth */; };
 		B76F36E62EDF948B00F6A2A3 /* FirebaseFirestore in Frameworks */ = {isa = PBXBuildFile; productRef = B76F36E52EDF948B00F6A2A3 /* FirebaseFirestore */; };
 		B76F36E82EDF948B00F6A2A3 /* FirebaseMessaging in Frameworks */ = {isa = PBXBuildFile; productRef = B76F36E72EDF948B00F6A2A3 /* FirebaseMessaging */; };
@@ -49,8 +53,12 @@
 				B77C0C922EE9DEC900C7E818 /* GoogleSignInSwift in Frameworks */,
 				B76F36E82EDF948B00F6A2A3 /* FirebaseMessaging in Frameworks */,
 				B77C0C902EE9DEC900C7E818 /* GoogleSignIn in Frameworks */,
+				B7162EB12EF5A2E300E5AEB2 /* FirebaseFunctions in Frameworks */,
 				B76F36E42EDF948B00F6A2A3 /* FirebaseAuth in Frameworks */,
+				B7162EAD2EF5A1B500E5AEB2 /* StripePaymentSheet in Frameworks */,
 				B76F36E62EDF948B00F6A2A3 /* FirebaseFirestore in Frameworks */,
+				B7162EAF2EF5A23C00E5AEB2 /* StripePayments in Frameworks */,
+				B7162EAB2EF5A09500E5AEB2 /* Stripe in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -107,6 +115,10 @@
 				B76F36E72EDF948B00F6A2A3 /* FirebaseMessaging */,
 				B77C0C8F2EE9DEC900C7E818 /* GoogleSignIn */,
 				B77C0C912EE9DEC900C7E818 /* GoogleSignInSwift */,
+				B7162EAA2EF5A09500E5AEB2 /* Stripe */,
+				B7162EAC2EF5A1B500E5AEB2 /* StripePaymentSheet */,
+				B7162EAE2EF5A23C00E5AEB2 /* StripePayments */,
+				B7162EB02EF5A2E300E5AEB2 /* FirebaseFunctions */,
 			);
 			productName = ZyraApp;
 			productReference = B77B60672EDF8544003BD9D7 /* ZyraApp.app */;
@@ -139,6 +151,7 @@
 			packageReferences = (
 				B76F36E22EDF948B00F6A2A3 /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */,
 				B77C0C8D2EE9DD0800C7E818 /* XCRemoteSwiftPackageReference "GoogleSignIn-iOS" */,
+				B73978802EF49B0700C2B550 /* XCRemoteSwiftPackageReference "stripe-ios" */,
 			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = B77B60682EDF8544003BD9D7 /* Products */;
@@ -308,14 +321,18 @@
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
-				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.6;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
 				MARKETING_VERSION = 1.0;
-				PRODUCT_BUNDLE_IDENTIFIER = com.nuevacompany.Zyra;
+				PRODUCT_BUNDLE_IDENTIFIER = com.damii.ZyraApp;
 				PRODUCT_NAME = "$(TARGET_NAME)";
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = NO;
+				SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = NO;
+				SUPPORTS_XR_DESIGNED_FOR_IPHONE_IPAD = NO;
 				SWIFT_EMIT_LOC_STRINGS = YES;
 				SWIFT_VERSION = 5.0;
 				TARGETED_DEVICE_FAMILY = "1,2";
@@ -339,14 +356,18 @@
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
-				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.6;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
 				MARKETING_VERSION = 1.0;
-				PRODUCT_BUNDLE_IDENTIFIER = com.nuevacompany.Zyra;
+				PRODUCT_BUNDLE_IDENTIFIER = com.damii.ZyraApp;
 				PRODUCT_NAME = "$(TARGET_NAME)";
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = NO;
+				SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = NO;
+				SUPPORTS_XR_DESIGNED_FOR_IPHONE_IPAD = NO;
 				SWIFT_EMIT_LOC_STRINGS = YES;
 				SWIFT_VERSION = 5.0;
 				TARGETED_DEVICE_FAMILY = "1,2";
@@ -377,6 +398,14 @@
 /* End XCConfigurationList section */
 
 /* Begin XCRemoteSwiftPackageReference section */
+		B73978802EF49B0700C2B550 /* XCRemoteSwiftPackageReference "stripe-ios" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/stripe/stripe-ios";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 25.3.0;
+			};
+		};
 		B76F36E22EDF948B00F6A2A3 /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */ = {
 			isa = XCRemoteSwiftPackageReference;
 			repositoryURL = "https://github.com/firebase/firebase-ios-sdk.git";
@@ -396,6 +425,26 @@
 /* End XCRemoteSwiftPackageReference section */
 
 /* Begin XCSwiftPackageProductDependency section */
+		B7162EAA2EF5A09500E5AEB2 /* Stripe */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = B73978802EF49B0700C2B550 /* XCRemoteSwiftPackageReference "stripe-ios" */;
+			productName = Stripe;
+		};
+		B7162EAC2EF5A1B500E5AEB2 /* StripePaymentSheet */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = B73978802EF49B0700C2B550 /* XCRemoteSwiftPackageReference "stripe-ios" */;
+			productName = StripePaymentSheet;
+		};
+		B7162EAE2EF5A23C00E5AEB2 /* StripePayments */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = B73978802EF49B0700C2B550 /* XCRemoteSwiftPackageReference "stripe-ios" */;
+			productName = StripePayments;
+		};
+		B7162EB02EF5A2E300E5AEB2 /* FirebaseFunctions */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = B76F36E22EDF948B00F6A2A3 /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */;
+			productName = FirebaseFunctions;
+		};
 		B76F36E32EDF948B00F6A2A3 /* FirebaseAuth */ = {
 			isa = XCSwiftPackageProductDependency;
 			package = B76F36E22EDF948B00F6A2A3 /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */;

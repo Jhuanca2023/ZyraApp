@@ -2,6 +2,7 @@ import SwiftUI
 
 struct SettingsView: View {
     @EnvironmentObject private var authCoordinator: AuthCoordinator
+    @EnvironmentObject var tabBarManager: TabBarManager
     @Environment(\.dismiss) private var dismiss
     
     var body: some View {
@@ -14,7 +15,9 @@ struct SettingsView: View {
                     
                     HStack {
                         BackButton(action: {
-                            dismiss()
+                            withAnimation {
+                                tabBarManager.selectedTab = 0
+                            }
                         })
                         
                         Spacer()
@@ -57,6 +60,12 @@ struct SettingsView: View {
                             )
                             
                             SettingsRow(
+                                iconView: BankAccountsSettingsIcon(),
+                                title: "Cuentas Conectadas",
+                                destination: AnyView(BankAccountsSettingsView())
+                            )
+                            
+                            SettingsRow(
                                 iconView: ConfigSettingsIcon(),
                                 title: "Configuración de sesión",
                                 destination: AnyView(SessionConfigView())
@@ -66,6 +75,13 @@ struct SettingsView: View {
                                 iconView: ServiceSettingsIcon(),
                                 title: "Centro de servicio",
                                 destination: AnyView(ServiceCenterView())
+                            )
+                            
+                            
+                            SettingsRow(
+                                iconView: PremiumSettingsIcon(),
+                                title: "Zyra Premium",
+                                destination: AnyView(PremiumView())
                             )
                             
                             
@@ -94,6 +110,9 @@ struct SettingsView: View {
                 }
             }
             .navigationBarHidden(true)
+            .onAppear {
+                tabBarManager.show()
+            }
         }
     }
 }
