@@ -2,6 +2,7 @@ import SwiftUI
 
 struct AddCardFormView: View {
     @Environment(\.dismiss) var dismiss
+    @EnvironmentObject var tabBarManager: TabBarManager
     @StateObject private var viewModel = CardsViewModel()
     
     @State private var cardName = ""
@@ -174,6 +175,9 @@ struct AddCardFormView: View {
         .background(Color(.systemGray6))
         .navigationBarHidden(true)
         .toolbar(.hidden, for: .tabBar)
+        .onAppear {
+            tabBarManager.hide()
+        }
         .alert("Tarjeta agregada exitosamente", isPresented: $showSuccessAlert) {
             Button("OK", role: .cancel) { }
         }

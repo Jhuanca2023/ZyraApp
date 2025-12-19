@@ -2,6 +2,7 @@ import SwiftUI
 
 struct MovementsView: View {
     @StateObject private var viewModel = MovementsViewModel()
+    @EnvironmentObject var tabBarManager: TabBarManager
     @Environment(\.dismiss) private var dismiss
     @State private var showAddSheet = false
     @State private var showFilters = false
@@ -141,6 +142,9 @@ struct MovementsView: View {
             }
         }
         .navigationBarHidden(true)
+        .onAppear {
+            tabBarManager.show()
+        }
         .sheet(isPresented: $showAddSheet) {
             AddMovementSheet(viewModel: viewModel)
                 .presentationDetents([.large])

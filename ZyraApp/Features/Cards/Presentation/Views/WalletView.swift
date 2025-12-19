@@ -2,6 +2,7 @@ import SwiftUI
 
 struct WalletView: View {
     @StateObject private var viewModel = CardsViewModel()
+    @EnvironmentObject var tabBarManager: TabBarManager
     @Environment(\.dismiss) private var dismiss
     
     var body: some View {
@@ -46,6 +47,7 @@ struct WalletView: View {
         }
         .navigationBarHidden(true)
         .onAppear {
+            tabBarManager.hide()
             Task {
                 await viewModel.fetchCards()
             }

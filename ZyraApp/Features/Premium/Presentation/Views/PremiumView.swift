@@ -5,6 +5,7 @@ import StripePaymentSheet
 struct PremiumView: View {
     @Environment(\.dismiss) var dismiss
     @StateObject private var viewModel = SubscriptionViewModel()
+    @EnvironmentObject var tabBarManager: TabBarManager
     @State private var paymentSheet: PaymentSheet?
     @State private var isProcessingPayment = false
     @State private var currentClientSecret: String?
@@ -238,6 +239,9 @@ struct PremiumView: View {
             }
         }
         .navigationBarHidden(true)
+        .onAppear {
+            tabBarManager.hide()
+        }
         .task {
             await viewModel.fetchSubscription()
         }

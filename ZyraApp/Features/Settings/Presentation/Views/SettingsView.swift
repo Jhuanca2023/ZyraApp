@@ -2,6 +2,7 @@ import SwiftUI
 
 struct SettingsView: View {
     @EnvironmentObject private var authCoordinator: AuthCoordinator
+    @EnvironmentObject var tabBarManager: TabBarManager
     @Environment(\.dismiss) private var dismiss
     
     var body: some View {
@@ -107,6 +108,9 @@ struct SettingsView: View {
                 }
             }
             .navigationBarHidden(true)
+            .onAppear {
+                tabBarManager.show()
+            }
         }
     }
 }

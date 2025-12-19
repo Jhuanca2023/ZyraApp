@@ -2,6 +2,7 @@ import SwiftUI
 
 struct BudgetsView: View {
     @StateObject private var viewModel = BudgetsViewModel()
+    @EnvironmentObject var tabBarManager: TabBarManager
     @State private var showCreateBudget = false
     
     var body: some View {
@@ -76,6 +77,7 @@ struct BudgetsView: View {
             }
         }
         .onAppear {
+            tabBarManager.show()
             Task {
                 await viewModel.loadBudgets()
             }
