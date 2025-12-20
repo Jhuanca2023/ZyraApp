@@ -61,7 +61,7 @@ class MovementsRepository {
         let db = Firestore.firestore()
         let movementRef = db.collection(collection).document(movement.id)
         
-        // Save movement data
+       
         let movementData: [String: Any] = [
             "id": movement.id,
             "userId": movement.userId,
@@ -77,8 +77,7 @@ class MovementsRepository {
         
         try await movementRef.setData(movementData)
         
-        // Try to update card balance if card exists (optional)
-        // This allows movements to work even with mock accounts that don't have cards in Firebase
+        
         let cardRef = db.collection("users").document(movement.userId).collection("cards").document(movement.cardId)
         
         do {
@@ -95,9 +94,9 @@ class MovementsRepository {
                 
                 try await cardRef.updateData(["balance": newBalance])
             }
-            // If card doesn't exist, movement is still saved successfully
+            
         } catch {
-            // Ignore card update errors - movement is already saved
+            
             print("⚠️ [MovementsRepository] Could not update card balance (card may not exist): \(error.localizedDescription)")
         }
     }
@@ -107,7 +106,7 @@ class MovementsRepository {
         let movementRef = db.collection(collection).document(movementId)
         
         _ = try await db.runTransaction({ (transaction, errorPointer) -> Any? in
-            // 1. Get movement document
+            
             let movementSnapshot: DocumentSnapshot
             do {
                 try movementSnapshot = transaction.getDocument(movementRef)

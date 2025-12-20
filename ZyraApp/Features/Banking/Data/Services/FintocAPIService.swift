@@ -4,7 +4,7 @@ class FintocAPIService {
     private let config = FintocConfig.shared
     private let session = URLSession.shared
     
-    // MARK: - Link Token
+ 
     
     func createLinkToken() async throws -> String {
         print("🔗 [Fintoc] Creating link token...")
@@ -15,7 +15,7 @@ class FintocAPIService {
         request.setValue("application/json", forHTTPHeaderField: "Content-Type")
         request.setValue(config.secretKey, forHTTPHeaderField: "Authorization")
         
-        // Fintoc requires 'product', 'holder_type', and 'country' parameters
+        
         let body: [String: Any] = [
             "product": "movements",
             "holder_type": "individual",
@@ -38,7 +38,7 @@ class FintocAPIService {
             throw FintocError.networkError("Status code: \(httpResponse.statusCode)")
         }
         
-        // Debug: Print raw response
+      
         if let responseString = String(data: data, encoding: .utf8) {
             print("📄 [Fintoc] Raw response: \(responseString)")
         }
@@ -56,7 +56,7 @@ class FintocAPIService {
         }
     }
     
-    // MARK: - Links
+    
     
     func getLinks() async throws -> [FintocLink] {
         print("🔗 [Fintoc] Fetching links...")
@@ -132,7 +132,7 @@ class FintocAPIService {
         print("✅ [Fintoc] Link deleted")
     }
     
-    // MARK: - Accounts
+  
     
     func getAccounts(linkId: String) async throws -> [FintocAccount] {
         print("💳 [Fintoc] Fetching accounts for link: \(linkId)")
@@ -163,7 +163,7 @@ class FintocAPIService {
         return accounts
     }
     
-    // MARK: - Transactions
+  
     
     func getTransactions(linkId: String, accountId: String, since: String? = nil, until: String? = nil) async throws -> [FintocTransaction] {
         print("💰 [Fintoc] Fetching transactions for account: \(accountId)")

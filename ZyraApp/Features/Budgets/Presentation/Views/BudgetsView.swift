@@ -10,7 +10,7 @@ struct BudgetsView: View {
             Color(.systemGray6).ignoresSafeArea()
             
             VStack(spacing: 20) {
-                // Header
+              
                 HStack {
                     Text("Presupuestos")
                         .font(.system(size: 28, weight: .bold))

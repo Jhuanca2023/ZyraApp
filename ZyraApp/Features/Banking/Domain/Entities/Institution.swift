@@ -1,25 +1,24 @@
 import Foundation
 
-// MARK: - Institution Type
+
 enum InstitutionType: String, Codable {
     case bank = "bank"
     case fiscal = "fiscal"
     case employment = "employment"
 }
 
-// MARK: - Institution Status
+
 enum InstitutionStatus: String, Codable {
     case healthy = "healthy"
     case down = "down"
     case maintenance = "maintenance"
 }
 
-// MARK: - Institution Entity
 struct Institution: Identifiable, Codable, Equatable {
     let id: Int
     let name: String
     let type: InstitutionType
-    let code: String?  // Optional because some institutions don't have a code
+    let code: String?
     let country: String
     let website: String?
     let logo: String?
@@ -27,11 +26,11 @@ struct Institution: Identifiable, Codable, Equatable {
     let primaryColor: String?
     let formFields: [FormField]?
     
-    // MARK: - Form Field
+ 
     struct FormField: Codable, Equatable {
         let name: String
         let type: String
-        let label: String?  // Optional because some institutions don't provide it
+        let label: String?
         let validation: String?
         let placeholder: String?
     }
@@ -40,13 +39,13 @@ struct Institution: Identifiable, Codable, Equatable {
         status == .healthy
     }
     
-    // MARK: - CodingKeys
+  
     enum CodingKeys: String, CodingKey {
         case id
         case name
         case type
         case code
-        case country = "country_code"  // API uses country_code, we map to country
+        case country = "country_code"
         case website
         case logo
         case status
@@ -55,7 +54,7 @@ struct Institution: Identifiable, Codable, Equatable {
     }
 }
 
-// MARK: - Mock Data Extension
+
 extension Institution {
     static var peruanInstitutions: [Institution] {
         [

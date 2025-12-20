@@ -22,7 +22,7 @@ struct BankAccountsListView: View {
                     ProgressView()
                         .scaleEffect(1.5)
                 } else if viewModel.accounts.isEmpty {
-                    // Empty state
+                    
                     VStack(spacing: Spacing.large) {
                         Image(systemName: "wallet.pass")
                             .font(.system(size: 80))
@@ -38,7 +38,7 @@ struct BankAccountsListView: View {
                 } else {
                     ScrollView {
                         VStack(spacing: Spacing.large) {
-                            // Total balance card
+                           
                             VStack(spacing: Spacing.small) {
                                 Text("Saldo Total")
                                     .font(.caption)
@@ -60,7 +60,7 @@ struct BankAccountsListView: View {
                                     .shadow(color: .black.opacity(0.05), radius: 10, x: 0, y: 2)
                             )
                             
-                            // Accounts by institution
+                          
                             ForEach(groupedAccounts.keys.sorted(), id: \.self) { institutionName in
                                 VStack(alignment: .leading, spacing: Spacing.small) {
                                     Text(institutionName)

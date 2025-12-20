@@ -1,6 +1,6 @@
 import Foundation
 
-// MARK: - Banking Error
+
 enum BankingError: LocalizedError {
     case invalidCredentials
     case linkNotFound

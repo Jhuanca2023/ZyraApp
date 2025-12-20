@@ -49,7 +49,7 @@ struct MovementsView: View {
                 .padding(.top, 20)
                 .padding(.bottom, 20)
                 
-                // Active Filters Indicator
+                
                 if !viewModel.filterViewModel.selectedCategories.isEmpty || viewModel.filterViewModel.minAmount != "" {
                      HStack {
                          Text("Filtros activos")
@@ -154,7 +154,7 @@ struct MovementsView: View {
                 viewModel: viewModel.filterViewModel,
                 isPresented: $showFilters,
                 onApply: {
-                   // ViewModel reacts automatically to published changes
+                  
                 }
             )
         }
@@ -172,7 +172,7 @@ struct MovementsView: View {
     }
 }
 
-// Helper for Share Sheet
+
 struct ShareSheet: UIViewControllerRepresentable {
     var activityItems: [Any]
     var applicationActivities: [UIActivity]? = nil

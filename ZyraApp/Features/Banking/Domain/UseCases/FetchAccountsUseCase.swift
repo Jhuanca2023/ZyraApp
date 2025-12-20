@@ -1,6 +1,6 @@
 import Foundation
 
-// MARK: - Fetch Accounts Use Case
+
 class FetchAccountsUseCase {
     private let repository: BankingRepository
     

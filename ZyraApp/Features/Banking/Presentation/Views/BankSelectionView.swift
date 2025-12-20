@@ -33,7 +33,7 @@ struct BankSelectionView: View {
             VStack(spacing: 24) {
                 Spacer()
                 
-                // Icon
+            
                 ZStack {
                     Circle()
                         .fill(
@@ -59,19 +59,19 @@ struct BankSelectionView: View {
                     }
                 }
                 
-                // Title
+               
                 Text(viewModel.isLoading ? "Conectando..." : "Conecta tu banco")
                     .font(.system(size: 28, weight: .bold))
                     .foregroundColor(.black)
                 
-                // Description
+                
                 Text("Selecciona qué banco deseas conectar")
                     .font(.system(size: 16))
                     .foregroundColor(.gray)
                     .multilineTextAlignment(.center)
                     .padding(.horizontal, 40)
                 
-                // Banks info
+              
                 VStack(spacing: 12) {
                     Text("🇵🇪 Bancos Peruanos")
                         .font(.system(size: 14, weight: .semibold))
@@ -91,7 +91,7 @@ struct BankSelectionView: View {
                 
                 Spacer()
                 
-                // Connect button
+              
                 PrimaryButton(
                     title: viewModel.isLoading ? "Conectando..." : "Conectar Banco",
                     isEnabled: !viewModel.isLoading,
@@ -105,7 +105,7 @@ struct BankSelectionView: View {
                 .padding(.horizontal, 24)
                 .padding(.bottom, 40)
                 
-                // Security notice
+                
                 HStack(spacing: 8) {
                     Image(systemName: "lock.shield.fill")
                         .foregroundColor(Color(hex: "#5B259F"))
@@ -179,7 +179,7 @@ struct BankSelectionView: View {
     }
 }
 
-// MARK: - Bank Badge Component
+
 struct BankBadge: View {
     let name: String
     
@@ -194,7 +194,6 @@ struct BankBadge: View {
     }
 }
 
-// MARK: - Instruction Row Component
 struct InstructionRow: View {
     let number: String
     let text: String

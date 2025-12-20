@@ -7,7 +7,6 @@ struct EmojiPickerView: View {
     @State private var searchText = ""
     @State private var selectedCategory = "General"
     
-    // Categorias de Emojis
     let emojiCategories: [String: [String]] = [
         "General": ["🍔", "🚗", "🎬", "🏠", "🛒", "💰", "🎁", "💊", "📚", "👕", "💻", "⭐"],
         "Finanzas": ["💰", "💸", "💳", "🧾", "📉", "📈", "🏦", "💎", "🪙"],
@@ -24,11 +23,6 @@ struct EmojiPickerView: View {
     
     var filteredEmojis: [String] {
         let categoryEmojis = emojiCategories[selectedCategory] ?? []
-        // Simple search logic if needed, but emojis don't respond well to text search without mapping
-        // For simplicity, search could filter by category name or just return the current category
-        // A more advanced implementations would map keywords to emojis.
-        // For now, if searchText is not empty, we could show all categories flattened or simple keyword match if we had descriptions.
-        // We will stick to Category filtering for this iteration to keep it robust.
         return categoryEmojis
     }
     
@@ -36,7 +30,7 @@ struct EmojiPickerView: View {
         NavigationStack {
             VStack(spacing: 0) {
                 
-                // Category Selector
+               
                 ScrollView(.horizontal, showsIndicators: false) {
                     HStack(spacing: 12) {
                         ForEach(Array(emojiCategories.keys.sorted()), id: \.self) { category in

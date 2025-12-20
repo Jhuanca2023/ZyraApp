@@ -30,14 +30,14 @@ class FinancialDataService {
                 userName = displayName
             }
         }
-        // Get user categories
+       
         let userCategories = (try? await categoriesRepository.fetchCategories(for: userId)) ?? []
         let expenseCategories = userCategories.filter { $0.type == .expense }
         
-        // Get current month movements
+       
         let currentMonthMovements = try await movementsRepository.fetchMovements(for: userId)
         
-        // Get previous month movements
+       
         let previousMonthMovements = try await getPreviousMonthMovements(userId: userId)
         
        
@@ -56,7 +56,7 @@ class FinancialDataService {
       
         var categoryBreakdown: [String: Double] = [:]
         
-        // Initialize breakdown with all user categories (to show 0 if no gastos)
+        
         for cat in expenseCategories {
             categoryBreakdown[cat.name] = 0.0
         }

@@ -9,8 +9,8 @@ enum CategoryMatchType: String, Codable {
 struct CategoryRule: Identifiable, Codable {
     var id: String = UUID().uuidString
     var keyword: String
-    var categoryId: String // Name of the category
+    var categoryId: String
     var icon: String
     var matchType: CategoryMatchType = .contains
-    var priority: Int = 1 // Higher priority rules are checked first
+    var priority: Int = 1
 }

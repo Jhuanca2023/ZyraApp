@@ -1,6 +1,6 @@
 import Foundation
 
-// MARK: - Link Status
+
 enum LinkStatus: String, Codable {
     case valid = "valid"
     case invalid = "invalid"
@@ -8,13 +8,13 @@ enum LinkStatus: String, Codable {
     case tokenRequired = "token_required"
 }
 
-// MARK: - Link Access Mode
+
 enum LinkAccessMode: String, Codable {
     case single = "single"
     case recurrent = "recurrent"
 }
 
-// MARK: - Bank Link Entity
+
 struct BankLink: Identifiable, Codable, Equatable {
     let id: String
     let institution: String
@@ -28,7 +28,7 @@ struct BankLink: Identifiable, Codable, Equatable {
     let externalId: String?
     let refreshRate: String?
     
-    // Computed properties
+   
     var isActive: Bool {
         status == .valid
     }
@@ -50,7 +50,7 @@ struct BankLink: Identifiable, Codable, Equatable {
         }
     }
     
-    // MARK: - CodingKeys
+
     enum CodingKeys: String, CodingKey {
         case id
         case institution
@@ -65,12 +65,12 @@ struct BankLink: Identifiable, Codable, Equatable {
         case refreshRate = "refresh_rate"
     }
     
-    // MARK: - Custom Decoding
+
     init(from decoder: Decoder) throws {
         let container = try decoder.container(keyedBy: CodingKeys.self)
         id = try container.decode(String.self, forKey: .id)
         
-        // Handle institution as String or Object
+
         if let institutionString = try? container.decode(String.self, forKey: .institution) {
             institution = institutionString
         } else {
@@ -92,7 +92,7 @@ struct BankLink: Identifiable, Codable, Equatable {
         refreshRate = try container.decodeIfPresent(String.self, forKey: .refreshRate)
     }
     
-    // Default init for mocks
+
     init(id: String, institution: String, institutionName: String?, institutionType: String?, accessMode: LinkAccessMode, status: LinkStatus, createdAt: Date, createdBy: String, lastAccessedAt: Date?, externalId: String?, refreshRate: String?) {
         self.id = id
         self.institution = institution
@@ -108,7 +108,7 @@ struct BankLink: Identifiable, Codable, Equatable {
     }
 }
 
-// MARK: - Mock Data Extension
+
 extension BankLink {
     static var mockLinks: [BankLink] {
         [

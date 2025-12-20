@@ -6,20 +6,19 @@ struct AccountRow: View {
     
     var body: some View {
         HStack(spacing: 16) {
-            // Logo
+           
             ZStack {
                 Circle()
                     .fill(Color.gray.opacity(0.1))
                     .frame(width: 48, height: 48)
                 
-                // If using SF Symbols for fallback
+                
                 if logoName == "building.columns.circle.fill" {
                     Image(systemName: logoName)
                         .font(.system(size: 24))
                         .foregroundColor(.blue)
                 } else {
-                    // Placeholder for asset images
-                    // In a real app, use Image(logoName) if assets exist
+                    
                     Text(String((account.institutionName ?? account.institution).prefix(1)))
                         .font(.title2)
                         .fontWeight(.bold)

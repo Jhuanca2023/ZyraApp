@@ -8,7 +8,7 @@ struct TransactionItem: View {
 
     var body: some View {
         HStack {
-            // Verificar si es un SF Symbol (contiene punto)
+           
             if image.contains(".") {
                 Image(systemName: image)
                     .resizable()

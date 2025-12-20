@@ -1,19 +1,19 @@
 import Foundation
 
-// MARK: - Transaction Type
+
 enum TransactionType: String, Codable {
     case inflow = "INFLOW"
     case outflow = "OUTFLOW"
 }
 
-// MARK: - Transaction Status
+
 enum TransactionStatus: String, Codable {
     case pending = "PENDING"
     case processed = "PROCESSED"
     case uncategorized = "UNCATEGORIZED"
 }
 
-// MARK: - Merchant Data
+
 struct MerchantData: Codable, Equatable {
     let merchantName: String?
     let logo: String?
@@ -26,7 +26,7 @@ struct MerchantData: Codable, Equatable {
     }
 }
 
-// MARK: - Bank Transaction Entity
+
 struct BankTransaction: Identifiable, Codable, Equatable {
     let id: String
     let accountId: String
@@ -50,7 +50,7 @@ struct BankTransaction: Identifiable, Codable, Equatable {
     let reference: String?
     let observations: String?
     
-    // Computed properties
+ 
     var isExpense: Bool {
         type == .outflow
     }
@@ -67,7 +67,7 @@ struct BankTransaction: Identifiable, Codable, Equatable {
         status == .uncategorized || category == nil
     }
     
-    // MARK: - CodingKeys
+
     enum CodingKeys: String, CodingKey {
         case id
         case accountId = "account"
@@ -92,12 +92,12 @@ struct BankTransaction: Identifiable, Codable, Equatable {
         case observations
     }
     
-    // MARK: - Custom Decoding
+
     init(from decoder: Decoder) throws {
         let container = try decoder.container(keyedBy: CodingKeys.self)
         id = try container.decode(String.self, forKey: .id)
         
-        // Handle account as String or Object
+     
         if let accountString = try? container.decode(String.self, forKey: .accountId) {
             accountId = accountString
         } else {
@@ -129,7 +129,7 @@ struct BankTransaction: Identifiable, Codable, Equatable {
         observations = try container.decodeIfPresent(String.self, forKey: .observations)
     }
     
-    // MARK: - Default Init for Mocks
+ 
     init(id: String, accountId: String, amount: Double, description: String, merchant: MerchantData?, internalIdentification: String?, collectedAt: Date?, transactedAt: Date?, localCurrencyAmount: Double?, type: TransactionType, status: TransactionStatus, category: String?, subcategory: String?, categoryId: String?, valueDate: Date, accountingDate: Date, createdAt: Date, balance: Double?, currency: String, reference: String?, observations: String?) {
         self.id = id
         self.accountId = accountId
@@ -155,7 +155,7 @@ struct BankTransaction: Identifiable, Codable, Equatable {
     }
 }
 
-// MARK: - Mock Data Extension
+
 extension BankTransaction {
     static var mockTransactions: [BankTransaction] {
         [

@@ -20,20 +20,19 @@ class MetasRepository: ObservableObject {
             .order(by: "fechaCreacion", descending: true)
             .addSnapshotListener { [weak self] snapshot, error in
                 guard let self = self else { return }
-                self.isLoading = false
                 
-                if let error = error {
-                    self.error = error.localizedDescription
-                    return
-                }
-                
-                guard let documents = snapshot?.documents else {
-                    self.metas = []
-                    return
-                }
-                
-                self.metas = documents.compactMap { document in
+                let errorDescription = error?.localizedDescription
+                let fetchedMetas = snapshot?.documents.compactMap { document in
                     try? document.data(as: Meta.self)
+                } ?? []
+                
+                DispatchQueue.main.async {
+                    self.isLoading = false
+                    if let errorMsg = errorDescription {
+                        self.error = errorMsg
+                    } else {
+                        self.metas = fetchedMetas
+                    }
                 }
             }
     }
