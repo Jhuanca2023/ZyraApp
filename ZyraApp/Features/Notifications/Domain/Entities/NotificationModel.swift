@@ -6,6 +6,7 @@ enum NotificationType: String, Codable {
     case retiro
     case suscripcion
     case exportacion
+    case meta
 }
 
 struct NotificationModel: Identifiable, Codable {

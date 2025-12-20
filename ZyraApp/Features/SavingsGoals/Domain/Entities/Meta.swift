@@ -9,6 +9,7 @@ struct Meta: Identifiable, Codable {
     var montoActual: Double
     var fechaLimite: Date?
     var estado: EstadoMeta
+    var notificado80: Bool = false
     let fechaCreacion: Date
     
     enum EstadoMeta: String, Codable {
@@ -26,7 +27,7 @@ struct Meta: Identifiable, Codable {
         Int(progreso)
     }
     
-    init(id: String? = nil, userId: String, nombre: String, montoObjetivo: Double, montoActual: Double = 0, fechaLimite: Date? = nil, estado: EstadoMeta = .enProgreso, fechaCreacion: Date = Date()) {
+    init(id: String? = nil, userId: String, nombre: String, montoObjetivo: Double, montoActual: Double = 0, fechaLimite: Date? = nil, estado: EstadoMeta = .enProgreso, notificado80: Bool = false, fechaCreacion: Date = Date()) {
         self.id = id
         self.userId = userId
         self.nombre = nombre
@@ -34,6 +35,7 @@ struct Meta: Identifiable, Codable {
         self.montoActual = montoActual
         self.fechaLimite = fechaLimite
         self.estado = estado
+        self.notificado80 = notificado80
         self.fechaCreacion = fechaCreacion
     }
 }
