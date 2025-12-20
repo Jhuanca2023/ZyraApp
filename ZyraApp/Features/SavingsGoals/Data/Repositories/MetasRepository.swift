@@ -75,11 +75,39 @@ class MetasRepository: ObservableObject {
             updatedMeta.montoActual += monto
         }
         
-
+        // Notification Logic
+        let nuevoProgreso = (updatedMeta.montoActual / updatedMeta.montoObjetivo)
+        let notificationsRepo = NotificationsRepository()
+        
         if updatedMeta.montoActual >= updatedMeta.montoObjetivo {
             updatedMeta.estado = .completada
+            
+            // Send Completed Notification
+            let notificacion = NotificationModel(
+                date: Date(),
+                message: "¡Felicidades! Has completado tu meta: \(updatedMeta.nombre)",
+                app: "Zyra",
+                type: .meta,
+                amount: updatedMeta.montoObjetivo,
+                category: "Metas"
+            )
+            try? await notificationsRepo.addNotification(userId: updatedMeta.userId, notification: notificacion)
+            
+        } else if nuevoProgreso >= 0.8 && !updatedMeta.notificado80 {
+            updatedMeta.notificado80 = true
+            
+            // Send 80% Notification
+            let notificacion = NotificationModel(
+                date: Date(),
+                message: "¡Casi lo logras! Tu meta \(updatedMeta.nombre) está al \(Int(nuevoProgreso * 100))%",
+                app: "Zyra",
+                type: .meta,
+                amount: updatedMeta.montoActual,
+                category: "Metas"
+            )
+            try? await notificationsRepo.addNotification(userId: updatedMeta.userId, notification: notificacion)
         }
-        
+
         try await updateMeta(updatedMeta)
     }
     

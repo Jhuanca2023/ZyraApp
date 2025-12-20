@@ -129,7 +129,7 @@ class MetasViewModel: ObservableObject {
                 amount: monto,
                 category: "Ahorro",
                 categoryIcon: "🎯",
-                categoryColor: "#5B259F",
+                categoryColor: "#FFFFFF",
                 date: Date(),
                 cardId: cardId
             )

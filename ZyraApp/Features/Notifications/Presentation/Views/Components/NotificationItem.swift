@@ -10,6 +10,7 @@ struct NotificationItem: View {
         case .retiro: return .red
         case .suscripcion: return .purple
         case .exportacion: return .blue
+        case .meta: return Color(hex: "#5B259F")
         }
     }
     
@@ -19,6 +20,7 @@ struct NotificationItem: View {
         case .retiro: return "arrow.up"
         case .suscripcion: return "star.fill"
         case .exportacion: return "doc.fill"
+        case .meta: return "target"
         }
     }
     
