@@ -462,27 +462,15 @@ exports.sendVerificationEmail = functions.auth.user().onCreate(async (user) => {
   }
 });
 
-// --- EXPORT NEW FUNCTION: sendCustomPasswordReset (v2) ---
-const { onRequest } = require("firebase-functions/v2/https");
-const logger = require("firebase-functions/logger");
+// --- EXPORT NEW FUNCTION: sendCustomPasswordReset (v1 onCall) ---
+exports.sendCustomPasswordReset = functions.https.onCall(async (data, context) => {
+  console.log('🚀 Iniciando sendCustomPasswordReset (onCall)...');
 
-exports.sendCustomPasswordReset = onRequest({
-  cors: true,
-  invoker: 'public', // Automatically allows unauthenticated access (fixes 403)
-  region: 'us-central1'
-}, async (req, res) => {
-  console.log('🚀 Iniciando sendCustomPasswordReset (v2 onRequest)...');
-
-  // Check method
-  if (req.method !== 'POST') {
-    return res.status(405).send('Method Not Allowed');
-  }
-
-  const email = req.body.email || (req.body.data && req.body.data.email);
+  const email = data.email;
 
   if (!email) {
     console.error('❌ Email no proporcionado');
-    return res.status(400).json({ error: 'The email argument is required.' });
+    throw new functions.https.HttpsError('invalid-argument', 'El correo electrónico es requerido.');
   }
 
   try {
@@ -535,11 +523,11 @@ exports.sendCustomPasswordReset = onRequest({
     console.log('📨 Enviando correo a través de transporter...');
     await transporter.sendMail(mailOptions);
     console.log('✅ Correo enviado exitosamente');
-    return res.status(200).json({ success: true });
+    return { success: true };
 
   } catch (error) {
     console.error('❌ Error CRÍTICO en sendCustomPasswordReset:', error);
-    return res.status(500).json({ error: `Unable to send password reset email: ${error.message}` });
+    throw new functions.https.HttpsError('internal', `No se pudo enviar el correo: ${error.message}`);
   }
 });
 

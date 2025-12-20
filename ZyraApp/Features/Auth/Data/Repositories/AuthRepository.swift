@@ -3,11 +3,13 @@ import FirebaseAuth
 import FirebaseFirestore
 import FirebaseCore
 import GoogleSignIn
+import FirebaseFunctions
 
 
 final class AuthRepository: AuthRepositoryProtocol {
     private let auth: Auth
     private let db = Firestore.firestore()
+    private let functions = Functions.functions()
     
     var currentUser: User? {
         guard let firebaseUser = auth.currentUser else { return nil }
@@ -139,49 +141,20 @@ final class AuthRepository: AuthRepositoryProtocol {
     }
     
     func sendPasswordReset(email: String) async throws -> Bool {
-        // Use URLSession to call Cloud Function directly (avoids missing module issue)
-        let projectId = "zyra-873d8"
-        let region = "us-central1"
-        let functionName = "sendCustomPasswordReset"
-        let urlString = "https://\(region)-\(projectId).cloudfunctions.net/\(functionName)"
+        let callable = functions.httpsCallable("sendCustomPasswordReset")
         
-        guard let url = URL(string: urlString) else {
-            throw NSError(domain: "AuthError", code: 0, userInfo: [NSLocalizedDescriptionKey: "URL de función inválida"])
-        }
-        
-        var request = URLRequest(url: url)
-        request.httpMethod = "POST"
-        request.setValue("application/json", forHTTPHeaderField: "Content-Type")
-        
-        // Firebase Callable Functions expect body wrapped in "data", but onRequest uses raw body
-        let body: [String: Any] = [
-            "email": email
-        ]
-        
-        request.httpBody = try JSONSerialization.data(withJSONObject: body)
-        
-        let (data, response) = try await URLSession.shared.data(for: request)
-        
-        guard let httpResponse = response as? HTTPURLResponse else {
-             throw NSError(domain: "AuthError", code: 0, userInfo: [NSLocalizedDescriptionKey: "Error de red"])
-        }
-        
-        if httpResponse.statusCode != 200 {
-            // Try to parse error message
-            if let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
-               let message = json["error"] as? String { // onRequest returns { "error": "msg" }
-                throw NSError(domain: "AuthError", code: httpResponse.statusCode, userInfo: [NSLocalizedDescriptionKey: message])
+        do {
+            let result = try await callable.call(["email": email])
+            
+            if let data = result.data as? [String: Any],
+               let success = data["success"] as? Bool {
+                return success
             }
-            throw NSError(domain: "AuthError", code: httpResponse.statusCode, userInfo: [NSLocalizedDescriptionKey: "Error en el servidor: \(httpResponse.statusCode)"])
+            return true
+        } catch {
+            print("❌ [AuthRepository] Error resetting password: \(error.localizedDescription)")
+            throw error
         }
-        
-        // Check for success in response
-        if let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
-           let success = json["success"] as? Bool {
-            return success
-        }
-        
-        return true
     }
     
     func signOut() throws {
