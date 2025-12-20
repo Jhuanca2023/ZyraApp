@@ -1,5 +1,6 @@
 import SwiftUI
 import Combine
+import FirebaseAuth
 
 class AdvancedFiltersViewModel: ObservableObject {
     @Published var startDate: Date = Calendar.current.date(byAdding: .month, value: -1, to: Date())!
@@ -7,12 +8,26 @@ class AdvancedFiltersViewModel: ObservableObject {
     @Published var minAmount: String = ""
     @Published var maxAmount: String = ""
     @Published var selectedCategories: Set<String> = []
+    @Published var allCategories: [String] = []
     
+    private let categoriesRepository = CategoriesRepository()
     
-    let allCategories = [
-        "Alimentación", "Transporte", "Compras", "Entretenimiento", 
-        "Servicios", "Salud", "Educación", "Hogar", "Ingresos", "General"
-    ]
+    func loadCategories() async {
+        guard let userId = Auth.auth().currentUser?.uid else { return }
+        
+        do {
+            let categories = try await categoriesRepository.fetchCategories(for: userId)
+            self.allCategories = categories.map { $0.name }
+            
+            if !allCategories.contains("General") {
+                allCategories.append("General")
+            }
+        } catch {
+            print("Error loading categories for filters: \(error)")
+            self.allCategories = ["Alimentación", "Transporte", "Compras", "Entretenimiento", "Servicios", "Salud", "Educación", "Hogar", "Ingresos", "General"]
+        }
+    }
+
     
     
     func setDateRange(_ range: DateRangeOption) {

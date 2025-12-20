@@ -16,7 +16,7 @@ class BankingRepositoryImpl: BankingRepository {
     }
     
     func getLinks() async throws -> [BankLink] {
-        guard let userId = Auth.auth().currentUser?.uid else {
+        guard let _ = Auth.auth().currentUser?.uid else {
             print("⚠️ [BankingRepository] No authenticated user")
             return []
         }
@@ -47,7 +47,7 @@ class BankingRepositoryImpl: BankingRepository {
     
     // MARK: - Accounts
     func getAccounts(linkId: String?) async throws -> [BankAccount] {
-        guard let userId = Auth.auth().currentUser?.uid else {
+        guard let _ = Auth.auth().currentUser?.uid else {
             print("⚠️ [BankingRepository] No authenticated user")
             return []
         }
@@ -94,7 +94,7 @@ class BankingRepositoryImpl: BankingRepository {
     
     // MARK: - Transactions
     func getTransactions(accountId: String, dateFrom: Date?, dateTo: Date?) async throws -> [BankTransaction] {
-        guard let userId = Auth.auth().currentUser?.uid else {
+        guard let _ = Auth.auth().currentUser?.uid else {
             print("⚠️ [BankingRepository] No authenticated user")
             return []
         }

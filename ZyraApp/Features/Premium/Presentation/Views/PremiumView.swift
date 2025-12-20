@@ -15,11 +15,10 @@ struct PremiumView: View {
     
     var body: some View {
         ZStack {
-            // Background
             Color.white.ignoresSafeArea()
             
             VStack(spacing: 0) {
-                // Custom Header
+             
                 HStack {
                     Button(action: {
                         dismiss()
@@ -39,7 +38,7 @@ struct PremiumView: View {
                 
                 ScrollView(showsIndicators: false) {
                     VStack(spacing: 30) {
-                        // Current Plan (if subscription exists)
+                       
                         if let subscription = viewModel.subscription {
                             VStack(alignment: .leading, spacing: 8) {
                                 Text("Plan Actual")
@@ -73,7 +72,7 @@ struct PremiumView: View {
                             }
                         }
                         
-                        // Hero Section
+                    
                         VStack(spacing: 20) {
                             ZStack {
                                 Circle()
@@ -112,7 +111,7 @@ struct PremiumView: View {
                         }
                         .padding(.top, 20)
                         
-                        // Features List
+               
                         VStack(spacing: 24) {
                             FeatureRow(icon: "sparkles", title: "Zyra AI Advisor", description: "Inteligencia Artificial integrada para analizar tus finanzas.")
                             FeatureRow(icon: "creditcard.fill", title: "Tarjetas Ilimitadas", description: "Crea todas las tarjetas virtuales que necesites.")
@@ -122,8 +121,6 @@ struct PremiumView: View {
                             FeatureRow(icon: "eye.slash.fill", title: "Sin Anuncios", description: "Experiencia premium sin interrupciones.")
                         }
                         .padding(.horizontal)
-                        
-                        // Pricing Plan
                         VStack(spacing: 16) {
                             Text("Plan Mensual")
                                 .font(.caption)
@@ -163,8 +160,7 @@ struct PremiumView: View {
                         Spacer(minLength: 40)
                     }
                 }
-                
-                // Action Button
+
                 VStack {
                     if let subscription = viewModel.subscription {
                         if subscription.isPremium {
@@ -280,7 +276,6 @@ struct PremiumView: View {
                 if let windowScene = UIApplication.shared.connectedScenes.first as? UIWindowScene,
                    let window = windowScene.windows.first {
                     
-                    // Find the top-most view controller to present from
                     var topController = window.rootViewController
                     while let presentedViewController = topController?.presentedViewController {
                         topController = presentedViewController
@@ -311,9 +306,6 @@ struct PremiumView: View {
         switch result {
         case .completed:
             print("✅ [PremiumView] Payment completed")
-            
-            // Extract PaymentIntentID from Client Secret
-            // Format: pi_123456789_secret_987654321
             if let clientSecret = currentClientSecret {
                 let components = clientSecret.components(separatedBy: "_secret_")
                 if let paymentIntentId = components.first {
@@ -321,7 +313,7 @@ struct PremiumView: View {
                         try await paymentService.confirmPremiumSubscription(paymentIntentId: paymentIntentId)
                         print("✅ [PremiumView] Subscription confirmed with backend")
                         
-                        // Trigger notification
+                      
                         if let userId = Auth.auth().currentUser?.uid {
                             let notificationsRepo = NotificationsRepository()
                             let notification = NotificationModel(
@@ -336,7 +328,7 @@ struct PremiumView: View {
                         }
                     } catch {
                         print("❌ [PremiumView] Failed to confirm subscription: \(error.localizedDescription)")
-                        // Even if this fails, we should try to fetch subscription as it might have been updated by webhook (if configured)
+                        
                     }
                 }
             }

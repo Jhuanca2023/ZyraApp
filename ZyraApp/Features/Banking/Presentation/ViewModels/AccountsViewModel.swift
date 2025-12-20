@@ -62,7 +62,7 @@ class AccountsViewModel: ObservableObject {
             
             // Delete each link with delay to avoid rate limiting
             for (index, link) in links.enumerated() {
-                print("   [\(index + 1)/\(links.count)] Deleting link: \(link.institution ?? "Unknown")")
+                print("   [\(index + 1)/\(links.count)] Deleting link: \(link.institution)")
                 
                 do {
                     try await repository.deleteLink(linkId: link.id)

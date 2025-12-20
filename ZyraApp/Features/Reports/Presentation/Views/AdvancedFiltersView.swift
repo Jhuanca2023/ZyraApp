@@ -133,6 +133,7 @@ struct AdvancedFiltersView: View {
             }
             .task {
                 await subscriptionViewModel.fetchSubscription()
+                await viewModel.loadCategories()
             }
             .sheet(isPresented: $showPremiumView) {
                 PremiumView()
