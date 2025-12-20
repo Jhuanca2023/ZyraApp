@@ -12,6 +12,7 @@ class MovementsViewModel: ObservableObject {
     @Published var exportedFileURL: URL?
     @Published var showShareSheet = false
     @Published var alertMessage: String? // New: For showing validation messages
+    @Published var transactionSuccess = false // New: To signal successful transaction
     
     // Filtro por tarjeta activa (se implementará gestión completa más adelante)
     @AppStorage("activeCardId") private var activeCardId: String = "default"
@@ -164,17 +165,6 @@ class MovementsViewModel: ObservableObject {
                             await MainActor.run {
                                 self.alertMessage = "Saldo insuficiente en la tarjeta actual."
                             }
-                            
-                            // Also send a notification for insufficient balance
-                            let balanceNotification = NotificationModel(
-                                date: Date(),
-                                message: "Intento de gasto fallido: Saldo insuficiente en \(card.cardName)",
-                                app: "Zyra",
-                                type: .retiro,
-                                amount: amount,
-                                category: category
-                            )
-                            try? await notificationsRepository.addNotification(userId: userId, notification: balanceNotification)
                             return 
                         }
                     }
@@ -230,6 +220,11 @@ class MovementsViewModel: ObservableObject {
                 }
                 
                 loadMovements()
+                
+                // Signal success
+                await MainActor.run {
+                    self.transactionSuccess = true
+                }
             } catch {
                 await MainActor.run {
                     self.errorMessage = "Error guardando movimiento: \(error.localizedDescription)"

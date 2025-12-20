@@ -247,8 +247,6 @@ struct AddMovementSheet: View {
                         categoryColor: category.color,
                         cardId: selectedCardId
                     )
-                    
-                    dismiss()
                 }) {
                     Text("Agregar Transaccion")
                         .font(.system(size: 18, weight: .semibold))
@@ -269,6 +267,7 @@ struct AddMovementSheet: View {
         .onAppear {
             loadCategories()
             loadCards()
+            viewModel.transactionSuccess = false // Reset flag
         }
         .onChange(of: selectedType) {
             
@@ -287,6 +286,11 @@ struct AddMovementSheet: View {
         } message: {
             if let message = viewModel.alertMessage {
                 Text(message)
+            }
+        }
+        .onChange(of: viewModel.transactionSuccess) { oldValue, newValue in
+            if newValue {
+                dismiss()
             }
         }
     }
