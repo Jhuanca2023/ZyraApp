@@ -15,7 +15,7 @@ struct BankAccountsSettingsView: View {
             Color(.systemGray6).ignoresSafeArea()
             
             VStack(spacing: 0) {
-                // Header
+               
                 HStack {
                     BackButton(action: {
                         dismiss()
@@ -38,7 +38,7 @@ struct BankAccountsSettingsView: View {
                 ScrollView(showsIndicators: false) {
                     VStack(spacing: 20) {
                         
-                        // Connected accounts count
+                       
                         if !viewModel.accounts.isEmpty {
                             HStack {
                                 VStack(alignment: .leading, spacing: 4) {
@@ -56,7 +56,7 @@ struct BankAccountsSettingsView: View {
                             .cornerRadius(12)
                         }
                         
-                        // Connect new bank button
+                        
                         Button(action: {
                             Task {
                                 await openWidget()
@@ -108,7 +108,7 @@ struct BankAccountsSettingsView: View {
                         }
                         .disabled(isLoadingWidget)
                         
-                        // View all accounts button
+                       
                         if !viewModel.accounts.isEmpty {
                             NavigationLink(destination: AccountsListView()) {
                                 HStack {
@@ -143,7 +143,7 @@ struct BankAccountsSettingsView: View {
                             }
                         }
                         
-                        // Development tools section
+                        
                         #if DEBUG
                         VStack(spacing: 12) {
                             HStack {

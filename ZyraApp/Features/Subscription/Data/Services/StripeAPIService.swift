@@ -4,7 +4,7 @@ class StripeAPIService {
     private let config = StripeConfig.shared
     private let session = URLSession.shared
     
-    // MARK: - Customer Management
+   
     
     func createCustomer(email: String, name: String) async throws -> StripeCustomer {
         print("👤 [Stripe] Creating customer...")
@@ -66,7 +66,7 @@ class StripeAPIService {
         return customer
     }
     
-    // MARK: - Subscription Management
+ 
     
     func createSubscription(customerId: String, priceId: String) async throws -> StripeSubscription {
         print("💳 [Stripe] Creating subscription...")
@@ -155,7 +155,7 @@ class StripeAPIService {
         return subscription
     }
     
-    // MARK: - Payment Intent
+   
     
     func createPaymentIntent(amount: Int, currency: String = "usd", customerId: String) async throws -> StripePaymentIntent {
         print("💰 [Stripe] Creating payment intent...")

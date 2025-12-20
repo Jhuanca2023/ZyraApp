@@ -1,6 +1,6 @@
 import Foundation
 
-// MARK: - Stripe Customer
+
 struct StripeCustomer: Codable {
     let id: String
     let email: String?
@@ -8,7 +8,7 @@ struct StripeCustomer: Codable {
     let created: Int
 }
 
-// MARK: - Stripe Subscription
+
 struct StripeSubscription: Codable {
     let id: String
     let customer: String
@@ -38,7 +38,7 @@ struct StripeSubscriptionItem: Codable {
     let price: StripePrice
 }
 
-// MARK: - Stripe Price
+
 struct StripePrice: Codable {
     let id: String
     let product: String
@@ -65,7 +65,7 @@ struct StripePriceRecurring: Codable {
     }
 }
 
-// MARK: - Stripe Payment Intent
+
 struct StripePaymentIntent: Codable {
     let id: String
     let amount: Int
@@ -82,7 +82,7 @@ struct StripePaymentIntent: Codable {
     }
 }
 
-// MARK: - Stripe Error
+
 struct StripeError: Codable {
     let error: StripeErrorDetail
 }
@@ -93,7 +93,7 @@ struct StripeErrorDetail: Codable {
     let code: String?
 }
 
-// MARK: - Custom Error Type
+
 enum StripeAPIError: LocalizedError {
     case networkError(String)
     case decodingError(String)

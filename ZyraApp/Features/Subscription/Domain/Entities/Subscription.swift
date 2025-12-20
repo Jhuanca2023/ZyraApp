@@ -1,6 +1,6 @@
 import Foundation
 
-// MARK: - Subscription Status
+
 enum SubscriptionStatus: String, Codable {
     case free = "free"
     case active = "active"
@@ -9,7 +9,7 @@ enum SubscriptionStatus: String, Codable {
     case trialing = "trialing"
 }
 
-// MARK: - Subscription Plan
+
 enum SubscriptionPlan: String, Codable {
     case free = "free"
     case premium = "premium"
@@ -28,7 +28,7 @@ enum SubscriptionPlan: String, Codable {
         case .free:
             return 0.0
         case .premium:
-            return 9.99 // $9.99/mes
+            return 9.99
         }
     }
     
@@ -62,7 +62,7 @@ enum SubscriptionPlan: String, Codable {
     }
 }
 
-// MARK: - User Subscription
+
 struct UserSubscription: Identifiable, Codable {
     let id: String
     let userId: String
@@ -85,7 +85,7 @@ struct UserSubscription: Identifiable, Codable {
     }
     
     var canCreateMoreCards: Bool {
-        // This will be checked against actual card count in the repository
+     
         return isPremium
     }
     
@@ -102,7 +102,7 @@ struct UserSubscription: Identifiable, Codable {
     }
 }
 
-// MARK: - Mock Data
+
 extension UserSubscription {
     static var mockFree: UserSubscription {
         UserSubscription(

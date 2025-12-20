@@ -8,13 +8,13 @@ class AdvancedFiltersViewModel: ObservableObject {
     @Published var maxAmount: String = ""
     @Published var selectedCategories: Set<String> = []
     
-    // Available categories (Could be loaded from repository)
+    
     let allCategories = [
         "Alimentación", "Transporte", "Compras", "Entretenimiento", 
         "Servicios", "Salud", "Educación", "Hogar", "Ingresos", "General"
     ]
     
-    // Quick Date Ranges
+    
     func setDateRange(_ range: DateRangeOption) {
         let calendar = Calendar.current
         let today = Date()

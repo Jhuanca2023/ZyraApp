@@ -5,7 +5,7 @@ import FirebaseAuth
 class PaymentService {
     private let functions = Functions.functions()
     
-    // MARK: - Create Payment Intent
+    
     
     func createPaymentIntent(amount: Int = 999, currency: String = "usd") async throws -> PaymentIntentResponse {
         print("💳 [PaymentService] Creating payment intent...")
@@ -17,7 +17,7 @@ class PaymentService {
         
         print("👤 [PaymentService] User authenticated: \(currentUser.uid)")
         
-        // Debug: Try to force refresh the token to check validity
+        
         do {
             let token = try await currentUser.getIDTokenResult(forcingRefresh: true)
             print("🎟️ [PaymentService] Token refreshed successfully. Expiration: \(token.expirationDate)")
@@ -66,7 +66,7 @@ class PaymentService {
         }
     }
     
-    // MARK: - Confirm Premium Subscription
+    
     
     func confirmPremiumSubscription(paymentIntentId: String) async throws {
         print("💎 [PaymentService] Confirming premium subscription...")
@@ -92,7 +92,7 @@ class PaymentService {
         }
     }
     
-    // MARK: - Cancel Subscription
+   
     
     func cancelSubscription() async throws {
         print("❌ [PaymentService] Canceling subscription...")
@@ -117,14 +117,14 @@ class PaymentService {
     }
 }
 
-// MARK: - Response Models
+
 
 struct PaymentIntentResponse {
     let clientSecret: String
     let customerId: String
 }
 
-// MARK: - Payment Errors
+
 
 enum PaymentError: LocalizedError {
     case invalidResponse
