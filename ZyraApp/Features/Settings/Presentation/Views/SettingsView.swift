@@ -3,7 +3,10 @@ import SwiftUI
 struct SettingsView: View {
     @EnvironmentObject private var authCoordinator: AuthCoordinator
     @EnvironmentObject var tabBarManager: TabBarManager
+    @StateObject private var subscriptionViewModel = SubscriptionViewModel()
     @Environment(\.dismiss) private var dismiss
+    @State private var showPremiumSheet = false
+    @State private var navigateToAIAdvisor = false
     
     var body: some View {
         NavigationStack {
@@ -78,13 +81,16 @@ struct SettingsView: View {
                             )
                             
                             
-                            SettingsRow(
+                            SettingsActionRow(
                                 iconView: AIAdvisorSettingsIcon(),
                                 title: "Zyra AI Advisor",
-                                destination: AnyView(
-                                    AIAdvisorView()
-                                        .environmentObject(SubscriptionViewModel())
-                                )
+                                action: {
+                                    if subscriptionViewModel.isPremium {
+                                        navigateToAIAdvisor = true
+                                    } else {
+                                        showPremiumSheet = true
+                                    }
+                                }
                             )
                             
                             SettingsRow(
@@ -119,8 +125,19 @@ struct SettingsView: View {
                 }
             }
             .navigationBarHidden(true)
+            .navigationDestination(isPresented: $navigateToAIAdvisor) {
+                AIAdvisorView()
+                    .environmentObject(subscriptionViewModel)
+            }
+            .sheet(isPresented: $showPremiumSheet) {
+                PremiumView()
+                    .environmentObject(tabBarManager)
+            }
             .onAppear {
                 tabBarManager.show()
+                Task {
+                    await subscriptionViewModel.fetchSubscription()
+                }
             }
         }
     }
