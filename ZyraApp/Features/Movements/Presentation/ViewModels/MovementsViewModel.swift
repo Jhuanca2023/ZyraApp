@@ -11,6 +11,7 @@ class MovementsViewModel: ObservableObject {
     @Published var filterViewModel = AdvancedFiltersViewModel()
     @Published var exportedFileURL: URL?
     @Published var showShareSheet = false
+    @Published var alertMessage: String? // New: For showing validation messages
     
     // Filtro por tarjeta activa (se implementará gestión completa más adelante)
     @AppStorage("activeCardId") private var activeCardId: String = "default"
@@ -153,22 +154,47 @@ class MovementsViewModel: ObservableObject {
     ) {
         guard let userId = Auth.auth().currentUser?.uid else { return }
         
-        let movement = Movement(
-            userId: userId,
-            type: type,
-            description: description,
-            amount: amount,
-            category: category,
-            categoryIcon: categoryIcon,
-            categoryColor: categoryColor,
-            cardId: cardId
-        )
-        
         Task {
             do {
+                // 1. Balance Validation for expenses
+                if type == .expense {
+                    let cardsRepo = CardsRepository()
+                    if let card = try await cardsRepo.getCard(userId: userId, cardId: cardId) {
+                        if card.balance < amount {
+                            await MainActor.run {
+                                self.alertMessage = "Saldo insuficiente en la tarjeta actual."
+                            }
+                            
+                            // Also send a notification for insufficient balance
+                            let balanceNotification = NotificationModel(
+                                date: Date(),
+                                message: "Intento de gasto fallido: Saldo insuficiente en \(card.cardName)",
+                                app: "Zyra",
+                                type: .retiro,
+                                amount: amount,
+                                category: category
+                            )
+                            try? await notificationsRepository.addNotification(userId: userId, notification: balanceNotification)
+                            return 
+                        }
+                    }
+                }
+
+                // 2. Add the movement
+                let movement = Movement(
+                    userId: userId,
+                    type: type,
+                    description: description,
+                    amount: amount,
+                    category: category,
+                    categoryIcon: categoryIcon,
+                    categoryColor: categoryColor,
+                    cardId: cardId
+                )
+                
                 try await repository.addMovement(movement)
                 
-                // Trigger notification
+                // 3. Trigger standard notification
                 let notification = NotificationModel(
                     date: Date(),
                     message: movement.type == .income ? "¡Recibiste un ingreso!" : "Se registró un nuevo gasto",
@@ -179,9 +205,35 @@ class MovementsViewModel: ObservableObject {
                 )
                 try? await notificationsRepository.addNotification(userId: userId, notification: notification)
                 
+                // 4. Budget Alert Check (only for expenses)
+                if type == .expense {
+                    let budgetsVM = BudgetsViewModel()
+                    await budgetsVM.loadBudgets()
+                    if let progress = budgetsVM.getBudgetProgress(category: category) {
+                        if progress.spent >= progress.limit {
+                            // Budget exceeded!
+                           let budgetNotification = NotificationModel(
+                               date: Date(),
+                               message: "⚠️ Ahorra más en \(category). Ya cumpliste tu presupuesto.",
+                               app: "Zyra",
+                               type: .retiro,
+                               amount: amount,
+                               category: category
+                           )
+                           try? await notificationsRepository.addNotification(userId: userId, notification: budgetNotification)
+                           
+                           await MainActor.run {
+                               self.alertMessage = "¡Presupuesto alcanzado! Ahorra más en \(category)."
+                           }
+                        }
+                    }
+                }
+                
                 loadMovements()
             } catch {
-                self.errorMessage = "Error guardando movimiento: \(error.localizedDescription)"
+                await MainActor.run {
+                    self.errorMessage = "Error guardando movimiento: \(error.localizedDescription)"
+                }
             }
         }
     }

@@ -51,7 +51,6 @@ class BudgetsViewModel: ObservableObject {
             // 4. Calculate spent amount for each budget
             for i in 0..<loadedBudgets.count {
                 let budgetCategory = loadedBudgets[i].category
-                let budgetCategoryLower = budgetCategory.lowercased()
                 
                 // Calculate from Bank Transactions
                 let bankSpent = (bankTransactions ?? []).filter { transaction in
@@ -104,6 +103,21 @@ class BudgetsViewModel: ObservableObject {
         } catch {
             errorMessage = error.localizedDescription
         }
+    }
+    
+    func getBudgetProgress(category: String) -> (spent: Double, limit: Double)? {
+        if let budget = budgets.first(where: { $0.category == category }),
+           let spent = budget.spent {
+            return (spent: spent, limit: budget.amountLimit)
+        }
+        
+        // Also check "General" budget if specific one not found
+        if let generalBudget = budgets.first(where: { $0.category == "General" }),
+           let spent = generalBudget.spent {
+            return (spent: spent, limit: generalBudget.amountLimit)
+        }
+        
+        return nil
     }
     
     private func loadAvailableCategories(userId: String) async {
