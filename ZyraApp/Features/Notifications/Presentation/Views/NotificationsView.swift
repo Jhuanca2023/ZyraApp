@@ -32,27 +32,37 @@ struct NotificationsView: View {
                 .padding(.top, 20)
                 .padding(.bottom, 10)
                 
-                ScrollView {
-                    VStack(alignment: .leading, spacing: 16) {
+                if viewModel.notifications.isEmpty && !viewModel.isLoading {
+                    VStack(spacing: 20) {
+                        Spacer()
+                        Image(systemName: "bell.slash")
+                            .font(.system(size: 50))
+                            .foregroundColor(.gray.opacity(0.3))
+                        Text("No tienes notificaciones")
+                            .font(.system(size: 16))
+                            .foregroundColor(.gray)
+                        Spacer()
+                    }
+                    .frame(maxWidth: .infinity)
+                } else {
+                    List {
                         ForEach(viewModel.notifications) { item in
                             NotificationItem(notification: item)
-                        }
-                        
-                        if viewModel.notifications.isEmpty && !viewModel.isLoading {
-                            VStack(spacing: 20) {
-                                Spacer().frame(height: 100)
-                                Image(systemName: "bell.slash")
-                                    .font(.system(size: 50))
-                                    .foregroundColor(.gray.opacity(0.3))
-                                Text("No tienes notificaciones")
-                                    .font(.system(size: 16))
-                                    .foregroundColor(.gray)
-                                Spacer()
-                            }
-                            .frame(maxWidth: .infinity)
+                                .listRowSeparator(.hidden)
+                                .listRowBackground(Color.clear)
+                                .listRowInsets(EdgeInsets(top: 8, leading: 20, bottom: 8, trailing: 20))
+                                .swipeActions(edge: .trailing, allowsFullSwipe: true) {
+                                    Button(role: .destructive) {
+                                        viewModel.deleteNotification(item)
+                                    } label: {
+                                        Label("Eliminar", systemImage: "trash")
+                                    }
+                                    .tint(.red)
+                                }
                         }
                     }
-                    .padding(.vertical)
+                    .listStyle(.plain)
+                    .scrollContentBackground(.hidden)
                 }
             }
         }

@@ -26,4 +26,17 @@ class NotificationsViewModel: ObservableObject {
     deinit {
         listener?.remove()
     }
+    
+    func deleteNotification(_ notification: NotificationModel) {
+        guard let userId = Auth.auth().currentUser?.uid,
+              let notificationId = notification.id else { return }
+        
+        Task {
+            do {
+                try await repository.deleteNotification(userId: userId, notificationId: notificationId)
+            } catch {
+                print("Error deleting notification: \(error)")
+            }
+        }
+    }
 }

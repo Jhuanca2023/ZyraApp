@@ -38,4 +38,12 @@ class NotificationsRepository {
                 completion(notifications)
             }
     }
+    
+    func deleteNotification(userId: String, notificationId: String) async throws {
+        try await db.collection("users")
+            .document(userId)
+            .collection(collection)
+            .document(notificationId)
+            .delete()
+    }
 }

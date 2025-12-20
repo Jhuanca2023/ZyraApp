@@ -46,11 +46,13 @@ struct CategoriasView: View {
                                 .listRowInsets(EdgeInsets(top: 0, leading: 20, bottom: 0, trailing: 0))
                         ) {
                             ForEach(viewModel.gastos) { categoria in
-                                CategoryItem(
-                                    icon: categoria.icon,
-                                    name: categoria.name,
-                                    color: categoria.color
-                                )
+                                NavigationLink(destination: CategoryHistoryView(category: categoria)) {
+                                    CategoryItem(
+                                        icon: categoria.icon,
+                                        name: categoria.name,
+                                        color: categoria.color
+                                    )
+                                }
                                 .listRowSeparator(.hidden)
                                 .listRowBackground(Color.clear)
                                 .listRowInsets(EdgeInsets())
@@ -75,11 +77,13 @@ struct CategoriasView: View {
                                 .listRowInsets(EdgeInsets(top: 15, leading: 20, bottom: 0, trailing: 0))
                         ) {
                             ForEach(viewModel.ingresos) { categoria in
-                                CategoryItem(
-                                    icon: categoria.icon,
-                                    name: categoria.name,
-                                    color: categoria.color
-                                )
+                                NavigationLink(destination: CategoryHistoryView(category: categoria)) {
+                                    CategoryItem(
+                                        icon: categoria.icon,
+                                        name: categoria.name,
+                                        color: categoria.color
+                                    )
+                                }
                                 .listRowSeparator(.hidden)
                                 .listRowBackground(Color.clear)
                                 .listRowInsets(EdgeInsets())
