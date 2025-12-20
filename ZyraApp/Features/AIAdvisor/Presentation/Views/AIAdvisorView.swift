@@ -6,8 +6,6 @@ struct AIAdvisorView: View {
     @EnvironmentObject var tabBarManager: TabBarManager
     @Environment(\.dismiss) private var dismiss
     @State private var messageText = ""
-    @State private var showUpgradeAlert = false
-    @State private var showPremiumSheet = false
     @FocusState private var isTextFieldFocused: Bool
     
     var body: some View {
@@ -112,30 +110,16 @@ struct AIAdvisorView: View {
         .onDisappear {
             tabBarManager.show()
         }
-        .alert("Premium Requerido", isPresented: $showUpgradeAlert) {
-            Button("Cerrar", role: .cancel) {
-                dismiss()
-            }
-            Button("Ver Premium") {
-                showPremiumSheet = true
-            }
-        } message: {
-            Text("Zyra AI es una funcionalidad exclusiva para usuarios Premium. Actualiza tu plan para acceder.")
-        }
-        .fullScreenCover(isPresented: $showPremiumSheet) {
-            PremiumView()
-                .environmentObject(tabBarManager)
-        }
     }
     
     private func checkPremiumStatus() {
         guard let subscription = subscriptionViewModel.subscription else {
-            showUpgradeAlert = true
+            dismiss()
             return
         }
         
         if !subscription.isPremium {
-            showUpgradeAlert = true
+            dismiss()
         }
     }
     
