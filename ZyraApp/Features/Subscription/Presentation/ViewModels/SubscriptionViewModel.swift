@@ -93,7 +93,7 @@ class SubscriptionViewModel: ObservableObject {
             let sub = try await repository.cancelSubscription(userId: userId)
             self.subscription = sub
             
-            // Trigger notification
+            
             let notification = NotificationModel(
                 date: Date(),
                 message: "Tu suscripción ha sido cancelada.",

@@ -3,6 +3,9 @@ import SwiftUI
 struct ServiceCenterView: View {
     @Environment(\.dismiss) private var dismiss
     @State private var expandedFaqId: Int? = nil
+    @State private var showContactAlert = false
+    @State private var contactAlertTitle = ""
+    @State private var contactAlertMessage = ""
     
     let faqs = [
         FAQ(id: 1, question: "¿Cómo funciona Zyra?", answer: "Zyra es una plataforma de gestión financiera que te permite conectar tus cuentas bancarias, crear tarjetas virtuales y analizar tus gastos de forma inteligente."),
@@ -88,15 +91,15 @@ struct ServiceCenterView: View {
                             
                             HStack(spacing: 16) {
                                 ContactCard(icon: "message.fill", title: "Chat", color: .green) {
-                                    // Action for WhatsApp/Chat
+                                    openWhatsApp()
                                 }
                                 
                                 ContactCard(icon: "envelope.fill", title: "Email", color: .blue) {
-                                    // Action for Email
+                                    openEmail()
                                 }
                                 
                                 ContactCard(icon: "phone.fill", title: "Llamar", color: .purple) {
-                                    // Action for Call
+                                    openPhone()
                                 }
                             }
                             .padding(.horizontal, 20)
@@ -123,6 +126,70 @@ struct ServiceCenterView: View {
             }
         }
         .navigationBarHidden(true)
+        .alert(contactAlertTitle, isPresented: $showContactAlert) {
+            Button("Copiar", action: {
+                UIPasteboard.general.string = contactAlertMessage
+            })
+            Button("Cerrar", role: .cancel) { }
+        } message: {
+            Text(contactAlertMessage)
+        }
+    }
+      // Si falla (simulador), mostrar alerta
+    private func openWhatsApp() {
+        let phoneNumber = "51946654784"
+        let message = "Hola, necesito ayuda con Zyra"
+        let urlString = "https://wa.me/\(phoneNumber)?text=\(message.addingPercentEncoding(withAllowedCharacters: .urlQueryAllowed) ?? "")"
+        
+        if let url = URL(string: urlString) {
+            UIApplication.shared.open(url) { success in
+                if !success {
+                  
+                    DispatchQueue.main.async {
+                        contactAlertTitle = "WhatsApp"
+                        contactAlertMessage = "+51 946654784"
+                        showContactAlert = true
+                    }
+                }
+            }
+        }
+    }
+    
+    private func openEmail() {
+        let email = "fitdeskdev@gmail.com"
+        let subject = "Soporte Zyra"
+        let body = "Hola, necesito ayuda con:"
+        
+        let urlString = "mailto:\(email)?subject=\(subject.addingPercentEncoding(withAllowedCharacters: .urlQueryAllowed) ?? "")&body=\(body.addingPercentEncoding(withAllowedCharacters: .urlQueryAllowed) ?? "")"
+        
+        if let url = URL(string: urlString) {
+            UIApplication.shared.open(url) { success in
+                if !success {
+                    
+                    DispatchQueue.main.async {
+                        contactAlertTitle = "Email de Soporte"
+                        contactAlertMessage = "fitdeskdev@gmail.com"
+                        showContactAlert = true
+                    }
+                }
+            }
+        }
+    }
+    
+    private func openPhone() {
+        let phoneNumber = "946654784"
+        if let url = URL(string: "tel://\(phoneNumber)") {
+            UIApplication.shared.open(url) { success in
+                if !success {
+                   
+                    DispatchQueue.main.async {
+                        contactAlertTitle = "Teléfono de Soporte"
+                        contactAlertMessage = "946654784"
+                        showContactAlert = true
+                    }
+                }
+            }
+        }
     }
 }
 
