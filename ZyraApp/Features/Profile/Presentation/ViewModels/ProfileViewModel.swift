@@ -30,10 +30,10 @@ class ProfileViewModel: ObservableObject {
     func loadCards() {
         guard let userId = Auth.auth().currentUser?.uid else { return }
         
-        Task {
+        Task { [weak self] in
             do {
-                let manualCards = try await cardsRepository.getCards(userId: userId)
-                DispatchQueue.main.async {
+                let manualCards = try await self?.cardsRepository.getCards(userId: userId) ?? []
+                await MainActor.run {
                     // Map manual cards to ConnectedBank items
                     let cardBanks = manualCards.map { card in
                         ConnectedBank(
@@ -44,7 +44,7 @@ class ProfileViewModel: ObservableObject {
                         )
                     }
                     
-                    self.connectedBanks = cardBanks
+                    self?.connectedBanks = cardBanks
                 }
             } catch {
                 print("Error al cargar tarjetas para el perfil: \(error)")

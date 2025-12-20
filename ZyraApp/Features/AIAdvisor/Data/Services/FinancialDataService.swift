@@ -4,6 +4,7 @@ import FirebaseFirestore
 
 class FinancialDataService {
     private let movementsRepository = MovementsRepository()
+    private let categoriesRepository = CategoriesRepository()
     
     func generateFinancialSummary() async throws -> FinancialSummary {
         guard let userId = Auth.auth().currentUser?.uid else {
@@ -29,11 +30,14 @@ class FinancialDataService {
                 userName = displayName
             }
         }
+        // Get user categories
+        let userCategories = (try? await categoriesRepository.fetchCategories(for: userId)) ?? []
+        let expenseCategories = userCategories.filter { $0.type == .expense }
         
-        
+        // Get current month movements
         let currentMonthMovements = try await movementsRepository.fetchMovements(for: userId)
         
-       
+        // Get previous month movements
         let previousMonthMovements = try await getPreviousMonthMovements(userId: userId)
         
        
@@ -51,6 +55,12 @@ class FinancialDataService {
         
       
         var categoryBreakdown: [String: Double] = [:]
+        
+        // Initialize breakdown with all user categories (to show 0 if no gastos)
+        for cat in expenseCategories {
+            categoryBreakdown[cat.name] = 0.0
+        }
+        
         for movement in currentMonthMovements where movement.type == .expense {
             let category = movement.category
             categoryBreakdown[category, default: 0] += movement.amount
@@ -77,7 +87,8 @@ class FinancialDataService {
             topCategories: topCategories,
             monthComparison: monthComparison,
             totalIncome: currentMonthIncome,
-            totalExpenses: currentMonthExpenses
+            totalExpenses: currentMonthExpenses,
+            allCategories: expenseCategories.map { $0.name }
         )
     }
     

@@ -9,6 +9,7 @@ struct FinancialSummary {
     let monthComparison: Double
     let totalIncome: Double
     let totalExpenses: Double
+    let allCategories: [String]
     
     var formattedSummary: String {
         var summary = """
@@ -23,8 +24,12 @@ struct FinancialSummary {
         """
         
         for (index, category) in topCategories.prefix(5).enumerated() {
-            summary += "\n\(index + 1). \(category.category): S/\(String(format: "%.2f", category.amount)) (\(String(format: "%.1f", category.percentage))%)"
+            if category.amount > 0 {
+                summary += "\n\(index + 1). \(category.category): S/\(String(format: "%.2f", category.amount)) (\(String(format: "%.1f", category.percentage))%)"
+            }
         }
+        
+        summary += "\n\nTodas las categorías configuradas: \(allCategories.joined(separator: ", "))"
         
         let comparisonText = monthComparison >= 0 ? "aumentó" : "disminuyó"
         summary += "\n\nComparación con mes anterior: \(comparisonText) \(String(format: "%.1f", abs(monthComparison)))%"
