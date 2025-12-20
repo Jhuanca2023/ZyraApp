@@ -84,7 +84,7 @@ class MovementsRepository {
         do {
             let cardSnapshot = try await cardRef.getDocument()
             
-            if cardSnapshot.exists, var cardData = cardSnapshot.data() {
+            if cardSnapshot.exists, let cardData = cardSnapshot.data() {
                 var newBalance: Double = cardData["balance"] as? Double ?? 0.0
                 
                 if movement.type == .income {

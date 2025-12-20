@@ -279,6 +279,16 @@ struct AddMovementSheet: View {
                 selectedCategory = nil
             }
         }
+        .alert("Aviso de Zyra", isPresented: Binding(
+            get: { viewModel.alertMessage != nil },
+            set: { if !$0 { viewModel.alertMessage = nil } }
+        )) {
+            Button("Entendido", role: .cancel) { }
+        } message: {
+            if let message = viewModel.alertMessage {
+                Text(message)
+            }
+        }
     }
 }
 

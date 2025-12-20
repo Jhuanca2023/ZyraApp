@@ -51,7 +51,7 @@ struct CreateBudgetView: View {
                     selectedCategory = viewModel.availableCategories[0]
                 }
             }
-            .onChange(of: viewModel.availableCategories) { newValue in
+            .onChange(of: viewModel.availableCategories) { oldValue, newValue in
                 if selectedCategory.isEmpty && !newValue.isEmpty {
                     selectedCategory = newValue[0]
                 }
