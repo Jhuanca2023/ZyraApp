@@ -77,6 +77,13 @@ class SmartCategorizationService {
     }
     
     func categorize(description: String, merchantName: String? = nil, originalCategory: String? = nil) -> (category: String, icon: String) {
+        // 0. If we already have a specific category, respect it
+        if let original = originalCategory, original != "General" && !original.isEmpty {
+            // Try to find the icon for this category in our rules
+            let ruleIcon = rules.first(where: { $0.categoryId == original })?.icon ?? "💰"
+            return (original, ruleIcon)
+        }
+        
         let textToSearch = (description + " " + (merchantName ?? "")).lowercased()
         
         // 1. Check rules

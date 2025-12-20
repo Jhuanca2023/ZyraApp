@@ -5,17 +5,24 @@ import FirebaseAuth
 @MainActor
 class BudgetsViewModel: ObservableObject {
     @Published var budgets: [Budget] = []
+    @Published var availableCategories: [String] = []
     @Published var isLoading = false
     @Published var errorMessage: String?
     
     private let repository: BudgetRepository
+    private let categoriesRepository: CategoriesRepository
+    private let movementsRepository: MovementsRepository
     private let transactionUseCase: FetchTransactionsUseCase
     
     init(
         repository: BudgetRepository = BudgetRepositoryImpl(),
+        categoriesRepository: CategoriesRepository = CategoriesRepository(),
+        movementsRepository: MovementsRepository = MovementsRepository(),
         transactionUseCase: FetchTransactionsUseCase = FetchTransactionsUseCase(repository: BankingRepositoryImpl())
     ) {
         self.repository = repository
+        self.categoriesRepository = categoriesRepository
+        self.movementsRepository = movementsRepository
         self.transactionUseCase = transactionUseCase
     }
     
@@ -25,30 +32,43 @@ class BudgetsViewModel: ObservableObject {
         isLoading = true
         defer { isLoading = false }
         
+        await loadAvailableCategories(userId: userId)
+        
         do {
             // 1. Load Budgets config
             var loadedBudgets = try await repository.getBudgets(userId: userId)
             
-            // 2. Load Transactions for current month
+            // 2. Load Transactions for current month (Bank)
             let (startDate, endDate) = getCurrentMonthRange()
-            let transactions = try await transactionUseCase.getAllTransactions(dateFrom: startDate, dateTo: endDate)
+            let bankTransactions = try? await transactionUseCase.getAllTransactions(dateFrom: startDate, dateTo: endDate)
             
-            // 3. Calculate spent amount for each budget
+            // 3. Load Manual Movements for current month
+            let manualMovements = try? await movementsRepository.fetchMovements(for: userId)
+            let currentMonthMovements = (manualMovements ?? []).filter { movement in
+                movement.date >= startDate && movement.date <= endDate
+            }
+            
+            // 4. Calculate spent amount for each budget
             for i in 0..<loadedBudgets.count {
-                let category = loadedBudgets[i].category.lowercased()
+                let budgetCategory = loadedBudgets[i].category
+                let budgetCategoryLower = budgetCategory.lowercased()
                 
-                // Filter transactions matching category
-                // Note: Logic matches the one in MovementsViewModel for icons, roughly
-                let spent = transactions.filter { transaction in
+                // Calculate from Bank Transactions
+                let bankSpent = (bankTransactions ?? []).filter { transaction in
                     guard let transCategory = transaction.category?.lowercased() else { return false }
                     return transaction.type == .outflow && isMatchingCategory(
                         transCategory,
-                        budgetCategory: category,
+                        budgetCategory: budgetCategory,
                         transactionDescription: transaction.description
                     )
                 }.reduce(0.0) { $0 + abs($1.amount) }
                 
-                loadedBudgets[i].spent = spent
+                // Calculate from Manual Movements
+                let manualSpent = currentMonthMovements.filter { movement in
+                    return movement.type == .expense && (budgetCategory == "General" || movement.category == budgetCategory)
+                }.reduce(0.0) { $0 + abs($1.amount) }
+                
+                loadedBudgets[i].spent = bankSpent + manualSpent
             }
             
             self.budgets = loadedBudgets
@@ -83,6 +103,25 @@ class BudgetsViewModel: ObservableObject {
             await loadBudgets()
         } catch {
             errorMessage = error.localizedDescription
+        }
+    }
+    
+    private func loadAvailableCategories(userId: String) async {
+        do {
+            let categories = try await categoriesRepository.fetchCategories(for: userId)
+            // Filter to only show expense categories for budgets
+            self.availableCategories = categories
+                .filter { $0.type == .expense }
+                .map { $0.name }
+            
+            // Add "General" as a fallback if not present
+            if !availableCategories.contains("General") {
+                availableCategories.insert("General", at: 0)
+            }
+        } catch {
+            print("Error loading categories for budgets: \(error)")
+            // Fallback to basic categories if fetch fails
+            self.availableCategories = ["General", "Alimentación", "Transporte", "Compras", "Servicios"]
         }
     }
     

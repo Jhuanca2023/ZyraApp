@@ -4,30 +4,21 @@ struct CreateBudgetView: View {
     @ObservedObject var viewModel: BudgetsViewModel
     @Environment(\.dismiss) var dismiss
     
-    @State private var selectedCategory = "Alimentación"
+    @State private var selectedCategory = ""
     @State private var limitAmount = ""
     @State private var isLoading = false
-    
-    let categories = [
-        "Alimentación",
-        "Transporte",
-        "Compras",
-        "Entretenimiento",
-        "Servicios",
-        "Salud",
-        "Educación",
-        "Hogar",
-        "Personal",
-        "Otros"
-    ]
     
     var body: some View {
         NavigationStack {
             Form {
                 Section(header: Text("Detalles del Presupuesto")) {
                     Picker("Categoría", selection: $selectedCategory) {
-                        ForEach(categories, id: \.self) { category in
-                            Text(category).tag(category)
+                        if viewModel.availableCategories.isEmpty {
+                            Text("Cargando categorías...").tag("")
+                        } else {
+                            ForEach(viewModel.availableCategories, id: \.self) { category in
+                                Text(category).tag(category)
+                            }
                         }
                     }
                     
@@ -53,6 +44,16 @@ struct CreateBudgetView: View {
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button("Cancelar") { dismiss() }
+                }
+            }
+            .onAppear {
+                if selectedCategory.isEmpty && !viewModel.availableCategories.isEmpty {
+                    selectedCategory = viewModel.availableCategories[0]
+                }
+            }
+            .onChange(of: viewModel.availableCategories) { newValue in
+                if selectedCategory.isEmpty && !newValue.isEmpty {
+                    selectedCategory = newValue[0]
                 }
             }
         }
