@@ -473,46 +473,45 @@ struct PremiumSettingsIcon: View {
             
             context.stroke(
                 Path { path in
-                    // Base of the crown
+                    
                     path.move(to: CGPoint(x: size.width * 0.25, y: size.height * 0.65))
                     path.addQuadCurve(
                         to: CGPoint(x: size.width * 0.75, y: size.height * 0.65),
                         control: CGPoint(x: size.width * 0.5, y: size.height * 0.7)
                     )
                     
-                    // Right side up to tip
+                    
                     path.addLine(to: CGPoint(x: size.width * 0.85, y: size.height * 0.35))
                     
-                    // Right valley
+                   
                     path.addLine(to: CGPoint(x: size.width * 0.65, y: size.height * 0.5))
                     
-                    // Center tip
+                    
                     path.addLine(to: CGPoint(x: size.width * 0.5, y: size.height * 0.25))
                     
-                    // Left valley
+                    
                     path.addLine(to: CGPoint(x: size.width * 0.35, y: size.height * 0.5))
                     
-                    // Left tip
+                    
                     path.addLine(to: CGPoint(x: size.width * 0.15, y: size.height * 0.35))
                     
-                    // Close to start
+                    
                     path.addLine(to: CGPoint(x: size.width * 0.25, y: size.height * 0.65))
                     
                     path.closeSubpath()
                     
-                    // Small decorative circles on tips
-                    // Can leave these out for simplicity or add fill circles
+                    
                 },
                 with: .color(color),
                 style: StrokeStyle(lineWidth: 1.5, lineCap: .round, lineJoin: .round)
             )
             
-            // Optional: Add small filled circles at the tips for detail, matching the style of other icons often having small details
+            
              context.fill(
                 Path { path in
-                    path.addEllipse(in: CGRect(x: size.width * 0.13, y: size.height * 0.33, width: 4, height: 4)) // Left tip
-                    path.addEllipse(in: CGRect(x: size.width * 0.48, y: size.height * 0.23, width: 4, height: 4)) // Center tip
-                    path.addEllipse(in: CGRect(x: size.width * 0.83, y: size.height * 0.33, width: 4, height: 4)) // Right tip
+                    path.addEllipse(in: CGRect(x: size.width * 0.13, y: size.height * 0.33, width: 4, height: 4))
+                    path.addEllipse(in: CGRect(x: size.width * 0.48, y: size.height * 0.23, width: 4, height: 4))
+                    path.addEllipse(in: CGRect(x: size.width * 0.83, y: size.height * 0.33, width: 4, height: 4))
                 },
                 with: .color(color)
             )
@@ -526,17 +525,17 @@ struct BankAccountsSettingsIcon: View {
         Canvas { context, size in
             let color = Color(hex: "#130138")
             
-            // Bank building outline
+            
             context.stroke(
                 Path { path in
-                    // Main building rectangle
+                   
                     path.move(to: CGPoint(x: size.width * 0.30, y: size.height * 0.65))
                     path.addLine(to: CGPoint(x: size.width * 0.30, y: size.height * 0.40))
                     path.addLine(to: CGPoint(x: size.width * 0.50, y: size.height * 0.30))
                     path.addLine(to: CGPoint(x: size.width * 0.70, y: size.height * 0.40))
                     path.addLine(to: CGPoint(x: size.width * 0.70, y: size.height * 0.65))
                     
-                    // Columns
+                    
                     path.move(to: CGPoint(x: size.width * 0.38, y: size.height * 0.45))
                     path.addLine(to: CGPoint(x: size.width * 0.38, y: size.height * 0.60))
                     
@@ -546,7 +545,7 @@ struct BankAccountsSettingsIcon: View {
                     path.move(to: CGPoint(x: size.width * 0.62, y: size.height * 0.45))
                     path.addLine(to: CGPoint(x: size.width * 0.62, y: size.height * 0.60))
                     
-                    // Base
+                    
                     path.move(to: CGPoint(x: size.width * 0.25, y: size.height * 0.65))
                     path.addLine(to: CGPoint(x: size.width * 0.75, y: size.height * 0.65))
                 },
@@ -554,10 +553,10 @@ struct BankAccountsSettingsIcon: View {
                 style: StrokeStyle(lineWidth: 1.5, lineCap: .round, lineJoin: .round)
             )
             
-            // Link/connection symbol (small chain link)
+            
             context.stroke(
                 Path { path in
-                    // First link
+                    
                     path.addArc(
                         center: CGPoint(x: size.width * 0.60, y: size.height * 0.55),
                         radius: size.width * 0.05,
@@ -566,7 +565,7 @@ struct BankAccountsSettingsIcon: View {
                         clockwise: false
                     )
                     
-                    // Second link
+                   
                     path.addArc(
                         center: CGPoint(x: size.width * 0.68, y: size.height * 0.47),
                         radius: size.width * 0.05,
@@ -577,6 +576,89 @@ struct BankAccountsSettingsIcon: View {
                 },
                 with: .color(color),
                 style: StrokeStyle(lineWidth: 1.5, lineCap: .round, lineJoin: .round)
+            )
+        }
+        .frame(width: 44, height: 44)
+    }
+}
+
+struct AIAdvisorSettingsIcon: View {
+    var body: some View {
+        Canvas { context, size in
+            let color = Color(hex: "#130138")
+            
+            
+            context.stroke(
+                Path { path in
+                    
+                    path.move(to: CGPoint(x: size.width * 0.30, y: size.height * 0.45))
+                    path.addCurve(
+                        to: CGPoint(x: size.width * 0.30, y: size.height * 0.65),
+                        control1: CGPoint(x: size.width * 0.25, y: size.height * 0.50),
+                        control2: CGPoint(x: size.width * 0.25, y: size.height * 0.60)
+                    )
+                    path.addCurve(
+                        to: CGPoint(x: size.width * 0.50, y: size.height * 0.70),
+                        control1: CGPoint(x: size.width * 0.35, y: size.height * 0.68),
+                        control2: CGPoint(x: size.width * 0.42, y: size.height * 0.70)
+                    )
+                    
+                    
+                    path.addCurve(
+                        to: CGPoint(x: size.width * 0.70, y: size.height * 0.65),
+                        control1: CGPoint(x: size.width * 0.58, y: size.height * 0.70),
+                        control2: CGPoint(x: size.width * 0.65, y: size.height * 0.68)
+                    )
+                    path.addCurve(
+                        to: CGPoint(x: size.width * 0.70, y: size.height * 0.45),
+                        control1: CGPoint(x: size.width * 0.75, y: size.height * 0.60),
+                        control2: CGPoint(x: size.width * 0.75, y: size.height * 0.50)
+                    )
+                    path.addCurve(
+                        to: CGPoint(x: size.width * 0.50, y: size.height * 0.30),
+                        control1: CGPoint(x: size.width * 0.70, y: size.height * 0.35),
+                        control2: CGPoint(x: size.width * 0.60, y: size.height * 0.30)
+                    )
+                    path.addCurve(
+                        to: CGPoint(x: size.width * 0.30, y: size.height * 0.45),
+                        control1: CGPoint(x: size.width * 0.40, y: size.height * 0.30),
+                        control2: CGPoint(x: size.width * 0.30, y: size.height * 0.35)
+                    )
+                },
+                with: .color(color),
+                style: StrokeStyle(lineWidth: 1.5, lineCap: .round, lineJoin: .round)
+            )
+            
+            
+            context.stroke(
+                Path { path in
+                    
+                    path.move(to: CGPoint(x: size.width * 0.50, y: size.height * 0.38))
+                    path.addLine(to: CGPoint(x: size.width * 0.50, y: size.height * 0.45))
+                    
+                   
+                    path.move(to: CGPoint(x: size.width * 0.58, y: size.height * 0.42))
+                    path.addLine(to: CGPoint(x: size.width * 0.53, y: size.height * 0.45))
+                    
+                    
+                    path.move(to: CGPoint(x: size.width * 0.42, y: size.height * 0.42))
+                    path.addLine(to: CGPoint(x: size.width * 0.47, y: size.height * 0.45))
+                },
+                with: .color(color),
+                style: StrokeStyle(lineWidth: 1.5, lineCap: .round)
+            )
+            
+           
+            context.fill(
+                Path { path in
+                    path.addEllipse(in: CGRect(
+                        x: size.width * 0.48,
+                        y: size.height * 0.48,
+                        width: size.width * 0.04,
+                        height: size.height * 0.04
+                    ))
+                },
+                with: .color(color)
             )
         }
         .frame(width: 44, height: 44)

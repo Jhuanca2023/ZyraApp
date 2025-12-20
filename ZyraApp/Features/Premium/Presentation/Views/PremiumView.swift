@@ -114,6 +114,7 @@ struct PremiumView: View {
                         
                         // Features List
                         VStack(spacing: 24) {
+                            FeatureRow(icon: "sparkles", title: "Zyra AI Advisor", description: "Inteligencia Artificial integrada para analizar tus finanzas.")
                             FeatureRow(icon: "creditcard.fill", title: "Tarjetas Ilimitadas", description: "Crea todas las tarjetas virtuales que necesites.")
                             FeatureRow(icon: "doc.text.fill", title: "Exportación PDF", description: "Descarga tus movimientos en formato PDF.")
                             FeatureRow(icon: "chart.xyaxis.line", title: "Análisis Avanzados", description: "Gráficos detallados y reportes mensuales.")
