@@ -26,17 +26,17 @@ class MetasViewModel: ObservableObject {
     }
     
     private func setupSubscribers() {
-        // Observar cambios en las metas del repositorio
+        
         repository.$metas
             .assign(to: \.metas, on: self)
             .store(in: &cancellables)
         
-        // Observar estado de carga
+       
         repository.$isLoading
             .assign(to: \.isLoading, on: self)
             .store(in: &cancellables)
         
-        // Observar errores
+    
         repository.$error
             .compactMap { $0 }
             .sink { [weak self] message in

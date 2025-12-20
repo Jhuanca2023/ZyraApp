@@ -16,7 +16,7 @@ class CSVExportService {
         
         for movement in movements {
             let date = dateFormatter.string(from: movement.date)
-            let desc = movement.description.replacingOccurrences(of: ",", with: " ") // Avoid CSV breaking
+            let desc = movement.description.replacingOccurrences(of: ",", with: " ")
             let category = movement.category
             let type = movement.type == .income ? "Ingreso" : "Gasto"
             let amount = String(format: "%.2f", movement.amount)
@@ -31,7 +31,7 @@ class CSVExportService {
         do {
             try csvString.write(to: tempURL, atomically: true, encoding: .utf8)
             
-            // Trigger notification
+           
             Task {
                 let notification = NotificationModel(
                     date: Date(),

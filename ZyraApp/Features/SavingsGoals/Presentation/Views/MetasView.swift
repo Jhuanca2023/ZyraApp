@@ -10,7 +10,7 @@ struct MetasView: View {
     var body: some View {
         ZStack {
             VStack(spacing: 0) {
-                // Header
+               
                 HStack {
                     BackButton(action: {
                         dismiss()
@@ -41,7 +41,7 @@ struct MetasView: View {
                     }
                     .frame(maxWidth: .infinity)
                 } else if viewModel.metas.isEmpty {
-                    // Empty State
+                  
                     VStack {
                         Spacer()
                         VStack(spacing: 16) {
@@ -64,7 +64,7 @@ struct MetasView: View {
                     .frame(maxWidth: .infinity)
                 } else {
                     List {
-                        // Metas en Progreso
+                     
                         if !viewModel.metasEnProgreso.isEmpty {
                             Section(header: Text("En Progreso")
                                 .font(.system(size: 14, weight: .semibold))
@@ -90,7 +90,7 @@ struct MetasView: View {
                             }
                         }
                         
-                        // Metas Completadas
+                       
                         if !viewModel.metasCompletadas.isEmpty {
                             Section(header: Text("Completadas")
                                 .font(.system(size: 14, weight: .semibold))
@@ -116,7 +116,7 @@ struct MetasView: View {
                             }
                         }
                         
-                        // Bottom padding for List
+                        
                         Color.clear
                             .frame(height: 80)
                             .listRowSeparator(.hidden)
@@ -131,7 +131,7 @@ struct MetasView: View {
             }
             .background(Color(.systemGray6))
             
-            // Floating Action Button
+            
             VStack {
                 Spacer()
                 

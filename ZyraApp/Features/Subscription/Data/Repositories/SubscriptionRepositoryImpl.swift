@@ -6,7 +6,7 @@ class SubscriptionRepositoryImpl: SubscriptionRepository {
     private let stripeService = StripeAPIService()
     private let config = StripeConfig.shared
     
-    // MARK: - Get User Subscription
+   
     
     func getUserSubscription(userId: String) async throws -> UserSubscription {
         print("📋 [SubscriptionRepository] Fetching subscription for user: \(userId)")
@@ -18,12 +18,12 @@ class SubscriptionRepositoryImpl: SubscriptionRepository {
         if let document = snapshot.documents.first {
             var subscription = try document.data(as: UserSubscription.self)
             
-            // Sync with Stripe if has active subscription
+            
             if let stripeSubId = subscription.stripeSubscriptionId, subscription.isActive {
                 do {
                     let stripeSubscription = try await stripeService.getSubscription(subscriptionId: stripeSubId)
                     
-                    // Update status from Stripe
+                    
                     let status = mapStripeStatus(stripeSubscription.status)
                     if status != subscription.status {
                         print("🔄 [SubscriptionRepository] Updating status from Stripe: \(status)")
@@ -39,20 +39,20 @@ class SubscriptionRepositoryImpl: SubscriptionRepository {
             return subscription
         }
         
-        // Create free subscription if doesn't exist
+       
         print("ℹ️ [SubscriptionRepository] No subscription found, creating free subscription")
         return try await createFreeSubscription(userId: userId)
     }
     
-    // MARK: - Create Premium Subscription
+   
     
     func createPremiumSubscription(userId: String, email: String, name: String) async throws -> UserSubscription {
         print("💎 [SubscriptionRepository] Creating premium subscription...")
         
-        // Check if user already has subscription
+        
         let existingSubscription = try await getUserSubscription(userId: userId)
         
-        // Create or get Stripe customer
+        
         let stripeCustomer: StripeCustomer
         if let customerId = existingSubscription.stripeCustomerId {
             stripeCustomer = try await stripeService.getCustomer(customerId: customerId)
@@ -68,9 +68,9 @@ class SubscriptionRepositoryImpl: SubscriptionRepository {
             plan: .premium,
             status: .active,
             stripeCustomerId: stripeCustomer.id,
-            stripeSubscriptionId: nil, // Would be set after Stripe subscription creation
+            stripeSubscriptionId: nil,
             currentPeriodStart: Date(),
-            currentPeriodEnd: Date().addingTimeInterval(30 * 24 * 60 * 60), // 30 days
+            currentPeriodEnd: Date().addingTimeInterval(30 * 24 * 60 * 60),
             cancelAtPeriodEnd: false,
             createdAt: existingSubscription.createdAt,
             updatedAt: Date()
@@ -82,19 +82,19 @@ class SubscriptionRepositoryImpl: SubscriptionRepository {
         return subscription
     }
     
-    // MARK: - Cancel Subscription
+    
     
     func cancelSubscription(userId: String) async throws -> UserSubscription {
         print("❌ [SubscriptionRepository] Canceling subscription...")
         
         let subscription = try await getUserSubscription(userId: userId)
         
-        // Cancel in Stripe if exists
+        
         if let stripeSubId = subscription.stripeSubscriptionId {
             _ = try await stripeService.cancelSubscription(subscriptionId: stripeSubId)
         }
         
-        // Update in Firestore
+       
         let canceledSubscription = UserSubscription(
             id: subscription.id,
             userId: userId,
@@ -115,7 +115,7 @@ class SubscriptionRepositoryImpl: SubscriptionRepository {
         return canceledSubscription
     }
     
-    // MARK: - Feature Checks
+  
     
     func canCreateCard(userId: String, currentCardCount: Int) async throws -> Bool {
         let subscription = try await getUserSubscription(userId: userId)
@@ -143,7 +143,7 @@ class SubscriptionRepositoryImpl: SubscriptionRepository {
         return canUse
     }
     
-    // MARK: - Private Helpers
+
     
     private func createFreeSubscription(userId: String) async throws -> UserSubscription {
         let subscription = UserSubscription(

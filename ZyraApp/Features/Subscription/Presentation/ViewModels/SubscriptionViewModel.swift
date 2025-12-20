@@ -56,7 +56,7 @@ class SubscriptionViewModel: ObservableObject {
             
             self.subscription = sub
             
-            // Trigger notification
+           
             let notification = NotificationModel(
                 date: Date(),
                 message: "¡Bienvenido a Zyra Premium! 🎉 Disfruta de todas las funciones ilimitadas.",

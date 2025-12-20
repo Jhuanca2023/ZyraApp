@@ -21,7 +21,7 @@ struct AgregarAporteView: View {
         NavigationStack {
             ScrollView {
                 VStack(spacing: 24) {
-                    // Header
+                  
                     HStack {
                         Button(action: { dismiss() }) {
                             Image(systemName: "chevron.left")
@@ -44,9 +44,9 @@ struct AgregarAporteView: View {
                     .padding(.horizontal)
                     .padding(.top, 10)
                     
-                    // Form Fields
+                    
                     VStack(spacing: 20) {
-                        // Seleccionar Meta
+                        
                         VStack(alignment: .leading, spacing: 8) {
                             Text("Seleccionar Meta")
                                 .font(.system(size: 14, weight: .medium))
@@ -78,7 +78,7 @@ struct AgregarAporteView: View {
                             }
                         }
                         
-                        // Monto del Aporte
+                       
                         VStack(alignment: .leading, spacing: 8) {
                             HStack {
                                 Text("Monto del Aporte")
@@ -105,7 +105,7 @@ struct AgregarAporteView: View {
                                 .cornerRadius(12)
                         }
                         
-                        // Fecha de Aporte
+                    
                         VStack(alignment: .leading, spacing: 8) {
                             Text("Fecha de Aporte")
                                 .font(.system(size: 14, weight: .medium))
@@ -146,7 +146,7 @@ struct AgregarAporteView: View {
                     .padding(.horizontal)
                     .padding(.top, 20)
                     
-                    // Button
+                   
                     Button(action: agregarAporte) {
                         if viewModel.isLoading {
                             ProgressView()

@@ -14,7 +14,7 @@ struct CrearMetaView: View {
         NavigationStack {
             ScrollView {
                 VStack(spacing: 24) {
-                    // Header
+                   
                     HStack {
                         Button(action: { dismiss() }) {
                             Image(systemName: "chevron.left")
@@ -37,7 +37,7 @@ struct CrearMetaView: View {
                     .padding(.horizontal)
                     .padding(.top, 10)
                     
-                    // Progress Circle
+                  
                     ZStack {
                         Circle()
                             .stroke(Color.gray.opacity(0.2), lineWidth: 8)
@@ -65,9 +65,9 @@ struct CrearMetaView: View {
                     }
                     .padding(.vertical, 20)
                     
-                    // Form Fields
+                    
                     VStack(spacing: 20) {
-                        // Nombre de la Meta
+                        
                         VStack(alignment: .leading, spacing: 8) {
                             Text("Nombre de la Meta")
                                 .font(.system(size: 14, weight: .medium))
@@ -80,7 +80,7 @@ struct CrearMetaView: View {
                                 .cornerRadius(12)
                         }
                         
-                        // Monto Objetivo
+                      
                         VStack(alignment: .leading, spacing: 8) {
                             Text("Monto Objetivo")
                                 .font(.system(size: 14, weight: .medium))
@@ -94,7 +94,7 @@ struct CrearMetaView: View {
                                 .cornerRadius(12)
                         }
                         
-                        // Fecha Límite
+                       
                         VStack(alignment: .leading, spacing: 8) {
                             Text("Fecha Límite")
                                 .font(.system(size: 14, weight: .medium))
@@ -135,7 +135,7 @@ struct CrearMetaView: View {
                     }
                     .padding(.horizontal)
                     
-                    // Buttons
+                  
                     VStack(spacing: 12) {
                         Button(action: {
                             // Esta funcionalidad se implementaría en una feature futura

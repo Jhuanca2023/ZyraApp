@@ -14,13 +14,12 @@ struct ProfileView: View {
     }
     
     var body: some View {
-        NavigationStack {
             ZStack {
                 Color(.systemGray6)
                     .ignoresSafeArea()
                 
                 VStack(spacing: 0) {
-                    // Header
+                    
                     HStack {
                         BackButton(action: {
                             dismiss()
@@ -30,7 +29,7 @@ struct ProfileView: View {
                             .font(.headline)
                             .foregroundColor(.black)
                         Spacer()
-                        // Placeholder for balance
+                        
                          Image(systemName: "arrow.left")
                             .font(.system(size: 20, weight: .semibold))
                             .foregroundColor(.clear)
@@ -41,7 +40,7 @@ struct ProfileView: View {
                     
                     ScrollView(showsIndicators: false) {
                         VStack(spacing: 24) {
-                            // User Info (Read Only)
+                            
                             VStack(spacing: 16) {
                                 if let user = viewModel.user {
                                     AvatarView(
@@ -64,9 +63,9 @@ struct ProfileView: View {
                             }
                             .padding(.top, 10)
                             
-                            // Settings List
+                            
                             VStack(spacing: 0) {
-                                // Theme Toggle
+                               
                                 Toggle(isOn: $themeManager.isDarkMode) {
                                     HStack(spacing: 12) {
                                         Image(systemName: "moon.fill")
@@ -84,7 +83,7 @@ struct ProfileView: View {
                                 Divider()
                                     .padding(.leading, 56)
                                 
-                                // Connected Banks
+                             
                                 NavigationLink(destination: ConnectedAccountView(viewModel: viewModel)) {
                                     HStack(spacing: 12) {
                                         Image(systemName: "building.columns.fill")
@@ -106,7 +105,7 @@ struct ProfileView: View {
                                 Divider()
                                     .padding(.leading, 56)
                                 
-                                // Notifications
+                            
                                 NavigationLink(destination: NotificationSettingsView()) {
                                     HStack(spacing: 12) {
                                         Image(systemName: "bell.fill")
@@ -128,7 +127,7 @@ struct ProfileView: View {
                             .cornerRadius(12)
                             .padding(.horizontal, 20)
                             
-                            // Delete Account Section
+                          
                             Button(action: {
                                 showDeleteAlert = true
                             }) {
@@ -179,7 +178,6 @@ struct ProfileView: View {
             } message: {
                 Text("Esta acción no se puede deshacer. Se eliminarán todos tus datos de forma permanente.")
             }
-        }
     }
 }
 

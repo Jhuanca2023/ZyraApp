@@ -90,7 +90,7 @@ struct AdvancedFiltersView: View {
                 .blur(radius: subscriptionViewModel.isPremium ? 0 : 3)
                 .disabled(!subscriptionViewModel.isPremium)
                 
-                // Premium Overlay
+                
                 if !subscriptionViewModel.isPremium {
                     VStack(spacing: 20) {
                         Image(systemName: "crown.fill")

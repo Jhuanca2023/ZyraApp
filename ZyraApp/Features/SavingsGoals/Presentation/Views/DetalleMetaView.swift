@@ -9,7 +9,7 @@ struct DetalleMetaView: View {
     var body: some View {
         ScrollView {
             VStack(spacing: 30) {
-                // Header
+                
                 HStack {
                     Button(action: { dismiss() }) {
                         Image(systemName: "chevron.left")
@@ -32,7 +32,7 @@ struct DetalleMetaView: View {
                 .padding(.horizontal)
                 .padding(.top, 10)
                 
-                // Progress Circle
+               
                 ZStack {
                     Circle()
                         .stroke(Color.gray.opacity(0.2), lineWidth: 12)
@@ -67,7 +67,7 @@ struct DetalleMetaView: View {
                 }
                 .padding(.vertical, 20)
                 
-                // Mensaje Motivacional
+              
                 Text(mensajeMotivacional)
                     .font(.system(size: 16, weight: .medium))
                     .foregroundColor(Color(hex: "#5B259F"))
@@ -80,37 +80,37 @@ struct DetalleMetaView: View {
                     )
                     .padding(.horizontal)
                 
-                // Información de la Meta
+                
                 VStack(spacing: 20) {
-                    // Nombre
+                    
                     MetaInfoRow(
                         label: "Meta",
                         value: meta.nombre,
                         icon: "target"
                     )
                     
-                    // Monto Actual
+                    
                     MetaInfoRow(
                         label: "Ahorrado",
                         value: "$\(formatNumber(meta.montoActual))",
                         icon: "dollarsign.circle.fill"
                     )
                     
-                    // Monto Objetivo
+                    
                     MetaInfoRow(
                         label: "Objetivo",
                         value: "$\(formatNumber(meta.montoObjetivo))",
                         icon: "flag.fill"
                     )
                     
-                    // Falta
+                    
                     MetaInfoRow(
                         label: "Falta",
                         value: "$\(formatNumber(meta.montoObjetivo - meta.montoActual))",
                         icon: "arrow.up.circle.fill"
                     )
                     
-                    // Fecha Límite
+                    
                     if let fechaLimite = meta.fechaLimite {
                         MetaInfoRow(
                             label: "Fecha Límite",
@@ -121,7 +121,7 @@ struct DetalleMetaView: View {
                 }
                 .padding(.horizontal)
                 
-                // Botón Agregar Aporte
+                
                 Button(action: {
                     showAgregarAporte = true
                 }) {
@@ -226,7 +226,7 @@ struct DetalleMetaView: View {
     }
 }
 
-// MARK: - Meta Info Row Component
+
 struct MetaInfoRow: View {
     let label: String
     let value: String

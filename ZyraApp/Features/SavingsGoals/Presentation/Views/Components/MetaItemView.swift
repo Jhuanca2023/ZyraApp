@@ -21,7 +21,7 @@ struct MetaItemView: View {
                 .font(.system(size: 16, weight: .semibold))
                 .foregroundColor(.black)
             
-            // Progress Bar
+        
             ZStack(alignment: .leading) {
                 RoundedRectangle(cornerRadius: 10)
                     .fill(Color.gray.opacity(0.2))
@@ -63,7 +63,7 @@ struct MetaItemView: View {
     }
     
     private var progressWidth: CGFloat {
-        let screenWidth = UIScreen.main.bounds.width - 64 // padding
+        let screenWidth = UIScreen.main.bounds.width - 64
         return screenWidth * CGFloat(meta.progreso / 100)
     }
     
