@@ -174,7 +174,7 @@ struct DashboardView: View {
                     .padding(.horizontal)
                     
                     
-                    // Analytics Graph
+               
                     AnalyticsGraphView(movements: movementsViewModel.movements)
                         .padding(.vertical, 10)
                     
@@ -194,7 +194,7 @@ struct DashboardView: View {
                     }
                     .padding(.horizontal)
                     
-                    // Recent Movements List (Limited)
+                    
                     if movementsViewModel.isLoading {
                         ProgressView()
                             .padding()

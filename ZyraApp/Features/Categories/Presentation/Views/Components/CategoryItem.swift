@@ -1,10 +1,3 @@
-//
-//  CategoryItem.swift
-//  ZyraApp
-//
-//  Created by DAMII on 3/12/25.
-//
-
 import SwiftUI
 
 struct CategoryItem: View {
@@ -15,7 +8,7 @@ struct CategoryItem: View {
     var body: some View {
         HStack(spacing: 15) {
             
-            // Emoji Container
+          
             CategoryIconView(icon: icon, colorHex: color)
             
             Text(name)

@@ -5,11 +5,11 @@ struct Budget: Identifiable, Codable {
     @DocumentID var id: String?
     var category: String
     var amountLimit: Double
-    var period: String = "monthly" // monthly, weekly, yearly
+    var period: String = "monthly"
     var createdAt: Date
     var userId: String
     
-    // Transient properties (not saved in DB)
+   
     var spent: Double?
     
     var progress: Double {

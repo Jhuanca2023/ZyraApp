@@ -34,7 +34,7 @@ struct CategoryHistoryView: View {
             Color(.systemGray6).ignoresSafeArea()
             
             VStack(spacing: 0) {
-                // Header
+              
                 HStack {
                     BackButton(action: {
                         dismiss()
@@ -54,11 +54,11 @@ struct CategoryHistoryView: View {
                 .padding(.top, 20)
                 .padding(.bottom, 10)
                 
-                // Category Icon
+              
                 CategoryIconView(icon: category.icon, colorHex: category.color, size: 80, fontSize: 40)
                     .padding(.top, 20)
                 
-                // Statistics
+               
                 VStack(spacing: 12) {
                     HStack(spacing: 20) {
                         StatCard(title: "Total", amount: totalAmount, color: totalAmount >= 0 ? .green : .red)
@@ -73,7 +73,7 @@ struct CategoryHistoryView: View {
                 }
                 .padding(.vertical, 20)
                 
-                // Transactions List
+                
                 if filteredMovements.isEmpty {
                     VStack(spacing: 20) {
                         Spacer()
@@ -105,7 +105,7 @@ struct CategoryHistoryView: View {
     }
 }
 
-// MARK: - Helper Functions
+
 private func formatMovementDate(_ date: Date) -> String {
     let formatter = DateFormatter()
     formatter.dateFormat = "dd MMM yyyy, h:mm a"

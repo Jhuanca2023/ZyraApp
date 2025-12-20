@@ -46,7 +46,7 @@ struct FintocWidgetView: UIViewRepresentable {
         let webView = WKWebView(frame: .zero, configuration: configuration)
         webView.navigationDelegate = context.coordinator
         
-        // Log all navigation attempts
+        
         print("🌐 [Fintoc WebView] Loading URL: \(url.absoluteString)")
         let request = URLRequest(url: url)
         webView.load(request)
@@ -67,7 +67,7 @@ struct FintocWidgetView: UIViewRepresentable {
             self.parent = parent
         }
         
-        // WKNavigationDelegate methods
+        
         func webView(_ webView: WKWebView, didStartProvisionalNavigation navigation: WKNavigation!) {
             print("⏳ [Fintoc WebView] Started loading...")
         }
@@ -84,7 +84,7 @@ struct FintocWidgetView: UIViewRepresentable {
         func webView(_ webView: WKWebView, didFailProvisionalNavigation navigation: WKNavigation!, withError error: Error) {
             print("❌ [Fintoc WebView] Provisional navigation failed: \(error.localizedDescription)")
             
-            if (error as NSError).code == -1003 { // NSURLErrorCannotFindServer
+            if (error as NSError).code == -1003 {
                 print("🚨 [Fintoc WebView] Error: Could not find server. Check connectivity or URL validity.")
             }
             
@@ -95,10 +95,9 @@ struct FintocWidgetView: UIViewRepresentable {
             if let url = navigationAction.request.url {
                 print("🌍 [Fintoc WebView] Navigating to: \(url.absoluteString)")
                 
-                // Fintoc usually redirects to certain URLs or uses events.
-                // If using standard redirect-based flow:
+                
                 if url.absoluteString.contains("link_token=") && url.absoluteString.contains("result=success") {
-                    // Extract linkId if present in URL
+                   
                     if let components = URLComponents(url: url, resolvingAgainstBaseURL: false),
                        let linkId = components.queryItems?.first(where: { $0.name == "link_token" })?.value {
                         parent.onSuccess(linkId)

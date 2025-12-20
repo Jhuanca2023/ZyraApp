@@ -1,9 +1,3 @@
-//
-//  CategoriasViewModel.swift
-//  ZyraApp
-//
-//  Created by DAMII on 3/12/25.
-//
 import SwiftUI
 
 @MainActor

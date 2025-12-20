@@ -2,14 +2,14 @@ import Foundation
 import FirebaseAuth
 import FirebaseFirestore
 
-// MARK: - Banking Repository Implementation
+
 class BankingRepositoryImpl: BankingRepository {
     private let fintocService = FintocAPIService()
     private let db = Firestore.firestore()
     
     init() {}
     
-    // MARK: - Links
+   
     func createLink(institution: String, credentials: [String: String]) async throws -> BankLink {
         print("🔗 [BankingRepository] Creating link with Fintoc (via Widget)")
         throw BankingError.unknownError("Use Fintoc Widget to connect accounts")
@@ -45,7 +45,7 @@ class BankingRepositoryImpl: BankingRepository {
         print("✅ [BankingRepository] Link deleted successfully")
     }
     
-    // MARK: - Accounts
+    
     func getAccounts(linkId: String?) async throws -> [BankAccount] {
         guard let _ = Auth.auth().currentUser?.uid else {
             print("⚠️ [BankingRepository] No authenticated user")
@@ -92,7 +92,7 @@ class BankingRepositoryImpl: BankingRepository {
         return account
     }
     
-    // MARK: - Transactions
+    
     func getTransactions(accountId: String, dateFrom: Date?, dateTo: Date?) async throws -> [BankTransaction] {
         guard let _ = Auth.auth().currentUser?.uid else {
             print("⚠️ [BankingRepository] No authenticated user")
@@ -149,7 +149,7 @@ class BankingRepositoryImpl: BankingRepository {
         return allTransactions
     }
     
-    // MARK: - Institutions
+    
     func getInstitutions(country: String) async throws -> [Institution] {
         print("🏦 [BankingRepository] Returning Peruvian institutions for Fintoc")
         

@@ -1,6 +1,5 @@
 import Foundation
 
-// MARK: - Fetch Transactions Use Case
 class FetchTransactionsUseCase {
     private let repository: BankingRepository
     
@@ -18,10 +17,10 @@ class FetchTransactionsUseCase {
     }
     
     func getAllTransactions(dateFrom: Date? = nil, dateTo: Date? = nil) async throws -> [BankTransaction] {
-        // Get all accounts
+      
         let accounts = try await repository.getAccounts(linkId: nil)
         
-        // Fetch transactions for each account
+        
         var allTransactions: [BankTransaction] = []
         for account in accounts {
             let transactions = try await repository.getTransactions(

@@ -1,6 +1,6 @@
 import Foundation
 
-// MARK: - Account Type
+
 enum AccountType: String, Codable {
     case checking = "checking"
     case savings = "savings"
@@ -10,13 +10,13 @@ enum AccountType: String, Codable {
     case other = "other"
 }
 
-// MARK: - Account Category
+
 enum AccountCategory: String, Codable {
     case asset = "ASSET"
     case liability = "LIABILITY"
 }
 
-// MARK: - Bank Account Entity
+
 struct BankAccount: Identifiable, Codable, Equatable {
     let id: String
     let linkId: String
@@ -37,14 +37,14 @@ struct BankAccount: Identifiable, Codable, Equatable {
     let collectedAt: Date?
     let createdAt: Date?
     
-    // MARK: - Balance
+   
     struct Balance: Codable, Equatable {
         let current: Double
         let available: Double
         let limit: Double?
     }
     
-    // Computed properties
+   
     var displayBalance: Double {
         balance.available
     }
@@ -66,7 +66,7 @@ struct BankAccount: Identifiable, Codable, Equatable {
         AccountCategory(rawValue: accountCategory)
     }
     
-    // MARK: - CodingKeys
+   
     enum CodingKeys: String, CodingKey {
         case id
         case linkId = "link"
@@ -88,13 +88,12 @@ struct BankAccount: Identifiable, Codable, Equatable {
         case createdAt = "created_at"
     }
     
-    // MARK: - Custom Decoding
     init(from decoder: Decoder) throws {
         let container = try decoder.container(keyedBy: CodingKeys.self)
         id = try container.decode(String.self, forKey: .id)
         linkId = try container.decode(String.self, forKey: .linkId)
         
-        // Handle institution as String or Object
+ 
         if let institutionString = try? container.decode(String.self, forKey: .institution) {
             institution = institutionString
         } else {
@@ -107,12 +106,10 @@ struct BankAccount: Identifiable, Codable, Equatable {
         
         institutionName = try container.decodeIfPresent(String.self, forKey: .institutionName)
         name = try container.decode(String.self, forKey: .name)
-        // The number can be Int or String, usually String.
+       
         number = try container.decode(String.self, forKey: .number)
         
-        // Handle enums simply as strings for now to avoid errors, or try/catch if strictly typed
-        // The logs showed "type": "PROGRESSIVA" which is NOT in our enum (checking, savings, etc)
-        // So safe bet is change to String or add "unknown" case. Changing to String for safety.
+      
         accountType = try container.decode(String.self, forKey: .accountType)
         accountCategory = try container.decode(String.self, forKey: .accountCategory)
         
@@ -128,7 +125,7 @@ struct BankAccount: Identifiable, Codable, Equatable {
         createdAt = try container.decodeIfPresent(Date.self, forKey: .createdAt)
     }
     
-     // Default init for mocks
+    
     init(id: String, linkId: String, institution: String, institutionName: String?, name: String, number: String, accountType: String, accountCategory: String, balance: Balance, currency: String, lastUpdate: Date?, publicIdentificationName: String?, publicIdentificationValue: String?, agency: String?, checkDigit: String?, internalIdentification: String?, collectedAt: Date?, createdAt: Date?) {
         self.id = id
         self.linkId = linkId
@@ -151,7 +148,7 @@ struct BankAccount: Identifiable, Codable, Equatable {
     }
 }
 
-// MARK: - Mock Data Extension
+
 extension BankAccount {
     static var mockAccounts: [BankAccount] {
         [

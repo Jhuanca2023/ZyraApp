@@ -138,7 +138,7 @@ struct AddMovementSheet: View {
                 }
                 .padding(.horizontal)
                 
-                // Card Selection
+              
                 VStack(alignment: .leading, spacing: 8) {
                     Text("Tarjeta")
                         .font(.system(size: 16, weight: .semibold))
@@ -267,7 +267,7 @@ struct AddMovementSheet: View {
         .onAppear {
             loadCategories()
             loadCards()
-            viewModel.transactionSuccess = false // Reset flag
+            viewModel.transactionSuccess = false
         }
         .onChange(of: selectedType) {
             

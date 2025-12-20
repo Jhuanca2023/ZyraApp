@@ -11,10 +11,10 @@ class MovementsViewModel: ObservableObject {
     @Published var filterViewModel = AdvancedFiltersViewModel()
     @Published var exportedFileURL: URL?
     @Published var showShareSheet = false
-    @Published var alertMessage: String? // New: For showing validation messages
-    @Published var transactionSuccess = false // New: To signal successful transaction
+    @Published var alertMessage: String?
+    @Published var transactionSuccess = false
     
-    // Filtro por tarjeta activa (se implementará gestión completa más adelante)
+   
     @AppStorage("activeCardId") private var activeCardId: String = "default"
     
     private let repository = MovementsRepository()
@@ -23,10 +23,10 @@ class MovementsViewModel: ObservableObject {
     private lazy var fetchTransactionsUseCase = FetchTransactionsUseCase(repository: bankingRepository)
     
     var filteredMovements: [Movement] {
-        // 1. Base list
+       
         var result = movements
         
-        // 2. Tab filter
+       
         switch selectedTab {
         case 1:
             result = result.filter { $0.type == .expense }
@@ -36,17 +36,15 @@ class MovementsViewModel: ObservableObject {
             break
         }
         
-        // 3. Advanced Filters
-        
-        // Date Range
+      
         result = result.filter { $0.date >= filterViewModel.startDate && $0.date <= filterViewModel.endDate }
         
-        // Categories
+       
         if !filterViewModel.selectedCategories.isEmpty {
             result = result.filter { filterViewModel.selectedCategories.contains($0.category) }
         }
         
-        // Amount Range
+       
         if let min = Double(filterViewModel.minAmount), min > 0 {
             result = result.filter { $0.amount >= min }
         }
@@ -91,18 +89,18 @@ class MovementsViewModel: ObservableObject {
         isLoading = true
         Task {
             do {
-                // 1. Fetch cards to check connection status
+                
                 let cardsRepository = CardsRepository()
                 let cards = try await cardsRepository.getCards(userId: userId)
                 let disconnectedCardIds = Set(cards.filter { !$0.isConnected }.compactMap { $0.id })
                 
-                // 2. Fetch manual movements
+                
                 let manualMovements = try await repository.fetchMovements(for: userId, cardId: cardId)
                 
-                // 3. Filter out movements from disconnected cards
+               
                 let visibleMovements = manualMovements.filter { !disconnectedCardIds.contains($0.cardId) }
                 
-                // 4. Sort movements
+               
                 let allMovements = visibleMovements.sorted { $0.date > $1.date }
                 
                 await MainActor.run {
@@ -119,7 +117,7 @@ class MovementsViewModel: ObservableObject {
     }
     
     private func mapToMovement(_ transaction: BankTransaction, userId: String) -> Movement {
-        // Use Smart Categorization Service
+      
         let categorization = SmartCategorizationService.shared.categorize(
             description: transaction.description,
             merchantName: transaction.merchant?.merchantName,
@@ -157,7 +155,7 @@ class MovementsViewModel: ObservableObject {
         
         Task {
             do {
-                // 1. Balance Validation for expenses
+               
                 if type == .expense {
                     let cardsRepo = CardsRepository()
                     if let card = try await cardsRepo.getCard(userId: userId, cardId: cardId) {
@@ -170,7 +168,7 @@ class MovementsViewModel: ObservableObject {
                     }
                 }
 
-                // 2. Add the movement
+               
                 let movement = Movement(
                     userId: userId,
                     type: type,
@@ -184,7 +182,7 @@ class MovementsViewModel: ObservableObject {
                 
                 try await repository.addMovement(movement)
                 
-                // 3. Trigger standard notification
+                
                 let notification = NotificationModel(
                     date: Date(),
                     message: movement.type == .income ? "¡Recibiste un ingreso!" : "Se registró un nuevo gasto",
@@ -195,13 +193,13 @@ class MovementsViewModel: ObservableObject {
                 )
                 try? await notificationsRepository.addNotification(userId: userId, notification: notification)
                 
-                // 4. Budget Alert Check (only for expenses)
+               
                 if type == .expense {
                     let budgetsVM = BudgetsViewModel()
                     await budgetsVM.loadBudgets()
                     if let progress = budgetsVM.getBudgetProgress(category: category) {
                         if progress.spent >= progress.limit {
-                            // Budget exceeded!
+                          
                            let budgetNotification = NotificationModel(
                                date: Date(),
                                message: "⚠️ Ahorra más en \(category). Ya cumpliste tu presupuesto.",
@@ -221,7 +219,7 @@ class MovementsViewModel: ObservableObject {
                 
                 loadMovements()
                 
-                // Signal success
+              
                 await MainActor.run {
                     self.transactionSuccess = true
                 }

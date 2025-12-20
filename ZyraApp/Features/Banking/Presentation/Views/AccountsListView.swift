@@ -9,7 +9,7 @@ struct AccountsListView: View {
             Color(.systemGray6).ignoresSafeArea()
             
             VStack(spacing: 0) {
-                // Header
+             
                 HStack {
                     BackButton(action: {
                         dismiss()
@@ -23,7 +23,7 @@ struct AccountsListView: View {
                     
                     Spacer()
                     
-                    // Add Account Button
+                   
                     NavigationLink(destination: BankSelectionView()) {
                         Image(systemName: "plus.circle.fill")
                             .font(.system(size: 28))

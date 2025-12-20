@@ -35,24 +35,24 @@ class BudgetsViewModel: ObservableObject {
         await loadAvailableCategories(userId: userId)
         
         do {
-            // 1. Load Budgets config
+            
             var loadedBudgets = try await repository.getBudgets(userId: userId)
             
-            // 2. Load Transactions for current month (Bank)
+           
             let (startDate, endDate) = getCurrentMonthRange()
             let bankTransactions = try? await transactionUseCase.getAllTransactions(dateFrom: startDate, dateTo: endDate)
             
-            // 3. Load Manual Movements for current month
+            
             let manualMovements = try? await movementsRepository.fetchMovements(for: userId)
             let currentMonthMovements = (manualMovements ?? []).filter { movement in
                 movement.date >= startDate && movement.date <= endDate
             }
             
-            // 4. Calculate spent amount for each budget
+            
             for i in 0..<loadedBudgets.count {
                 let budgetCategory = loadedBudgets[i].category
                 
-                // Calculate from Bank Transactions
+              
                 let bankSpent = (bankTransactions ?? []).filter { transaction in
                     guard let transCategory = transaction.category?.lowercased() else { return false }
                     return transaction.type == .outflow && isMatchingCategory(
@@ -62,7 +62,7 @@ class BudgetsViewModel: ObservableObject {
                     )
                 }.reduce(0.0) { $0 + abs($1.amount) }
                 
-                // Calculate from Manual Movements
+                
                 let manualSpent = currentMonthMovements.filter { movement in
                     return movement.type == .expense && (budgetCategory == "General" || movement.category == budgetCategory)
                 }.reduce(0.0) { $0 + abs($1.amount) }
@@ -111,7 +111,7 @@ class BudgetsViewModel: ObservableObject {
             return (spent: spent, limit: budget.amountLimit)
         }
         
-        // Also check "General" budget if specific one not found
+        
         if let generalBudget = budgets.first(where: { $0.category == "General" }),
            let spent = generalBudget.spent {
             return (spent: spent, limit: generalBudget.amountLimit)
@@ -123,23 +123,23 @@ class BudgetsViewModel: ObservableObject {
     private func loadAvailableCategories(userId: String) async {
         do {
             let categories = try await categoriesRepository.fetchCategories(for: userId)
-            // Filter to only show expense categories for budgets
+           
             self.availableCategories = categories
                 .filter { $0.type == .expense }
                 .map { $0.name }
             
-            // Add "General" as a fallback if not present
+            
             if !availableCategories.contains("General") {
                 availableCategories.insert("General", at: 0)
             }
         } catch {
             print("Error loading categories for budgets: \(error)")
-            // Fallback to basic categories if fetch fails
+            
             self.availableCategories = ["General", "Alimentación", "Transporte", "Compras", "Servicios"]
         }
     }
     
-    // MARK: - Helper Methods
+   
     
     private func getCurrentMonthRange() -> (Date, Date) {
         let calendar = Calendar.current
@@ -157,15 +157,13 @@ class BudgetsViewModel: ObservableObject {
     }
     
     private func isMatchingCategory(_ transactionCategory: String, budgetCategory: String, transactionDescription: String) -> Bool {
-        // Use the centralized service to determine the TRUE category of the transaction
-        // We pass the description because that's what the service uses for rules (e.g. "Uber")
         let determinedCategory = SmartCategorizationService.shared.categorize(
             description: transactionDescription,
-            merchantName: nil, // We might not have merchant handy here, description is usually enough
+            merchantName: nil,
             originalCategory: transactionCategory
         )
         
-        // Exact match on our internal category names (e.g. "Alimentación" == "Alimentación")
+
         if budgetCategory == "General" { return true }
         
         return determinedCategory.category == budgetCategory

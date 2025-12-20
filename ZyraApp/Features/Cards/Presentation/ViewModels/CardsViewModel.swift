@@ -29,7 +29,7 @@ class CardsViewModel: ObservableObject {
         errorMessage = nil
         
         do {
-            // Fetch Manual Cards
+          
             let manualCards = try await repository.getCards(userId: userId)
             
             await MainActor.run {
@@ -62,7 +62,7 @@ class CardsViewModel: ObservableObject {
         errorMessage = nil
         cardLimitReached = false
         
-        // Check card limit before creating
+        
         do {
             let currentCardCount = cards.count
             let canCreate = try await subscriptionRepository.canCreateCard(userId: userId, currentCardCount: currentCardCount)
@@ -76,7 +76,7 @@ class CardsViewModel: ObservableObject {
             }
         } catch {
             print("⚠️ [CardsViewModel] Error checking card limit: \(error)")
-            // Continue anyway if check fails
+           
         }
         
         let card = Card(

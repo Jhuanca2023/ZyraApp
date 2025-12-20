@@ -20,7 +20,7 @@ struct ConnectedBanksView: View {
                     ProgressView()
                         .scaleEffect(1.5)
                 } else if viewModel.connectedBanks.isEmpty {
-                    // Empty state
+                  
                     VStack(spacing: Spacing.large) {
                         Image(systemName: "building.columns")
                             .font(.system(size: 80))
@@ -45,10 +45,10 @@ struct ConnectedBanksView: View {
                         .padding(.horizontal, 40)
                     }
                 } else {
-                    // Connected banks list
+                    
                     ScrollView {
                         VStack(spacing: Spacing.medium) {
-                            // Summary card
+                            
                             VStack(spacing: Spacing.small) {
                                 Text("Saldo total")
                                     .font(.caption)
@@ -73,7 +73,7 @@ struct ConnectedBanksView: View {
                             )
                             .cornerRadius(Borders.radiusMedium)
                             
-                            // Connected banks
+                          
                             ForEach(viewModel.connectedBanks) { link in
                                 ConnectedBankCard(
                                     link: link,
@@ -115,7 +115,7 @@ struct ConnectedBanksView: View {
     }
 }
 
-// MARK: - Connected Bank Card
+
 struct ConnectedBankCard: View {
     let link: BankLink
     let accounts: [BankAccount]
@@ -129,7 +129,7 @@ struct ConnectedBankCard: View {
     
     var body: some View {
         VStack(spacing: 0) {
-            // Header
+         
             HStack {
                 ZStack {
                     Circle()
@@ -179,7 +179,7 @@ struct ConnectedBankCard: View {
             .padding()
             .background(Color(.systemBackground))
             
-            // Expanded content: Accounts list
+           
             if isExpanded {
                 Divider()
                 
@@ -205,7 +205,7 @@ struct ConnectedBankCard: View {
                         .padding(.vertical, 8)
                     }
                     
-                    // Disconnect button
+                 
                     Button(role: .destructive) {
                         onDisconnect()
                     } label: {

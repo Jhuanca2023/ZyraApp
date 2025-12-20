@@ -3,7 +3,7 @@ import SwiftUI
 struct BudgetProgressCard: View {
     let budget: Budget
     
-    // Computed color based on progress
+    
     var progressColor: Color {
         if budget.progress >= 1.0 { return .red }
         if budget.progress >= 0.8 { return .orange }
@@ -24,7 +24,7 @@ struct BudgetProgressCard: View {
                     .foregroundColor(progressColor)
             }
             
-            // Progress Bar
+           
             GeometryReader { geometry in
                 ZStack(alignment: .leading) {
                     RoundedRectangle(cornerRadius: 10)

@@ -7,6 +7,7 @@ struct AgregarAporteView: View {
     @Environment(\.dismiss) private var dismiss
     
     @State private var selectedMetaId: String?
+    @State private var selectedCardId: String?
     @State private var montoAporte = ""
     @State private var fechaAporte = Date()
     @State private var showDatePicker = false
@@ -62,9 +63,51 @@ struct AgregarAporteView: View {
                                 }
                             } label: {
                                 HStack {
-                                    Text(selectedMeta?.nombre ?? viewModel.metasEnProgreso.first?.nombre ?? "Seleccionar meta")
+                                    Text(selectedMeta?.nombre ?? (viewModel.metasEnProgreso.isEmpty ? "No hay metas" : "Seleccionar meta"))
                                         .font(.system(size: 16))
                                         .foregroundColor(selectedMetaId != nil ? .black : .gray)
+                                    
+                                    Spacer()
+                                    
+                                    Image(systemName: "chevron.down")
+                                        .font(.system(size: 14))
+                                        .foregroundColor(.gray)
+                                }
+                                .padding()
+                                .background(Color(.systemGray6))
+                                .cornerRadius(12)
+                            }
+                        }
+                        
+                        
+                        VStack(alignment: .leading, spacing: 8) {
+                            Text("Cobrar de Tarjeta / Cuenta")
+                                .font(.system(size: 14, weight: .medium))
+                                .foregroundColor(.black)
+                            
+                            Menu {
+                                ForEach(viewModel.cards) { card in
+                                    Button(action: {
+                                        selectedCardId = card.id
+                                    }) {
+                                        HStack {
+                                            Text(card.cardName)
+                                            Spacer()
+                                            Text("($\(formatNumber(card.balance)))")
+                                        }
+                                    }
+                                }
+                            } label: {
+                                HStack {
+                                    if let card = selectedCard {
+                                        Text("\(card.cardName) ($\(formatNumber(card.balance)))")
+                                            .font(.system(size: 16))
+                                            .foregroundColor(.black)
+                                    } else {
+                                        Text(viewModel.cards.isEmpty ? "No hay tarjetas disponibles" : "Seleccionar tarjeta")
+                                            .font(.system(size: 16))
+                                            .foregroundColor(.gray)
+                                    }
                                     
                                     Spacer()
                                     
@@ -185,6 +228,14 @@ struct AgregarAporteView: View {
             } message: {
                 Text(viewModel.errorMessage)
             }
+            .onAppear {
+                viewModel.fetchCards()
+                
+               
+                if selectedMetaId == nil, let firstMeta = viewModel.metasEnProgreso.first {
+                    selectedMetaId = firstMeta.id
+                }
+            }
         }
     }
     
@@ -193,9 +244,20 @@ struct AgregarAporteView: View {
         return viewModel.metas.first(where: { $0.id == id })
     }
     
+    private var selectedCard: Card? {
+        guard let id = selectedCardId else { return nil }
+        return viewModel.cards.first(where: { $0.id == id })
+    }
+    
     private func agregarAporte() {
         guard let metaId = selectedMetaId else {
             viewModel.errorMessage = "Selecciona una meta"
+            viewModel.showError = true
+            return
+        }
+        
+        guard let cardId = selectedCardId else {
+            viewModel.errorMessage = "Debes seleccionar una tarjeta para el aporte"
             viewModel.showError = true
             return
         }
@@ -207,7 +269,7 @@ struct AgregarAporteView: View {
         }
         
         Task {
-            await viewModel.agregarAporte(metaId: metaId, monto: monto)
+            await viewModel.agregarAporte(metaId: metaId, monto: monto, cardId: cardId)
             
             if !viewModel.showError {
                 dismiss()

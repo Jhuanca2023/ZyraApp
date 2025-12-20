@@ -37,7 +37,7 @@ struct BankAccountCardView: View {
     
     var body: some View {
         ZStack {
-            // Background gradient
+           
             LinearGradient(
                 colors: gradientColors,
                 startPoint: .topLeading,
@@ -45,7 +45,7 @@ struct BankAccountCardView: View {
             )
             
             VStack(alignment: .leading, spacing: Spacing.medium) {
-                // Header
+            
                 HStack {
                     VStack(alignment: .leading, spacing: 4) {
                         Text(account.institutionName ?? account.institution)
@@ -66,13 +66,13 @@ struct BankAccountCardView: View {
                 
                 Spacer()
                 
-                // Account number
+               
                 Text(account.displayNumber)
                     .font(.caption)
                     .foregroundColor(.white.opacity(0.8))
                     .tracking(2)
                 
-                // Balance
+             
                 VStack(alignment: .leading, spacing: 4) {
                     Text(account.isCredit ? "Disponible" : "Saldo")
                         .font(.caption2)
@@ -103,7 +103,7 @@ struct BankAccountCardView: View {
     }
 }
 
-// MARK: - Preview
+
 #if DEBUG
 struct BankAccountCardView_Previews: PreviewProvider {
     static var previews: some View {

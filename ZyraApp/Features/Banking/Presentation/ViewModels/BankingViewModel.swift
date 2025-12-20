@@ -1,10 +1,10 @@
 import Foundation
 import Combine
 
-// MARK: - Banking ViewModel
+
 @MainActor
 class BankingViewModel: ObservableObject {
-    // MARK: - Published Properties
+  
     @Published var connectedBanks: [BankLink] = []
     @Published var accounts: [BankAccount] = []
     @Published var transactions: [BankTransaction] = []
@@ -14,15 +14,15 @@ class BankingViewModel: ObservableObject {
     @Published var errorMessage: String?
     @Published var showError = false
     
-    // MARK: - Use Cases
+   
     private let fetchAccountsUseCase: FetchAccountsUseCase
     private let fetchTransactionsUseCase: FetchTransactionsUseCase
     private let repository: BankingRepository
     
-    // MARK: - Computed Properties
+  
     var totalBalance: Double {
         let balance = accounts.reduce(0.0) { total, account in
-            // Validate values to prevent NaN errors
+           
             let available = account.balance.available.isNaN || account.balance.available.isInfinite ? 0.0 : account.balance.available
             let current = account.balance.current.isNaN || account.balance.current.isInfinite ? 0.0 : account.balance.current
             
@@ -35,7 +35,7 @@ class BankingViewModel: ObservableObject {
             }
         }
         
-        // Final validation to ensure we never return NaN
+      
         return balance.isNaN || balance.isInfinite ? 0.0 : balance
     }
     
@@ -43,14 +43,14 @@ class BankingViewModel: ObservableObject {
         !connectedBanks.isEmpty
     }
     
-    // MARK: - Initialization
+   
     init(repository: BankingRepository = BankingRepositoryImpl()) {
         self.repository = repository
         self.fetchAccountsUseCase = FetchAccountsUseCase(repository: repository)
         self.fetchTransactionsUseCase = FetchTransactionsUseCase(repository: repository)
     }
     
-    // MARK: - Load Data
+   
     func loadInitialData() async {
         isLoading = true
         defer { isLoading = false }
@@ -58,12 +58,12 @@ class BankingViewModel: ObservableObject {
         print("🔄 [BankingViewModel] Loading initial data...")
         
         do {
-            // Load connected banks (links created by user through widget)
+            
             print("🔗 [BankingViewModel] Loading connected banks...")
             connectedBanks = try await repository.getLinks()
             print("✅ [BankingViewModel] Loaded \(connectedBanks.count) connected banks")
             
-            // Load accounts if there are connected banks
+            
             if !connectedBanks.isEmpty {
                 print("💳 [BankingViewModel] Loading accounts...")
                 accounts = try await fetchAccountsUseCase.execute()
@@ -78,7 +78,7 @@ class BankingViewModel: ObservableObject {
         }
     }
     
-    // MARK: - Disconnect Bank
+   
     func disconnectBank(linkId: String) async {
         isLoading = true
         defer { isLoading = false }
@@ -86,29 +86,29 @@ class BankingViewModel: ObservableObject {
         do {
             try await repository.deleteLink(linkId: linkId)
             
-            // Remove from list
+            
             connectedBanks.removeAll { $0.id == linkId }
             
-            // Remove associated accounts
+           
             accounts.removeAll { $0.linkId == linkId }
         } catch {
             handleError(error)
         }
     }
     
-    // MARK: - Sync Data
+
     func syncAllData() async {
         isSyncing = true
         defer { isSyncing = false }
         
         do {
-            // Reload links
+         
             connectedBanks = try await repository.getLinks()
             
-            // Reload accounts
+           
             accounts = try await fetchAccountsUseCase.execute()
             
-            // Sync transactions for all links
+           
             for link in connectedBanks {
                 _ = try? await repository.syncTransactions(linkId: link.id)
             }
@@ -117,7 +117,7 @@ class BankingViewModel: ObservableObject {
         }
     }
     
-    // MARK: - Load Transactions
+
     func loadTransactions(for accountId: String? = nil) async {
         isLoading = true
         defer { isLoading = false }
@@ -133,12 +133,12 @@ class BankingViewModel: ObservableObject {
         }
     }
     
-    // MARK: - Get Accounts by Institution
+   
     func getAccountsGroupedByInstitution() -> [String: [BankAccount]] {
         Dictionary(grouping: accounts) { $0.institutionName ?? $0.institution }
     }
     
-    // MARK: - Error Handling
+    
     private func handleError(_ error: Error) {
         if let bankingError = error as? BankingError {
             errorMessage = bankingError.errorDescription
