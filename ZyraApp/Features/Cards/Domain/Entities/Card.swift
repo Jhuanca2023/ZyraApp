@@ -11,6 +11,7 @@ struct Card: Identifiable, Codable {
     var balance: Double
     var createdAt: Date
     var userId: String
+    var isConnected: Bool = true
     
     var maskedCardNumber: String {
         let lastFour = String(cardNumber.suffix(4))
@@ -42,7 +43,8 @@ struct Card: Identifiable, Codable {
         cvv: String,
         balance: Double = 0.00,
         createdAt: Date = Date(),
-        userId: String
+        userId: String,
+        isConnected: Bool = true
     ) {
         self.id = id
         self.cardName = cardName
@@ -53,5 +55,6 @@ struct Card: Identifiable, Codable {
         self.balance = balance
         self.createdAt = createdAt
         self.userId = userId
+        self.isConnected = isConnected
     }
 }

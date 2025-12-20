@@ -30,6 +30,7 @@ class MovementsRepository {
             }
             
             let categoryIcon = dict["categoryIcon"] as? String ?? "💰"
+            let categoryColor = dict["categoryColor"] as? String ?? "#5B259F"
             let cardId = dict["cardId"] as? String ?? "default"
             
             let date: Date
@@ -49,6 +50,7 @@ class MovementsRepository {
                 amount: amount,
                 category: category,
                 categoryIcon: categoryIcon,
+                categoryColor: categoryColor,
                 date: date,
                 cardId: cardId
             )
@@ -68,6 +70,7 @@ class MovementsRepository {
             "amount": movement.amount,
             "category": movement.category,
             "categoryIcon": movement.categoryIcon,
+            "categoryColor": movement.categoryColor,
             "date": movement.date,
             "cardId": movement.cardId
         ]
@@ -149,5 +152,18 @@ class MovementsRepository {
             
             return nil
         })
+    }
+    
+    func deleteMovements(for cardId: String) async throws {
+        let snapshot = try await db.collection(collection)
+            .whereField("cardId", isEqualTo: cardId)
+            .getDocuments()
+        
+        let batch = db.batch()
+        snapshot.documents.forEach { doc in
+            batch.deleteDocument(doc.reference)
+        }
+        
+        try await batch.commit()
     }
 }

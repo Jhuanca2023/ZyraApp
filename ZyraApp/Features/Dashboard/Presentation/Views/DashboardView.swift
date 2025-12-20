@@ -62,7 +62,7 @@ struct DashboardView: View {
                             ProgressView()
                         }
                         .padding(.horizontal)
-                    } else if let firstCard = cardsViewModel.cards.first {
+                    } else if let firstCard = cardsViewModel.connectedCards.first {
                         NavigationLink(destination: CardDetailsView(card: firstCard)) {
                             cardBalanceView(card: firstCard)
                         }
@@ -282,7 +282,7 @@ struct DashboardView: View {
                         .font(.system(size: 14))
                         .foregroundColor(.white.opacity(0.7))
                     
-                    Text("Mabank")
+                    Text(card.cardName)
                         .font(.system(size: 24, weight: .semibold))
                         .foregroundColor(.white)
                     

@@ -41,4 +41,10 @@ class CardsRepository {
         let document = try await db.collection("users").document(userId).collection("cards").document(cardId).getDocument()
         return try? document.data(as: Card.self)
     }
+    
+    func updateCardConnectionStatus(userId: String, cardId: String, isConnected: Bool) async throws {
+        try await db.collection("users").document(userId).collection("cards").document(cardId).updateData([
+            "isConnected": isConnected
+        ])
+    }
 }

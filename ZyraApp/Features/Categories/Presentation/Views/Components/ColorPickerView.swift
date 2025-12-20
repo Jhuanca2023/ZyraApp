@@ -41,7 +41,7 @@ struct ColorPickerView: View {
                             .frame(width: 44, height: 44)
                             .overlay(
                                 Circle()
-                                    .stroke(selectedColor == color.hex ? Color.black : Color.gray.opacity(0.1), lineWidth: selectedColor == color.hex ? 3 : 1)
+                                    .stroke(selectedColor == color.hex ? Color.white : Color.gray.opacity(0.1), lineWidth: selectedColor == color.hex ? 3 : 1)
                             )
                             .shadow(color: .black.opacity(0.05), radius: 2, x: 0, y: 1)
                     }
@@ -68,7 +68,7 @@ struct ColorPickerView: View {
                             .frame(width: 44, height: 44)
                             .overlay(
                                 Circle()
-                                    .stroke(selectedColor == hexString ? Color.black : Color.clear, lineWidth: 3)
+                                    .stroke(selectedColor == hexString ? Color.white : Color.clear, lineWidth: 3)
                             )
                             .shadow(color: .black.opacity(0.05), radius: 2, x: 0, y: 1)
                     }

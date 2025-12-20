@@ -205,7 +205,7 @@ struct AddMovementSheet: View {
                                         CategoryIconView(icon: category.icon, colorHex: category.color, size: 50, fontSize: 20)
                                             .overlay(
                                                 Circle()
-                                                    .stroke(selectedCategory?.id == category.id ? Color.black : Color.clear, lineWidth: 2)
+                                                    .stroke(selectedCategory?.id == category.id ? Color.white : Color.clear, lineWidth: 2)
                                             )
                                             .shadow(radius: selectedCategory?.id == category.id ? 4 : 1)
                                         

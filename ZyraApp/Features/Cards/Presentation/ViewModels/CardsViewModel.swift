@@ -11,6 +11,10 @@ class CardsViewModel: ObservableObject {
     @Published var cardLimitReached = false
     
     private let repository = CardsRepository()
+    
+    var connectedCards: [Card] {
+        cards.filter { $0.isConnected }
+    }
     private let bankingRepository = BankingRepositoryImpl()
     private let subscriptionRepository: SubscriptionRepository = SubscriptionRepositoryImpl()
     

@@ -46,35 +46,8 @@ struct ConnectedAccountView: View {
                     }
                     Spacer()
                 } else {
-                    List {
-                        ForEach(viewModel.connectedBanks) { bank in
-                            HStack {
-                                VStack(alignment: .leading, spacing: 4) {
-                                    Text(bank.name)
-                                        .font(.system(size: 16, weight: .semibold))
-                                        .foregroundColor(.black)
-                                    Text(bank.accountNumber)
-                                        .font(.system(size: 14))
-                                        .foregroundColor(.gray)
-                                }
-                                
-                                Spacer()
-                                
-                                Button(action: {
-                                    viewModel.disconnectBank(id: bank.id)
-                                }) {
-                                    Text("Desconectar")
-                                        .font(.system(size: 12, weight: .medium))
-                                        .foregroundColor(.red)
-                                        .padding(.horizontal, 12)
-                                        .padding(.vertical, 6)
-                                        .background(Color.red.opacity(0.1))
-                                        .cornerRadius(8)
-                                }
-                                .buttonStyle(PlainButtonStyle()) 
-                            }
-                            .padding(.vertical, 8)
-                        }
+                    List(viewModel.connectedBanks) { bank in
+                        bankRow(bank: bank)
                     }
                     .listStyle(.insetGrouped)
                     .scrollContentBackground(.hidden)
@@ -82,5 +55,50 @@ struct ConnectedAccountView: View {
             }
         }
         .navigationBarHidden(true)
+    }
+    
+    private func bankRow(bank: ConnectedBank) -> some View {
+        HStack {
+            VStack(alignment: .leading, spacing: 4) {
+                Text(bank.name)
+                    .font(.system(size: 16, weight: .semibold))
+                    .foregroundColor(.black)
+                Text(bank.accountNumber)
+                    .font(.system(size: 14))
+                    .foregroundColor(.gray)
+            }
+            
+            Spacer()
+            
+            Group {
+                if bank.isConnected {
+                    Button(action: {
+                        viewModel.disconnectBank(id: bank.id)
+                    }) {
+                        Text("Desconectar")
+                            .font(.system(size: 12, weight: .medium))
+                            .foregroundColor(.red)
+                            .padding(.horizontal, 12)
+                            .padding(.vertical, 6)
+                            .background(Color.red.opacity(0.1))
+                            .cornerRadius(8)
+                    }
+                } else {
+                    Button(action: {
+                        viewModel.connectBank(id: bank.id)
+                    }) {
+                        Text("Conectar")
+                            .font(.system(size: 12, weight: .medium))
+                            .foregroundColor(.blue)
+                            .padding(.horizontal, 12)
+                            .padding(.vertical, 6)
+                            .background(Color.blue.opacity(0.1))
+                            .cornerRadius(8)
+                    }
+                }
+            }
+            .buttonStyle(PlainButtonStyle())
+        }
+        .padding(.vertical, 8)
     }
 }

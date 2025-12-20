@@ -89,11 +89,19 @@ class MovementsViewModel: ObservableObject {
         isLoading = true
         Task {
             do {
-                // Fetch manual movements
+                // 1. Fetch cards to check connection status
+                let cardsRepository = CardsRepository()
+                let cards = try await cardsRepository.getCards(userId: userId)
+                let disconnectedCardIds = Set(cards.filter { !$0.isConnected }.compactMap { $0.id })
+                
+                // 2. Fetch manual movements
                 let manualMovements = try await repository.fetchMovements(for: userId, cardId: cardId)
                 
-                // Sort movements
-                let allMovements = manualMovements.sorted { $0.date > $1.date }
+                // 3. Filter out movements from disconnected cards
+                let visibleMovements = manualMovements.filter { !disconnectedCardIds.contains($0.cardId) }
+                
+                // 4. Sort movements
+                let allMovements = visibleMovements.sorted { $0.date > $1.date }
                 
                 await MainActor.run {
                     self.movements = allMovements

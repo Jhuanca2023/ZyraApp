@@ -12,11 +12,7 @@ struct ConnectedBank: Identifiable {
 
 class ProfileViewModel: ObservableObject {
     @Published var user: UserProfile? = nil
-    @Published var connectedBanks: [ConnectedBank] = [
-        ConnectedBank(id: "1", name: "BCP", accountNumber: "**** 1234", isConnected: true),
-        ConnectedBank(id: "2", name: "Interbank", accountNumber: "**** 5678", isConnected: true),
-        ConnectedBank(id: "3", name: "BBVA", accountNumber: "**** 9012", isConnected: true)
-    ]
+    @Published var connectedBanks: [ConnectedBank] = []
 
     // @Published var isUploadingImage = false
     
@@ -25,6 +21,48 @@ class ProfileViewModel: ObservableObject {
     
     init() {
         loadUser()
+        loadCards()
+    }
+    
+    private let cardsRepository = CardsRepository()
+    private let movementsRepository = MovementsRepository()
+    
+    func loadCards() {
+        guard let userId = Auth.auth().currentUser?.uid else { return }
+        
+        Task {
+            do {
+                let manualCards = try await cardsRepository.getCards(userId: userId)
+                DispatchQueue.main.async {
+                    // Map manual cards to ConnectedBank items
+                    let cardBanks = manualCards.map { card in
+                        ConnectedBank(
+                            id: card.id ?? UUID().uuidString,
+                            name: card.cardName,
+                            accountNumber: "**** " + String(card.cardNumber.suffix(4)),
+                            isConnected: card.isConnected
+                        )
+                    }
+                    
+                    self.connectedBanks = cardBanks
+                }
+            } catch {
+                print("Error al cargar tarjetas para el perfil: \(error)")
+            }
+        }
+    }
+    
+    func connectBank(id: String) {
+        guard let userId = Auth.auth().currentUser?.uid else { return }
+        
+        Task {
+            do {
+                try await cardsRepository.updateCardConnectionStatus(userId: userId, cardId: id, isConnected: true)
+                loadCards()
+            } catch {
+                print("Error al conectar banco/tarjeta: \(error)")
+            }
+        }
     }
     
     func loadUser() {
@@ -65,8 +103,22 @@ class ProfileViewModel: ObservableObject {
     }
 
     func disconnectBank(id: String) {
-        if let index = connectedBanks.firstIndex(where: { $0.id == id }) {
-            connectedBanks.remove(at: index)
+        guard let userId = Auth.auth().currentUser?.uid else { return }
+        
+        Task {
+            do {
+                // Instead of deleting everything, we just toggle the flag
+                try await cardsRepository.updateCardConnectionStatus(userId: userId, cardId: id, isConnected: false)
+                
+                // Update local UI
+                await MainActor.run {
+                    if let index = connectedBanks.firstIndex(where: { $0.id == id }) {
+                        connectedBanks.remove(at: index)
+                    }
+                }
+            } catch {
+                print("Error al desconectar banco/tarjeta: \(error)")
+            }
         }
     }
     

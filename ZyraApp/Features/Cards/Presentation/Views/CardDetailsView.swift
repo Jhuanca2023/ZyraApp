@@ -47,7 +47,7 @@ struct CardDetailsView: View {
                         
                         VStack(spacing: 0) {
                             DetailRow(label: "Name", value: card.cardHolderName)
-                            DetailRow(label: "Bank", value: "Mabank")
+                            DetailRow(label: "Bank", value: card.cardName)
                             DetailRow(label: "Account", value: ".... .... .... " + String(card.cardNumber.suffix(4)))
                             DetailRow(label: "Status", value: "Active")
                             DetailRow(label: "Valid", value: card.expiryDate.isEmpty ? "2020 - 2025" : card.expiryDate)
