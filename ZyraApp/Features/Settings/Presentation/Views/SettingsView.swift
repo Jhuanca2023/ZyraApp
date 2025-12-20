@@ -79,6 +79,15 @@ struct SettingsView: View {
                             
                             
                             SettingsRow(
+                                iconView: AIAdvisorSettingsIcon(),
+                                title: "Zyra AI Advisor",
+                                destination: AnyView(
+                                    AIAdvisorView()
+                                        .environmentObject(SubscriptionViewModel())
+                                )
+                            )
+                            
+                            SettingsRow(
                                 iconView: PremiumSettingsIcon(),
                                 title: "Zyra Premium",
                                 destination: AnyView(PremiumView())
