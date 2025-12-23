@@ -39,7 +39,12 @@ struct LoginView: View {
                         }
                         
                         SocialButton(provider: .facebook) {
-                            // Acción Facebook
+                            Task {
+                                await viewModel.signInWithFacebook()
+                                if viewModel.loginSuccess {
+                                    showSuccessModal = true
+                                }
+                            }
                         }
                     }
                     .padding(.horizontal, 24)
@@ -90,7 +95,7 @@ struct LoginView: View {
                             }
                         )
                         
-                        // Face ID si el usuario lo configuró
+                       
                         if viewModel.isFaceIDEnabled {
                             Button(action: {
                                 Task {
@@ -134,7 +139,7 @@ struct LoginView: View {
                 }
             }
         }
-        .alert("Error", isPresented: $viewModel.showAlert) {
+        .alert("¡Error!", isPresented: $viewModel.showAlert) {
             Button("OK", role: .cancel) {}
         } message: {
             Text(viewModel.alertMessage)

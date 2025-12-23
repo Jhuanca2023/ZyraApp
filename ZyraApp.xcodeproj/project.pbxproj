@@ -17,6 +17,7 @@
 		B77C0C902EE9DEC900C7E818 /* GoogleSignIn in Frameworks */ = {isa = PBXBuildFile; productRef = B77C0C8F2EE9DEC900C7E818 /* GoogleSignIn */; };
 		B77C0C922EE9DEC900C7E818 /* GoogleSignInSwift in Frameworks */ = {isa = PBXBuildFile; productRef = B77C0C912EE9DEC900C7E818 /* GoogleSignInSwift */; };
 		B7A91F1C2EE0E307005AA451 /* GoogleService-Info.plist in Resources */ = {isa = PBXBuildFile; fileRef = B7A91F1B2EE0E307005AA451 /* GoogleService-Info.plist */; };
+		B7C255602EFB1E0F00E27B3C /* FacebookLogin in Frameworks */ = {isa = PBXBuildFile; productRef = B7C2555F2EFB1E0F00E27B3C /* FacebookLogin */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -50,6 +51,7 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				B7C255602EFB1E0F00E27B3C /* FacebookLogin in Frameworks */,
 				B77C0C922EE9DEC900C7E818 /* GoogleSignInSwift in Frameworks */,
 				B76F36E82EDF948B00F6A2A3 /* FirebaseMessaging in Frameworks */,
 				B77C0C902EE9DEC900C7E818 /* GoogleSignIn in Frameworks */,
@@ -119,6 +121,7 @@
 				B7162EAC2EF5A1B500E5AEB2 /* StripePaymentSheet */,
 				B7162EAE2EF5A23C00E5AEB2 /* StripePayments */,
 				B7162EB02EF5A2E300E5AEB2 /* FirebaseFunctions */,
+				B7C2555F2EFB1E0F00E27B3C /* FacebookLogin */,
 			);
 			productName = ZyraApp;
 			productReference = B77B60672EDF8544003BD9D7 /* ZyraApp.app */;
@@ -152,6 +155,7 @@
 				B76F36E22EDF948B00F6A2A3 /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */,
 				B77C0C8D2EE9DD0800C7E818 /* XCRemoteSwiftPackageReference "GoogleSignIn-iOS" */,
 				B73978802EF49B0700C2B550 /* XCRemoteSwiftPackageReference "stripe-ios" */,
+				B7C2555E2EFB1E0F00E27B3C /* XCRemoteSwiftPackageReference "facebook-ios-sdk" */,
 			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = B77B60682EDF8544003BD9D7 /* Products */;
@@ -422,6 +426,14 @@
 				minimumVersion = 9.0.0;
 			};
 		};
+		B7C2555E2EFB1E0F00E27B3C /* XCRemoteSwiftPackageReference "facebook-ios-sdk" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/facebook/facebook-ios-sdk";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 14.1.0;
+			};
+		};
 /* End XCRemoteSwiftPackageReference section */
 
 /* Begin XCSwiftPackageProductDependency section */
@@ -469,6 +481,11 @@
 			isa = XCSwiftPackageProductDependency;
 			package = B77C0C8D2EE9DD0800C7E818 /* XCRemoteSwiftPackageReference "GoogleSignIn-iOS" */;
 			productName = GoogleSignInSwift;
+		};
+		B7C2555F2EFB1E0F00E27B3C /* FacebookLogin */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = B7C2555E2EFB1E0F00E27B3C /* XCRemoteSwiftPackageReference "facebook-ios-sdk" */;
+			productName = FacebookLogin;
 		};
 /* End XCSwiftPackageProductDependency section */
 	};

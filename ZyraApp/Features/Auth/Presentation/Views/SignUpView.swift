@@ -29,11 +29,9 @@ struct SignUpView: View {
                         
                         HStack(spacing: 16) {
                             SocialButton(provider: .google) {
-                                // Google sign in action
                             }
                             
                             SocialButton(provider: .facebook) {
-                                // Facebook sign in action
                             }
                         }
                         .padding(.horizontal, 24)
@@ -104,7 +102,7 @@ struct SignUpView: View {
                     }
                 }
             }
-            .alert("Error", isPresented: $viewModel.showAlert) {
+            .alert("¡Error!", isPresented: $viewModel.showAlert) {
                 Button("OK", role: .cancel) {}
             } message: {
                 Text(viewModel.alertMessage)

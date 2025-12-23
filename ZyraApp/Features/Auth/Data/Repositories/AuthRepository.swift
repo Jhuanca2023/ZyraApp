@@ -3,6 +3,8 @@ import FirebaseAuth
 import FirebaseFirestore
 import FirebaseCore
 import GoogleSignIn
+import FacebookLogin
+import FacebookCore
 import FirebaseFunctions
 
 
@@ -71,13 +73,54 @@ final class AuthRepository: AuthRepositoryProtocol {
         
         
         let authResult = try await auth.signIn(with: credential)
-        let firebaseUser = authResult.user
+        return try await handleFirebaseUser(authResult.user)
+    }
+
+    @MainActor
+    func signInWithFacebook() async throws -> User {
+        guard let windowScene = UIApplication.shared.connectedScenes.first as? UIWindowScene,
+              let rootViewController = windowScene.windows.first?.rootViewController else {
+            throw NSError(domain: "AuthError", code: 0, userInfo: [NSLocalizedDescriptionKey: "No se pudo obtener el view controller"])
+        }
         
+        let loginManager = LoginManager()
         
+        return try await withCheckedThrowingContinuation { continuation in
+            loginManager.logIn(permissions: ["public_profile", "email"], from: rootViewController) { result, error in
+                if let error = error {
+                    continuation.resume(throwing: error)
+                    return
+                }
+                
+                guard let result = result, !result.isCancelled else {
+                    continuation.resume(throwing: NSError(domain: "AuthError", code: 0, userInfo: [NSLocalizedDescriptionKey: "Inicio de sesión cancelado"]))
+                    return
+                }
+                
+                guard let accessToken = AccessToken.current?.tokenString else {
+                    continuation.resume(throwing: NSError(domain: "AuthError", code: 0, userInfo: [NSLocalizedDescriptionKey: "No se pudo obtener el token de Facebook"]))
+                    return
+                }
+                
+                let credential = FacebookAuthProvider.credential(withAccessToken: accessToken)
+                
+                Task {
+                    do {
+                        let authResult = try await self.auth.signIn(with: credential)
+                        let user = try await self.handleFirebaseUser(authResult.user)
+                        continuation.resume(returning: user)
+                    } catch {
+                        continuation.resume(throwing: error)
+                    }
+                }
+            }
+        }
+    }
+    
+    private func handleFirebaseUser(_ firebaseUser: FirebaseAuth.User) async throws -> User {
         let userDoc = try await db.collection("users").document(firebaseUser.uid).getDocument()
         
         if userDoc.exists {
-            
             guard let data = userDoc.data(),
                   let username = data["username"] as? String,
                   let email = data["email"] as? String else {
@@ -90,7 +133,6 @@ final class AuthRepository: AuthRepositoryProtocol {
                 username: username
             )
         } else {
-            
             let user = User(
                 id: firebaseUser.uid,
                 email: firebaseUser.email ?? "",
@@ -105,7 +147,6 @@ final class AuthRepository: AuthRepositoryProtocol {
             ]
             
             try await db.collection("users").document(user.id).setData(userData)
-            
             return user
         }
     }
@@ -127,8 +168,6 @@ final class AuthRepository: AuthRepositoryProtocol {
         do {
             try await result.user.sendEmailVerification()
         } catch {
-            
-            print("No se pudo enviar el email de verificación: \(error.localizedDescription)")
         }
         
         return user
@@ -152,7 +191,6 @@ final class AuthRepository: AuthRepositoryProtocol {
             }
             return true
         } catch {
-            print("❌ [AuthRepository] Error resetting password: \(error.localizedDescription)")
             throw error
         }
     }
