@@ -53,6 +53,19 @@ final class LoginViewModel: ObservableObject {
         
         isLoading = false
     }
+
+    func signInWithFacebook() async {
+        isLoading = true
+        
+        do {
+            _ = try await authRepository.signInWithFacebook()
+            loginSuccess = true
+        } catch {
+            showError(getErrorMessage(from: error))
+        }
+        
+        isLoading = false
+    }
     
     private func showError(_ message: String) {
         alertMessage = message
@@ -60,23 +73,40 @@ final class LoginViewModel: ObservableObject {
     }
     
     private func getErrorMessage(from error: Error) -> String {
+        let errorDescription = error.localizedDescription
+        
+        
+        if errorDescription.contains("auth credential is malformed or has expired") {
+            return "Las credenciales son inválidas o han expirado. Intenta de nuevo"
+        }
+        
         if let error = error as NSError? {
             if let errorCode = AuthErrorCode(_bridgedNSError: error)?.code {
                 switch errorCode {
-                case .userNotFound, .invalidEmail, .invalidCredential:
-                    return "Correo o contraseña incorrectos"
+                case .userNotFound, .invalidEmail:
+                    return "El correo electrónico no es válido o el usuario no existe"
                 case .wrongPassword:
-                    return "Contraseña incorrecta"
+                    return "La contraseña es incorrecta"
+                case .invalidCredential:
+                    return "Las credenciales son inválidas o han expirado. Intenta de nuevo"
                 case .userDisabled:
                     return "Esta cuenta ha sido deshabilitada"
                 case .networkError:
                     return "Error de conexión. Verifica tu conexión a internet"
+                case .emailAlreadyInUse:
+                    return "Este correo electrónico ya está registrado"
+                case .weakPassword:
+                    return "La contraseña es muy débil"
+                case .operationNotAllowed:
+                    return "Esta operación no está permitida"
+                case .tooManyRequests:
+                    return "Demasiados intentos. Intenta más tarde"
                 default:
-                    return "Error al iniciar sesión. Intenta nuevamente"
+                    return "Error al procesar la solicitud. Intenta nuevamente (\(errorCode.rawValue))"
                 }
             }
         }
-        return error.localizedDescription
+        return errorDescription
     }
     
     func authenticateWithFaceID() async {
@@ -97,7 +127,6 @@ final class LoginViewModel: ObservableObject {
                 await login()
             }
         } catch {
-            print("Error Face ID: \(error.localizedDescription)")
             showError("No se pudo autenticar con Face ID")
         }
     }
@@ -107,9 +136,7 @@ final class LoginViewModel: ObservableObject {
         var error: NSError?
 
         if context.canEvaluatePolicy(.deviceOwnerAuthenticationWithBiometrics, error: &error) {
-            print("✅ Biometría disponible. Tipo:", context.biometryType.rawValue)
         } else {
-            print("❌ Biometría NO disponible:", error?.localizedDescription ?? "Sin info")
         }
     }
 }

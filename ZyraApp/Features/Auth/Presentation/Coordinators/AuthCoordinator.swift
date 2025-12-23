@@ -44,7 +44,6 @@ final class AuthCoordinator: ObservableObject {
                 do {
                     try authRepository.signOut()
                 } catch {
-                    print("Error limpiando sesión no persistente: \(error.localizedDescription)")
                 }
             }
         }
@@ -106,7 +105,6 @@ final class AuthCoordinator: ObservableObject {
                 path.removeLast(path.count)
             }
         } catch {
-            print("Error al cerrar sesión: \(error.localizedDescription)")
         }
     }
     

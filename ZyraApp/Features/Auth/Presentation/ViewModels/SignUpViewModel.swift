@@ -37,7 +37,7 @@ final class SignUpViewModel: ObservableObject {
                 username: username
             )
             
-            // El registro fue exitoso, el email de verificación ya se envió en el repositorio
+            
             signUpSuccess = true
         } catch {
             showError(getErrorMessage(from: error))
@@ -52,6 +52,13 @@ final class SignUpViewModel: ObservableObject {
     }
     
     private func getErrorMessage(from error: Error) -> String {
+        let errorDescription = error.localizedDescription
+        
+        
+        if errorDescription.contains("auth credential is malformed or has expired") {
+            return "Las credenciales son inválidas o han expirado. Intenta de nuevo"
+        }
+        
         if let error = error as NSError? {
             if let errorCode = AuthErrorCode(_bridgedNSError: error)?.code {
                 switch errorCode {
@@ -60,14 +67,18 @@ final class SignUpViewModel: ObservableObject {
                 case .invalidEmail:
                     return "El correo electrónico no es válido"
                 case .weakPassword:
-                    return "La contraseña es muy débil"
+                    return "La contraseña es muy débil. Debe tener al menos 6 caracteres"
                 case .networkError:
                     return "Error de conexión. Verifica tu conexión a internet"
+                case .tooManyRequests:
+                    return "Demasiados intentos. Intenta más tarde"
+                case .operationNotAllowed:
+                    return "Esta operación no está permitida"
                 default:
-                    return "Error al registrar. Intenta nuevamente"
+                    return "Error al registrar. Intenta nuevamente (\(errorCode.rawValue))"
                 }
             }
         }
-        return error.localizedDescription
+        return errorDescription
     }
 }
