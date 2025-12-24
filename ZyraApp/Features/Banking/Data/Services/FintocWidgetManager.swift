@@ -241,9 +241,12 @@ struct FintocWidgetView: UIViewRepresentable {
         }
         
         func webView(_ webView: WKWebView, didFailProvisionalNavigation navigation: WKNavigation!, withError error: Error) {
-            print("❌ [Fintoc WebView] Provisional navigation failed: \(error.localizedDescription)")
+            let nsError = error as NSError
+            print("❌ [Fintoc WebView] Provisional navigation failed: \(nsError.localizedDescription)")
+            print("❌ [Fintoc WebView] Error Code: \(nsError.code)")
+            print("❌ [Fintoc WebView] Domain: \(nsError.domain)")
             
-            if (error as NSError).code == -1003 {
+            if nsError.code == -1003 {
                 print("🚨 [Fintoc WebView] Error: Could not find server. Check connectivity or URL validity.")
             }
             

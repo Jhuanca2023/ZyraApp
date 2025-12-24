@@ -8,7 +8,6 @@ class FintocAPIService {
  
     
     func createLinkToken() async throws -> String {
-        print("🔗 [Fintoc] Creating link token...")
         
         let url = URL(string: "\(config.apiBaseURL)/link_intents")!
         var request = URLRequest(url: url)
@@ -30,28 +29,22 @@ class FintocAPIService {
             throw FintocError.networkError("Invalid response")
         }
         
-        print("📡 [Fintoc] Link token response: \(httpResponse.statusCode)")
         
         guard httpResponse.statusCode == 200 || httpResponse.statusCode == 201 else {
             if let errorString = String(data: data, encoding: .utf8) {
-                print("❌ [Fintoc] Error: \(errorString)")
             }
             throw FintocError.networkError("Status code: \(httpResponse.statusCode)")
         }
         
       
         if let responseString = String(data: data, encoding: .utf8) {
-            print("📄 [Fintoc] Raw response: \(responseString)")
         }
         
         do {
             let tokenResponse = try JSONDecoder().decode(FintocLinkTokenResponse.self, from: data)
-            print("✅ [Fintoc] Widget token created: \(tokenResponse.widgetToken)")
             return tokenResponse.widgetToken
         } catch {
-            print("❌ [Fintoc] Decoding error: \(error)")
             if let responseString = String(data: data, encoding: .utf8) {
-                print("📄 [Fintoc] Response was: \(responseString)")
             }
             throw FintocError.decodingError(error.localizedDescription)
         }
@@ -60,7 +53,6 @@ class FintocAPIService {
     
     
     func getLinks() async throws -> [FintocLink] {
-        print("🔗 [Fintoc] Fetching links...")
         
         let url = URL(string: "\(config.apiBaseURL)/links")!
         var request = URLRequest(url: url)
@@ -73,17 +65,14 @@ class FintocAPIService {
             throw FintocError.networkError("Invalid response")
         }
         
-        print("📡 [Fintoc] Links response: \(httpResponse.statusCode)")
         
         guard httpResponse.statusCode == 200 else {
             if let errorString = String(data: data, encoding: .utf8) {
-                print("❌ [Fintoc] Error: \(errorString)")
             }
             throw FintocError.networkError("Status code: \(httpResponse.statusCode)")
         }
         
         let links = try JSONDecoder().decode([FintocLink].self, from: data)
-        print("✅ [Fintoc] Fetched \(links.count) links")
         
         return links
     }
@@ -194,7 +183,6 @@ class FintocAPIService {
             throw FintocError.networkError("Status code: \(httpResponse.statusCode)")
         }
         
-        print("✅ [Fintoc] Link deleted")
     }
     
   
@@ -250,17 +238,14 @@ class FintocAPIService {
             throw FintocError.networkError("Invalid response")
         }
         
-        print("📡 [Fintoc] Transactions response: \(httpResponse.statusCode)")
         
         guard httpResponse.statusCode == 200 else {
             if let errorString = String(data: data, encoding: .utf8) {
-                print("❌ [Fintoc] Error: \(errorString)")
             }
             throw FintocError.networkError("Status code: \(httpResponse.statusCode)")
         }
         
         let transactions = try JSONDecoder().decode([FintocTransaction].self, from: data)
-        print("✅ [Fintoc] Fetched \(transactions.count) transactions")
         
         return transactions
     }
