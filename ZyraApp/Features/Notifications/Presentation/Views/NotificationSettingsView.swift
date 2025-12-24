@@ -2,9 +2,11 @@ import SwiftUI
 
 struct NotificationSettingsView: View {
     @AppStorage("notificationsEnabled") private var notificationsEnabled = true
+    @AppStorage("pushNotificationsEnabled") private var pushNotificationsEnabled = true
     @AppStorage("emailAlertsEnabled") private var emailAlertsEnabled = false
     @AppStorage("promotionsEnabled") private var promotionsEnabled = true
     @Environment(\.dismiss) private var dismiss
+    @EnvironmentObject var tabBarManager: TabBarManager
     
     var body: some View {
         ZStack {
@@ -43,8 +45,38 @@ struct NotificationSettingsView: View {
                         
                       
                         VStack(spacing: 0) {
-                          
                             Toggle(isOn: $notificationsEnabled) {
+                                HStack(spacing: 12) {
+                                    Image(systemName: "bell.badge.fill")
+                                        .font(.system(size: 18))
+                                        .foregroundColor(Color(hex: "#45197D"))
+                                        .frame(width: 24)
+                                    
+                                    VStack(alignment: .leading, spacing: 4) {
+                                        Text("Activar notificaciones")
+                                            .font(.system(size: 16, weight: .medium))
+                                            .foregroundColor(.black)
+                                        Text("Activa o desactiva todas las alertas")
+                                            .font(.system(size: 13))
+                                            .foregroundColor(.gray)
+                                    }
+                                }
+                            }
+                            .tint(Color(hex: "#45197D"))
+                            .padding()
+                            .background(Color.white)
+                            .onChange(of: notificationsEnabled) { _, newValue in
+                                if !newValue {
+                                    pushNotificationsEnabled = false
+                                    emailAlertsEnabled = false
+                                    promotionsEnabled = false
+                                }
+                            }
+                            
+                            Divider()
+                                .padding(.leading, 56)
+                          
+                            Toggle(isOn: $pushNotificationsEnabled) {
                                 HStack(spacing: 12) {
                                     Image(systemName: "bell.fill")
                                         .font(.system(size: 18))
@@ -64,6 +96,8 @@ struct NotificationSettingsView: View {
                             .tint(Color(hex: "#45197D"))
                             .padding()
                             .background(Color.white)
+                            .disabled(!notificationsEnabled)
+                            .opacity(notificationsEnabled ? 1 : 0.5)
                             
                             Divider()
                                 .padding(.leading, 56)
@@ -89,6 +123,8 @@ struct NotificationSettingsView: View {
                             .tint(Color(hex: "#45197D"))
                             .padding()
                             .background(Color.white)
+                            .disabled(!notificationsEnabled)
+                            .opacity(notificationsEnabled ? 1 : 0.5)
                             
                             Divider()
                                 .padding(.leading, 56)
@@ -114,6 +150,8 @@ struct NotificationSettingsView: View {
                             .tint(Color(hex: "#45197D"))
                             .padding()
                             .background(Color.white)
+                            .disabled(!notificationsEnabled)
+                            .opacity(notificationsEnabled ? 1 : 0.5)
                         }
                         .cornerRadius(12)
                         .shadow(color: Color.black.opacity(0.03), radius: 5, x: 0, y: 2)
@@ -124,9 +162,16 @@ struct NotificationSettingsView: View {
             }
         }
         .navigationBarHidden(true)
+        .onAppear {
+            tabBarManager.hide()
+        }
+        .onDisappear {
+            tabBarManager.show()
+        }
     }
 }
 
 #Preview {
     NotificationSettingsView()
+        .environmentObject(TabBarManager())
 }

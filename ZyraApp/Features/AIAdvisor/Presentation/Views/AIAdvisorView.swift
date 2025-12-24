@@ -7,6 +7,7 @@ struct AIAdvisorView: View {
     @Environment(\.dismiss) private var dismiss
     @State private var messageText = ""
     @FocusState private var isTextFieldFocused: Bool
+    @State private var showPremiumSheet = false
     
     var body: some View {
         ZStack {
@@ -105,21 +106,35 @@ struct AIAdvisorView: View {
         .navigationBarHidden(true)
         .onAppear {
             tabBarManager.hide()
-            checkPremiumStatus()
+            Task {
+                await subscriptionViewModel.fetchSubscription()
+                checkPremiumStatus()
+            }
         }
         .onDisappear {
             tabBarManager.show()
+        }
+        .sheet(isPresented: $showPremiumSheet, onDismiss: {
+            Task {
+                await subscriptionViewModel.fetchSubscription()
+                if !subscriptionViewModel.isPremium {
+                    dismiss()
+                }
+            }
+        }) {
+            PremiumView()
+                .environmentObject(tabBarManager)
         }
     }
     
     private func checkPremiumStatus() {
         guard let subscription = subscriptionViewModel.subscription else {
-            dismiss()
+            showPremiumSheet = true
             return
         }
         
         if !subscription.isPremium {
-            dismiss()
+            showPremiumSheet = true
         }
     }
     

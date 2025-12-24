@@ -408,4 +408,5 @@ struct FeatureRow: View {
 
 #Preview {
     PremiumView()
+        .environmentObject(TabBarManager())
 }

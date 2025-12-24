@@ -2,6 +2,7 @@ import Foundation
 
 struct DefaultCategories {
     static let expense: [(name: String, icon: String, color: String)] = [
+        ("General", "💰", "#5B259F"),
         ("Alimentación", "🍔", "#FF9500"),
         ("Transporte", "🚗", "#FF3B30"),
         ("Entretenimiento", "🎬", "#007AFF"),
