@@ -267,6 +267,31 @@ struct AgregarAporteView: View {
             viewModel.showError = true
             return
         }
+
+        guard monto > 0 else {
+            viewModel.errorMessage = "El monto debe ser mayor a 0"
+            viewModel.showError = true
+            return
+        }
+
+        guard let meta = selectedMeta else {
+            viewModel.errorMessage = "Meta no encontrada"
+            viewModel.showError = true
+            return
+        }
+
+        let montoRestante = meta.montoObjetivo - meta.montoActual
+        guard montoRestante > 0 else {
+            viewModel.errorMessage = "Esta meta ya está completa"
+            viewModel.showError = true
+            return
+        }
+
+        guard monto <= montoRestante else {
+            viewModel.errorMessage = "El aporte no puede ser mayor al monto restante: \(formatNumber(montoRestante))"
+            viewModel.showError = true
+            return
+        }
         
         Task {
             await viewModel.agregarAporte(metaId: metaId, monto: monto, cardId: cardId)

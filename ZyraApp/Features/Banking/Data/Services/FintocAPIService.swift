@@ -31,21 +31,13 @@ class FintocAPIService {
         
         
         guard httpResponse.statusCode == 200 || httpResponse.statusCode == 201 else {
-            if let errorString = String(data: data, encoding: .utf8) {
-            }
             throw FintocError.networkError("Status code: \(httpResponse.statusCode)")
         }
-        
-      
-        if let responseString = String(data: data, encoding: .utf8) {
-        }
-        
+
         do {
             let tokenResponse = try JSONDecoder().decode(FintocLinkTokenResponse.self, from: data)
             return tokenResponse.widgetToken
         } catch {
-            if let responseString = String(data: data, encoding: .utf8) {
-            }
             throw FintocError.decodingError(error.localizedDescription)
         }
     }
@@ -67,8 +59,6 @@ class FintocAPIService {
         
         
         guard httpResponse.statusCode == 200 else {
-            if let errorString = String(data: data, encoding: .utf8) {
-            }
             throw FintocError.networkError("Status code: \(httpResponse.statusCode)")
         }
         
@@ -78,8 +68,6 @@ class FintocAPIService {
     }
     
     func getLink(linkId: String) async throws -> FintocLink {
-        print("🔗 [Fintoc] Fetching link: \(linkId)")
-
         if let linkToken = getStoredLinkToken(for: linkId) {
             return try await getLinkByToken(linkToken: linkToken)
         }
@@ -88,8 +76,6 @@ class FintocAPIService {
     }
 
     func exchange(exchangeToken: String) async throws -> FintocLink {
-        print("🔁 [Fintoc] Exchanging exchange_token for Link...")
-
         do {
             let url = URL(string: "\(config.apiBaseURL)/links/exchange")!
             var request = URLRequest(url: url)
@@ -108,14 +94,9 @@ class FintocAPIService {
                 throw FintocError.networkError("Invalid response")
             }
 
-            print("📡 [Fintoc] Exchange response: \(httpResponse.statusCode)")
-
             guard httpResponse.statusCode == 200 || httpResponse.statusCode == 201 else {
                 if [404, 405, 422].contains(httpResponse.statusCode) {
                     throw FintocError.networkError("Retry exchange with GET")
-                }
-                if let errorString = String(data: data, encoding: .utf8) {
-                    print("❌ [Fintoc] Error: \(errorString)")
                 }
                 throw FintocError.networkError("Status code: \(httpResponse.statusCode)")
             }
@@ -124,7 +105,6 @@ class FintocAPIService {
             if let linkToken = link.linkToken {
                 storeLinkToken(linkToken, for: link.id)
             }
-            print("✅ [Fintoc] Exchange succeeded")
             return link
         } catch {
             var urlComponents = URLComponents(string: "\(config.apiBaseURL)/links/exchange")!
@@ -146,12 +126,7 @@ class FintocAPIService {
                 throw FintocError.networkError("Invalid response")
             }
 
-            print("📡 [Fintoc] Exchange(GET) response: \(httpResponse.statusCode)")
-
             guard httpResponse.statusCode == 200 || httpResponse.statusCode == 201 else {
-                if let errorString = String(data: data, encoding: .utf8) {
-                    print("❌ [Fintoc] Error: \(errorString)")
-                }
                 throw FintocError.networkError("Status code: \(httpResponse.statusCode)")
             }
 
@@ -159,41 +134,31 @@ class FintocAPIService {
             if let linkToken = link.linkToken {
                 storeLinkToken(linkToken, for: link.id)
             }
-            print("✅ [Fintoc] Exchange succeeded")
             return link
         }
     }
     
     func deleteLink(linkId: String) async throws {
-        print("🗑️ [Fintoc] Deleting link: \(linkId)")
-
-        let identifier = getStoredLinkToken(for: linkId) ?? linkId
-        let url = URL(string: "\(config.apiBaseURL)/links/\(identifier)")!
-        var request = URLRequest(url: url)
-        request.httpMethod = "DELETE"
-        request.setValue(config.secretKey, forHTTPHeaderField: "Authorization")
-        
-        let (_, response) = try await session.data(for: request)
-        
-        guard let httpResponse = response as? HTTPURLResponse else {
-            throw FintocError.networkError("Invalid response")
+        do {
+            try await performDeleteLink(identifier: linkId)
+            removeStoredLinkToken(for: linkId)
+            return
+        } catch {
+            if let linkToken = getStoredLinkToken(for: linkId) {
+                try await performDeleteLink(identifier: linkToken)
+                removeStoredLinkToken(for: linkId)
+                return
+            }
+            throw error
         }
-        
-        guard httpResponse.statusCode == 204 else {
-            throw FintocError.networkError("Status code: \(httpResponse.statusCode)")
-        }
-        
     }
     
   
     
     func getAccounts(linkId: String) async throws -> [FintocAccount] {
-        print("💳 [Fintoc] Fetching accounts for link: \(linkId)")
-
         if let linkToken = getStoredLinkToken(for: linkId) {
             let link = try await getLinkByToken(linkToken: linkToken)
             let accounts = link.accounts ?? []
-            print("✅ [Fintoc] Fetched \(accounts.count) accounts")
             return accounts
         }
 
@@ -203,8 +168,6 @@ class FintocAPIService {
   
     
     func getTransactions(linkId: String, accountId: String, since: String? = nil, until: String? = nil) async throws -> [FintocTransaction] {
-        print("💰 [Fintoc] Fetching transactions for account: \(accountId)")
-
         guard let linkToken = getStoredLinkToken(for: linkId) else {
             throw FintocError.invalidToken
         }
@@ -261,9 +224,35 @@ class FintocAPIService {
         return dict[linkId]
     }
 
-    private func getLinkByToken(linkToken: String) async throws -> FintocLink {
-        print("🔗 [Fintoc] Fetching link by link_token")
+    private func removeStoredLinkToken(for linkId: String) {
+        var dict = (UserDefaults.standard.dictionary(forKey: linkTokenStoreKey) as? [String: String]) ?? [:]
+        dict.removeValue(forKey: linkId)
+        UserDefaults.standard.set(dict, forKey: linkTokenStoreKey)
+    }
 
+    private func performDeleteLink(identifier: String) async throws {
+        let url = URL(string: "\(config.apiBaseURL)/links/\(identifier)")!
+        var request = URLRequest(url: url)
+        request.httpMethod = "DELETE"
+        request.setValue(config.secretKey, forHTTPHeaderField: "Authorization")
+
+        let (_, response) = try await session.data(for: request)
+
+        guard let httpResponse = response as? HTTPURLResponse else {
+            throw FintocError.networkError("Invalid response")
+        }
+
+        switch httpResponse.statusCode {
+        case 200, 202, 204:
+            return
+        case 404, 410:
+            return
+        default:
+            throw FintocError.networkError("Status code: \(httpResponse.statusCode)")
+        }
+    }
+
+    private func getLinkByToken(linkToken: String) async throws -> FintocLink {
         let url = URL(string: "\(config.apiBaseURL)/links/\(linkToken)")!
         var request = URLRequest(url: url)
         request.httpMethod = "GET"
@@ -276,14 +265,10 @@ class FintocAPIService {
         }
 
         guard httpResponse.statusCode == 200 else {
-            if let errorString = String(data: data, encoding: .utf8) {
-                print("❌ [Fintoc] Error: \(errorString)")
-            }
             throw FintocError.networkError("Status code: \(httpResponse.statusCode)")
         }
 
         let link = try JSONDecoder().decode(FintocLink.self, from: data)
-        print("✅ [Fintoc] Link fetched")
         return link
     }
 }

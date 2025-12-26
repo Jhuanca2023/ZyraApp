@@ -1,6 +1,6 @@
 import Foundation
 
-// MARK: - Fintoc Link Token Response
+
 struct FintocLinkTokenResponse: Codable {
     let widgetToken: String
     
@@ -9,7 +9,7 @@ struct FintocLinkTokenResponse: Codable {
     }
 }
 
-// MARK: - Fintoc Link
+
 struct FintocLink: Codable {
     let id: String
     let institution: FintocInstitution?
@@ -28,7 +28,7 @@ struct FintocLink: Codable {
     }
 }
 
-// MARK: - Fintoc Institution
+
 struct FintocInstitution: Codable {
     let id: String
     let name: String
@@ -36,7 +36,6 @@ struct FintocInstitution: Codable {
     let logo: String?
 }
 
-// MARK: - Fintoc Account
 struct FintocAccount: Codable {
     let id: String
     let name: String
@@ -54,14 +53,14 @@ struct FintocAccount: Codable {
     }
 }
 
-// MARK: - Fintoc Balance
+
 struct FintocBalance: Codable {
     let available: Double?
     let current: Double?
     let limit: Double?
 }
 
-// MARK: - Fintoc Transaction
+
 struct FintocTransaction: Codable {
     let id: String
     let amount: Double
@@ -83,7 +82,7 @@ struct FintocTransaction: Codable {
     }
 }
 
-// MARK: - Fintoc Counterparty (Movement sender/recipient)
+
 struct FintocCounterparty: Codable {
     let raw: String?
     let holderId: String?
@@ -136,17 +135,17 @@ struct FintocCounterparty: Codable {
     }
 }
 
-// MARK: - Fintoc Accounts Response
+
 struct FintocAccountsResponse: Codable {
     let accounts: [FintocAccount]
 }
 
-// MARK: - Fintoc Transactions Response
+
 struct FintocTransactionsResponse: Codable {
     let transactions: [FintocTransaction]
 }
 
-// MARK: - Fintoc Error
+
 enum FintocError: Error, LocalizedError, Equatable {
     case invalidCredentials
     case invalidToken

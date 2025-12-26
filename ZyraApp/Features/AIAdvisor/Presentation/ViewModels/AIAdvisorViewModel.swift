@@ -42,7 +42,6 @@ class AIAdvisorViewModel: ObservableObject {
             messages.append(aiMessage)
             
         } catch {
-            print("❌ [AIAdvisor] Error: \(error.localizedDescription)")
             errorMessage = error.localizedDescription
             
             let errorMsg = ChatMessage(

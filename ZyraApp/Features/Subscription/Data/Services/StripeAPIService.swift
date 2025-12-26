@@ -7,8 +7,6 @@ class StripeAPIService {
    
     
     func createCustomer(email: String, name: String) async throws -> StripeCustomer {
-        print("👤 [Stripe] Creating customer...")
-        
         let url = URL(string: "\(config.apiBaseURL)/customers")!
         var request = URLRequest(url: url)
         request.httpMethod = "POST"
@@ -24,8 +22,6 @@ class StripeAPIService {
             throw StripeAPIError.invalidResponse
         }
         
-        print("📡 [Stripe] Customer response: \(httpResponse.statusCode)")
-        
         guard httpResponse.statusCode == 200 else {
             if let errorResponse = try? JSONDecoder().decode(StripeError.self, from: data) {
                 throw StripeAPIError.apiError(errorResponse.error.message)
@@ -34,14 +30,11 @@ class StripeAPIService {
         }
         
         let customer = try JSONDecoder().decode(StripeCustomer.self, from: data)
-        print("✅ [Stripe] Customer created: \(customer.id)")
         
         return customer
     }
     
     func getCustomer(customerId: String) async throws -> StripeCustomer {
-        print("👤 [Stripe] Fetching customer: \(customerId)")
-        
         let url = URL(string: "\(config.apiBaseURL)/customers/\(customerId)")!
         var request = URLRequest(url: url)
         request.httpMethod = "GET"
@@ -61,7 +54,6 @@ class StripeAPIService {
         }
         
         let customer = try JSONDecoder().decode(StripeCustomer.self, from: data)
-        print("✅ [Stripe] Customer fetched: \(customer.id)")
         
         return customer
     }
@@ -69,8 +61,6 @@ class StripeAPIService {
  
     
     func createSubscription(customerId: String, priceId: String) async throws -> StripeSubscription {
-        print("💳 [Stripe] Creating subscription...")
-        
         let url = URL(string: "\(config.apiBaseURL)/subscriptions")!
         var request = URLRequest(url: url)
         request.httpMethod = "POST"
@@ -86,8 +76,6 @@ class StripeAPIService {
             throw StripeAPIError.invalidResponse
         }
         
-        print("📡 [Stripe] Subscription response: \(httpResponse.statusCode)")
-        
         guard httpResponse.statusCode == 200 else {
             if let errorResponse = try? JSONDecoder().decode(StripeError.self, from: data) {
                 throw StripeAPIError.apiError(errorResponse.error.message)
@@ -96,14 +84,11 @@ class StripeAPIService {
         }
         
         let subscription = try JSONDecoder().decode(StripeSubscription.self, from: data)
-        print("✅ [Stripe] Subscription created: \(subscription.id)")
         
         return subscription
     }
     
     func getSubscription(subscriptionId: String) async throws -> StripeSubscription {
-        print("💳 [Stripe] Fetching subscription: \(subscriptionId)")
-        
         let url = URL(string: "\(config.apiBaseURL)/subscriptions/\(subscriptionId)")!
         var request = URLRequest(url: url)
         request.httpMethod = "GET"
@@ -123,14 +108,11 @@ class StripeAPIService {
         }
         
         let subscription = try JSONDecoder().decode(StripeSubscription.self, from: data)
-        print("✅ [Stripe] Subscription fetched: \(subscription.id)")
         
         return subscription
     }
     
     func cancelSubscription(subscriptionId: String) async throws -> StripeSubscription {
-        print("❌ [Stripe] Canceling subscription: \(subscriptionId)")
-        
         let url = URL(string: "\(config.apiBaseURL)/subscriptions/\(subscriptionId)")!
         var request = URLRequest(url: url)
         request.httpMethod = "DELETE"
@@ -150,7 +132,6 @@ class StripeAPIService {
         }
         
         let subscription = try JSONDecoder().decode(StripeSubscription.self, from: data)
-        print("✅ [Stripe] Subscription canceled: \(subscription.id)")
         
         return subscription
     }
@@ -158,8 +139,6 @@ class StripeAPIService {
    
     
     func createPaymentIntent(amount: Int, currency: String = "usd", customerId: String) async throws -> StripePaymentIntent {
-        print("💰 [Stripe] Creating payment intent...")
-        
         let url = URL(string: "\(config.apiBaseURL)/payment_intents")!
         var request = URLRequest(url: url)
         request.httpMethod = "POST"
@@ -175,8 +154,6 @@ class StripeAPIService {
             throw StripeAPIError.invalidResponse
         }
         
-        print("📡 [Stripe] Payment intent response: \(httpResponse.statusCode)")
-        
         guard httpResponse.statusCode == 200 else {
             if let errorResponse = try? JSONDecoder().decode(StripeError.self, from: data) {
                 throw StripeAPIError.apiError(errorResponse.error.message)
@@ -185,7 +162,6 @@ class StripeAPIService {
         }
         
         let paymentIntent = try JSONDecoder().decode(StripePaymentIntent.self, from: data)
-        print("✅ [Stripe] Payment intent created: \(paymentIntent.id)")
         
         return paymentIntent
     }

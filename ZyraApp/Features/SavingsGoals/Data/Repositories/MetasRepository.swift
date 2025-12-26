@@ -56,6 +56,10 @@ class MetasRepository: ObservableObject {
     
  
     func agregarAporte(metaId: String, monto: Double) async throws {
+        guard monto > 0 else {
+            throw NSError(domain: "MetasRepository", code: -1, userInfo: [NSLocalizedDescriptionKey: "El monto debe ser mayor a 0"])
+        }
+
         guard let meta = metas.first(where: { $0.id == metaId }) else {
             throw NSError(domain: "MetasRepository", code: -1, userInfo: [NSLocalizedDescriptionKey: "Meta no encontrada"])
         }
@@ -65,15 +69,15 @@ class MetasRepository: ObservableObject {
         if montoRestante <= 0 {
             throw NSError(domain: "MetasRepository", code: -1, userInfo: [NSLocalizedDescriptionKey: "Esta meta ya está completa"])
         }
+
+        if monto > montoRestante {
+            throw NSError(domain: "MetasRepository", code: -1, userInfo: [NSLocalizedDescriptionKey: "El aporte no puede ser mayor al monto restante: \(montoRestante)"])
+        }
         
         var updatedMeta = meta
         
   
-        if monto > montoRestante {
-            updatedMeta.montoActual = meta.montoObjetivo
-        } else {
-            updatedMeta.montoActual += monto
-        }
+        updatedMeta.montoActual += monto
         
         // Notification Logic
         let nuevoProgreso = (updatedMeta.montoActual / updatedMeta.montoObjetivo)

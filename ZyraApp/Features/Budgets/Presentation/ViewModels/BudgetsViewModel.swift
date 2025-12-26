@@ -132,8 +132,6 @@ class BudgetsViewModel: ObservableObject {
                 availableCategories.insert("General", at: 0)
             }
         } catch {
-            print("Error loading categories for budgets: \(error)")
-            
             self.availableCategories = ["General", "Alimentación", "Transporte", "Compras", "Servicios"]
         }
     }

@@ -62,7 +62,6 @@ class MetasViewModel: ObservableObject {
                 let fetchedCards = try await cardsRepository.getCards(userId: userId)
                 self.cards = fetchedCards
             } catch {
-                print("❌ [MetasViewModel] Error fetching cards: \(error)")
             }
         }
     }
@@ -106,6 +105,22 @@ class MetasViewModel: ObservableObject {
             showErrorMessage("El monto debe ser mayor a 0")
             return
         }
+
+        guard let meta = metas.first(where: { $0.id == metaId }) else {
+            showErrorMessage("Meta no encontrada")
+            return
+        }
+
+        let montoRestante = meta.montoObjetivo - meta.montoActual
+        guard montoRestante > 0 else {
+            showErrorMessage("Esta meta ya está completa")
+            return
+        }
+
+        guard monto <= montoRestante else {
+            showErrorMessage("El aporte no puede ser mayor al monto restante: \(montoRestante)")
+            return
+        }
         
         guard let userId = Auth.auth().currentUser?.uid else {
             showErrorMessage("Usuario no autenticado")
@@ -119,8 +134,7 @@ class MetasViewModel: ObservableObject {
             try await repository.agregarAporte(metaId: metaId, monto: monto)
             
            
-            let meta = metas.first(where: { $0.id == metaId })
-            let description = "Aporte Meta: \(meta?.nombre ?? "Ahorro")"
+            let description = "Aporte Meta: \(meta.nombre)"
             
             let movement = Movement(
                 userId: userId,

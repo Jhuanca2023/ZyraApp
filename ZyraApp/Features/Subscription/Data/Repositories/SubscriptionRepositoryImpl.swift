@@ -9,8 +9,6 @@ class SubscriptionRepositoryImpl: SubscriptionRepository {
    
     
     func getUserSubscription(userId: String) async throws -> UserSubscription {
-        print("📋 [SubscriptionRepository] Fetching subscription for user: \(userId)")
-        
         let snapshot = try await db.collection("subscriptions")
             .whereField("userId", isEqualTo: userId)
             .getDocuments()
@@ -26,30 +24,20 @@ class SubscriptionRepositoryImpl: SubscriptionRepository {
                     
                     let status = mapStripeStatus(stripeSubscription.status)
                     if status != subscription.status {
-                        print("🔄 [SubscriptionRepository] Updating status from Stripe: \(status)")
                         try await updateSubscriptionStatus(subscriptionId: subscription.id, status: status)
                         subscription = try await getUserSubscription(userId: userId)
                     }
                 } catch {
-                    print("⚠️ [SubscriptionRepository] Error syncing with Stripe: \(error)")
                 }
             }
-            
-            print("✅ [SubscriptionRepository] Subscription found: \(subscription.plan.rawValue)")
             return subscription
         }
-        
-       
-        print("ℹ️ [SubscriptionRepository] No subscription found, creating free subscription")
         return try await createFreeSubscription(userId: userId)
     }
     
    
     
     func createPremiumSubscription(userId: String, email: String, name: String) async throws -> UserSubscription {
-        print("💎 [SubscriptionRepository] Creating premium subscription...")
-        
-        
         let existingSubscription = try await getUserSubscription(userId: userId)
         
         
@@ -59,9 +47,7 @@ class SubscriptionRepositoryImpl: SubscriptionRepository {
         } else {
             stripeCustomer = try await stripeService.createCustomer(email: email, name: name)
         }
-        
-        // For now, we'll just update the subscription to premium in Firestore
-        // In production, you would create a Stripe subscription with a price ID
+
         let subscription = UserSubscription(
             id: existingSubscription.id,
             userId: userId,
@@ -77,16 +63,12 @@ class SubscriptionRepositoryImpl: SubscriptionRepository {
         )
         
         try db.collection("subscriptions").document(subscription.id).setData(from: subscription)
-        
-        print("✅ [SubscriptionRepository] Premium subscription created")
         return subscription
     }
     
     
     
     func cancelSubscription(userId: String) async throws -> UserSubscription {
-        print("❌ [SubscriptionRepository] Canceling subscription...")
-        
         let subscription = try await getUserSubscription(userId: userId)
         
         
@@ -110,8 +92,6 @@ class SubscriptionRepositoryImpl: SubscriptionRepository {
         )
         
         try db.collection("subscriptions").document(canceledSubscription.id).setData(from: canceledSubscription)
-        
-        print("✅ [SubscriptionRepository] Subscription canceled")
         return canceledSubscription
     }
     
@@ -122,7 +102,6 @@ class SubscriptionRepositoryImpl: SubscriptionRepository {
         let limit = subscription.plan.cardLimit
         
         let canCreate = currentCardCount < limit
-        print("🎴 [SubscriptionRepository] Can create card: \(canCreate) (current: \(currentCardCount), limit: \(limit))")
         
         return canCreate
     }
@@ -130,16 +109,12 @@ class SubscriptionRepositoryImpl: SubscriptionRepository {
     func canExportPDF(userId: String) async throws -> Bool {
         let subscription = try await getUserSubscription(userId: userId)
         let canExport = subscription.canExportPDF
-        
-        print("📄 [SubscriptionRepository] Can export PDF: \(canExport)")
         return canExport
     }
     
     func canUseAdvancedFilters(userId: String) async throws -> Bool {
         let subscription = try await getUserSubscription(userId: userId)
         let canUse = subscription.canUseAdvancedFilters
-        
-        print("🔍 [SubscriptionRepository] Can use advanced filters: \(canUse)")
         return canUse
     }
     

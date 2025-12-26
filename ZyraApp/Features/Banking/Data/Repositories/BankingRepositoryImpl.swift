@@ -11,13 +11,11 @@ class BankingRepositoryImpl: BankingRepository {
     
    
     func createLink(institution: String, credentials: [String: String]) async throws -> BankLink {
-        print("🔗 [BankingRepository] Creating link with Fintoc (via Widget)")
         throw BankingError.unknownError("Use Fintoc Widget to connect accounts")
     }
     
     func getLinks() async throws -> [BankLink] {
         guard let _ = Auth.auth().currentUser?.uid else {
-            print("⚠️ [BankingRepository] No authenticated user")
             return []
         }
         
@@ -25,30 +23,24 @@ class BankingRepositoryImpl: BankingRepository {
             let fintocLinks = try await fintocService.getLinks()
             
             if fintocLinks.isEmpty {
-                print("ℹ️ [BankingRepository] No links found - user needs to connect via Fintoc Widget")
                 return []
             }
             
             let bankLinks = fintocLinks.map { FintocMapper.mapToBankLink($0) }
             
-            print("✅ [BankingRepository] Fetched \(bankLinks.count) links from Fintoc")
             return bankLinks
         } catch {
-            print("⚠️ [BankingRepository] Error fetching links: \(error.localizedDescription)")
             return []
         }
     }
     
     func deleteLink(linkId: String) async throws {
-        print("🗑️ [BankingRepository] Deleting link: \(linkId)")
         try await fintocService.deleteLink(linkId: linkId)
-        print("✅ [BankingRepository] Link deleted successfully")
     }
     
     
     func getAccounts(linkId: String?) async throws -> [BankAccount] {
         guard let _ = Auth.auth().currentUser?.uid else {
-            print("⚠️ [BankingRepository] No authenticated user")
             return []
         }
         
@@ -62,7 +54,6 @@ class BankingRepositoryImpl: BankingRepository {
                     FintocMapper.mapToBankAccount($0, linkId: linkId, institutionName: institutionName)
                 }
                 
-                print("✅ [BankingRepository] Fetched \(bankAccounts.count) accounts from Fintoc")
                 return bankAccounts
             } else {
                 let links = try await fintocService.getLinks()
@@ -76,19 +67,12 @@ class BankingRepositoryImpl: BankingRepository {
                         }
                         allAccounts.append(contentsOf: bankAccounts)
                     } catch {
-                        if let fintocError = error as? FintocError, fintocError == .invalidToken {
-                            print("ℹ️ [BankingRepository] Link \(link.id) needs reconnection (missing link_token)")
-                        } else {
-                            print("⚠️ [BankingRepository] Error fetching accounts for link \(link.id): \(error.localizedDescription)")
-                        }
                     }
                 }
-                
-                print("✅ [BankingRepository] Fetched \(allAccounts.count) accounts from Fintoc")
+
                 return allAccounts
             }
         } catch {
-            print("⚠️ [BankingRepository] Error fetching accounts: \(error.localizedDescription)")
             return []
         }
     }
@@ -104,7 +88,6 @@ class BankingRepositoryImpl: BankingRepository {
     
     func getTransactions(accountId: String, dateFrom: Date?, dateTo: Date?) async throws -> [BankTransaction] {
         guard let _ = Auth.auth().currentUser?.uid else {
-            print("⚠️ [BankingRepository] No authenticated user")
             return []
         }
         
@@ -132,7 +115,6 @@ class BankingRepositoryImpl: BankingRepository {
             FintocMapper.mapToBankTransaction($0, accountId: accountId)
         }
         
-        print("✅ [BankingRepository] Fetched \(mappedTransactions.count) transactions from Fintoc")
         return mappedTransactions
     }
     
@@ -150,18 +132,14 @@ class BankingRepositoryImpl: BankingRepository {
                 )
                 allTransactions.append(contentsOf: transactions)
             } catch {
-                print("⚠️ [BankingRepository] Error fetching transactions for account \(account.id): \(error.localizedDescription)")
             }
         }
-        
-        print("✅ [BankingRepository] Synced \(allTransactions.count) transactions for link \(linkId)")
+
         return allTransactions
     }
     
     
     func getInstitutions(country: String) async throws -> [Institution] {
-        print("🏦 [BankingRepository] Returning Peruvian institutions for Fintoc")
-        
         return Institution.peruanInstitutions
     }
     

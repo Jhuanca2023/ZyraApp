@@ -32,7 +32,6 @@ struct FloatingActionButton: View {
             HStack {
                 Spacer()
                 FloatingActionButton(action: {
-                    print("FAB clicked")
                 })
                 .padding()
             }

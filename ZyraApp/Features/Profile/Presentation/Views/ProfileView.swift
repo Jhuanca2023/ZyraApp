@@ -170,7 +170,6 @@ struct ProfileView: View {
                         do {
                             try await authCoordinator.deleteAccount()
                         } catch {
-                            print("Error al eliminar cuenta: \(error.localizedDescription)")
                         }
                         isDeleting = false
                     }

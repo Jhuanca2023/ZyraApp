@@ -229,7 +229,6 @@ struct BankAccountsSettingsView: View {
                 FintocWidgetView(
                     widgetToken: widgetToken,
                     onSuccess: { exchangeToken in
-                        print("✅ [Settings] Widget succeeded. Exchange token: \(exchangeToken)")
                         Task {
                             do {
                                 _ = try await widgetManager.exchange(exchangeToken: exchangeToken)
@@ -246,7 +245,6 @@ struct BankAccountsSettingsView: View {
                         }
                     },
                     onError: { error in
-                        print("❌ [Settings] Fintoc Widget error: \(error)")
                         Task { @MainActor in
                             viewModel.errorMessage = error
                             showWidget = false
@@ -254,7 +252,6 @@ struct BankAccountsSettingsView: View {
                         }
                     },
                     onExit: {
-                        print("🚪 [Settings] User exited Fintoc Widget")
                         showWidget = false
                     }
                 )

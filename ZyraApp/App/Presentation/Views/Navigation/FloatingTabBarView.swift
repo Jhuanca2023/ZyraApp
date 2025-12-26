@@ -20,7 +20,7 @@ struct FloatingTabBarView: View {
                     DashboardView()
                 }
             }
-            .environmentObject(tabBarManager) // Inject manager to children
+            .environmentObject(tabBarManager)
             
             
             if tabBarManager.isVisible {

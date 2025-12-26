@@ -26,9 +26,7 @@ class GeminiAPIService {
                 "maxOutputTokens": 800
             ]
         ]
-        
-        print("📡 [Gemini] Sending request to: \(baseURL)")
-        
+
         request.httpBody = try JSONSerialization.data(withJSONObject: requestBody)
         
         let (data, response) = try await URLSession.shared.data(for: request)
@@ -37,13 +35,7 @@ class GeminiAPIService {
             throw GeminiError.invalidResponse
         }
         
-        print("📡 [Gemini] Response status: \(httpResponse.statusCode)")
-        
         guard httpResponse.statusCode == 200 else {
-            print("❌ [Gemini] Error status code: \(httpResponse.statusCode)")
-            if let errorString = String(data: data, encoding: .utf8) {
-                print("❌ [Gemini] Error response: \(errorString)")
-            }
             throw GeminiError.apiError(statusCode: httpResponse.statusCode)
         }
         

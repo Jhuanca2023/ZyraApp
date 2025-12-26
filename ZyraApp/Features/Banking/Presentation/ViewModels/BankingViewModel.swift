@@ -54,26 +54,16 @@ class BankingViewModel: ObservableObject {
     func loadInitialData() async {
         isLoading = true
         defer { isLoading = false }
-        
-        print("🔄 [BankingViewModel] Loading initial data...")
-        
+
         do {
-            
-            print("🔗 [BankingViewModel] Loading connected banks...")
             connectedBanks = try await repository.getLinks()
-            print("✅ [BankingViewModel] Loaded \(connectedBanks.count) connected banks")
-            
-            
+
             if !connectedBanks.isEmpty {
-                print("💳 [BankingViewModel] Loading accounts...")
                 accounts = try await fetchAccountsUseCase.execute()
-                print("✅ [BankingViewModel] Loaded \(accounts.count) accounts")
             } else {
-                print("ℹ️ [BankingViewModel] No connected banks found - user needs to connect via widget")
                 accounts = []
             }
         } catch {
-            print("❌ [BankingViewModel] Error loading initial data: \(error)")
             handleError(error)
         }
     }

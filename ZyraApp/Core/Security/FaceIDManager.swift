@@ -66,7 +66,6 @@ final class FaceIDManager {
         
       
         isFaceIDEnabled = true
-        print("✅ Face ID habilitado y credenciales guardadas")
     }
     
     
@@ -74,7 +73,6 @@ final class FaceIDManager {
         isFaceIDEnabled = false
         KeychainHelper.shared.delete(service: kKeychainService, account: kKeychainAccountEmail)
         KeychainHelper.shared.delete(service: kKeychainService, account: kKeychainAccountPassword)
-        print("🚫 Face ID deshabilitado y credenciales borradas")
     }
     
    

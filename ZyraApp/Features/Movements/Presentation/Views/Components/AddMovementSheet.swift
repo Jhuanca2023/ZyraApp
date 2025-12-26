@@ -29,7 +29,6 @@ struct AddMovementSheet: View {
                     }
                 }
             } catch {
-                print("Error cargando categorías: \(error)")
             }
         }
     }
@@ -282,14 +281,18 @@ struct AddMovementSheet: View {
             get: { viewModel.alertMessage != nil },
             set: { if !$0 { viewModel.alertMessage = nil } }
         )) {
-            Button("Entendido", role: .cancel) { }
+            Button("Entendido", role: .cancel) {
+                if viewModel.transactionSuccess {
+                    dismiss()
+                }
+            }
         } message: {
             if let message = viewModel.alertMessage {
                 Text(message)
             }
         }
         .onChange(of: viewModel.transactionSuccess) { oldValue, newValue in
-            if newValue {
+            if newValue, viewModel.alertMessage == nil {
                 dismiss()
             }
         }

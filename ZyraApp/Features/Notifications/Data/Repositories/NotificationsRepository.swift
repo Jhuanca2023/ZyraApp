@@ -30,7 +30,8 @@ class NotificationsRepository {
             .order(by: "date", descending: true)
             .addSnapshotListener { snapshot, error in
                 guard let documents = snapshot?.documents else {
-                    print("Error fetching notifications: \(error?.localizedDescription ?? "Unknown error")")
+                    _ = error
+                    completion([])
                     return
                 }
                 

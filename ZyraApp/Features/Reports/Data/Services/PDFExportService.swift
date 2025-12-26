@@ -58,7 +58,6 @@ class PDFExportService {
             
             return tempURL
         } catch {
-            print("Error saving PDF: \(error)")
             return nil
         }
     }

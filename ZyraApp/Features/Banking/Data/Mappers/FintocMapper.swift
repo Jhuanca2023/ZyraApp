@@ -3,7 +3,7 @@ import SwiftUI
 
 struct FintocMapper {
     
-    // MARK: - Link Mapping
+   
     
     static func mapToBankLink(_ fintocLink: FintocLink) -> BankLink {
         let status: LinkStatus
@@ -33,7 +33,7 @@ struct FintocMapper {
         )
     }
     
-    // MARK: - Account Mapping
+   
     
     static func mapToBankAccount(_ fintocAccount: FintocAccount, linkId: String, institutionName: String) -> BankAccount {
         let accountType = mapAccountType(fintocAccount.type)
@@ -65,7 +65,7 @@ struct FintocMapper {
         )
     }
     
-    // MARK: - Transaction Mapping
+   
     
     static func mapToBankTransaction(_ fintocTransaction: FintocTransaction, accountId: String) -> BankTransaction {
         let type: TransactionType = fintocTransaction.amount >= 0 ? .inflow : .outflow
@@ -104,7 +104,7 @@ struct FintocMapper {
         )
     }
     
-    // MARK: - Helper Methods
+    
     
     private static func mapAccountType(_ fintocType: String) -> String {
         switch fintocType.lowercased() {

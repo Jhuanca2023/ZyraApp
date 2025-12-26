@@ -4,6 +4,7 @@ struct WalletView: View {
     @StateObject private var viewModel = CardsViewModel()
     @EnvironmentObject var tabBarManager: TabBarManager
     @Environment(\.dismiss) private var dismiss
+    @State private var showPremiumView = false
     
     var body: some View {
         ZStack {
@@ -55,6 +56,9 @@ struct WalletView: View {
         .refreshable {
             await viewModel.fetchCards()
         }
+        .sheet(isPresented: $showPremiumView) {
+            PremiumView()
+        }
     }
     
     private var emptyStateView: some View {
@@ -82,25 +86,47 @@ struct WalletView: View {
                 .multilineTextAlignment(.center)
                 .padding(.horizontal, 40)
             
-            NavigationLink(destination: AddCardIntroView()) {
-                Text("Agregar Tarjeta")
-                    .font(.system(size: 18, weight: .semibold))
-                    .foregroundColor(.white)
-                    .frame(maxWidth: 280)
-                    .frame(height: 56)
-                    .background(
-                        LinearGradient(
-                            colors: [
-                                Color(hex: "#5B259F"),
-                                Color(hex: "#7B3FBF")
-                            ],
-                            startPoint: .leading,
-                            endPoint: .trailing
+            if viewModel.canAddMoreCards {
+                NavigationLink(destination: AddCardIntroView()) {
+                    Text("Agregar Tarjeta")
+                        .font(.system(size: 18, weight: .semibold))
+                        .foregroundColor(.white)
+                        .frame(maxWidth: 280)
+                        .frame(height: 56)
+                        .background(
+                            LinearGradient(
+                                colors: [
+                                    Color(hex: "#5B259F"),
+                                    Color(hex: "#7B3FBF")
+                                ],
+                                startPoint: .leading,
+                                endPoint: .trailing
+                            )
                         )
-                    )
-                    .cornerRadius(28)
+                        .cornerRadius(28)
+                }
+                .padding(.top, 20)
+            } else {
+                Button(action: { showPremiumView = true }) {
+                    Text("Ver Premium")
+                        .font(.system(size: 18, weight: .semibold))
+                        .foregroundColor(.white)
+                        .frame(maxWidth: 280)
+                        .frame(height: 56)
+                        .background(
+                            LinearGradient(
+                                colors: [
+                                    Color(hex: "#5B259F"),
+                                    Color(hex: "#7B3FBF")
+                                ],
+                                startPoint: .leading,
+                                endPoint: .trailing
+                            )
+                        )
+                        .cornerRadius(28)
+                }
+                .padding(.top, 20)
             }
-            .padding(.top, 20)
             
             Spacer()
         }
@@ -136,29 +162,55 @@ struct WalletView: View {
                 }
                 
                
-                NavigationLink(destination: AddCardIntroView()) {
-                    HStack {
-                        Image(systemName: "plus.circle.fill")
-                            .font(.system(size: 24))
-                            .foregroundColor(Color(hex: "#5B259F"))
-                        
-                        Text("Agregar nueva tarjeta")
-                            .font(.system(size: 16, weight: .semibold))
-                            .foregroundColor(Color(hex: "#5B259F"))
-                        
-                        Spacer()
+                if viewModel.canAddMoreCards {
+                    NavigationLink(destination: AddCardIntroView()) {
+                        HStack {
+                            Image(systemName: "plus.circle.fill")
+                                .font(.system(size: 24))
+                                .foregroundColor(Color(hex: "#5B259F"))
+                            
+                            Text("Agregar nueva tarjeta")
+                                .font(.system(size: 16, weight: .semibold))
+                                .foregroundColor(Color(hex: "#5B259F"))
+                            
+                            Spacer()
+                        }
+                        .padding(20)
+                        .background(Color.white)
+                        .cornerRadius(20)
+                        .overlay(
+                            RoundedRectangle(cornerRadius: 20)
+                                .stroke(Color(hex: "#5B259F").opacity(0.3), lineWidth: 2)
+                                .strokeBorder(style: StrokeStyle(lineWidth: 2, dash: [8, 4]))
+                        )
+                        .padding(.horizontal, 20)
                     }
-                    .padding(20)
-                    .background(Color.white)
-                    .cornerRadius(20)
-                    .overlay(
-                        RoundedRectangle(cornerRadius: 20)
-                            .stroke(Color(hex: "#5B259F").opacity(0.3), lineWidth: 2)
-                            .strokeBorder(style: StrokeStyle(lineWidth: 2, dash: [8, 4]))
-                    )
-                    .padding(.horizontal, 20)
+                    .padding(.top, 10)
+                } else {
+                    Button(action: { showPremiumView = true }) {
+                        HStack {
+                            Image(systemName: "lock.circle.fill")
+                                .font(.system(size: 24))
+                                .foregroundColor(Color(hex: "#5B259F"))
+                            
+                            Text("Límite alcanzado (\(viewModel.cardLimit)). Ver Premium")
+                                .font(.system(size: 16, weight: .semibold))
+                                .foregroundColor(Color(hex: "#5B259F"))
+                            
+                            Spacer()
+                        }
+                        .padding(20)
+                        .background(Color.white)
+                        .cornerRadius(20)
+                        .overlay(
+                            RoundedRectangle(cornerRadius: 20)
+                                .stroke(Color(hex: "#5B259F").opacity(0.3), lineWidth: 2)
+                                .strokeBorder(style: StrokeStyle(lineWidth: 2, dash: [8, 4]))
+                        )
+                        .padding(.horizontal, 20)
+                    }
+                    .padding(.top, 10)
                 }
-                .padding(.top, 10)
             }
             .padding(.bottom, 40)
         }

@@ -7,6 +7,7 @@ struct DashboardView: View {
     @StateObject private var bankingViewModel = BankingViewModel()
     @EnvironmentObject var tabBarManager: TabBarManager
     @State private var navigateToAddCard = false
+    @State private var showPremiumView = false
     
     var body: some View {
         NavigationStack {
@@ -147,27 +148,53 @@ struct DashboardView: View {
                             }
                         }
                         
-                        NavigationLink(destination: AddCardIntroView()) {
-                            VStack(spacing: 10) {
-                                ZStack {
-                                    Circle()
-                                        .fill(Color.white)
-                                        .frame(width: 48, height: 48)
-                                        .shadow(
-                                            color: Color(hex: "#27224680").opacity(0.1),
-                                            radius: 12,
-                                            x: 0,
-                                            y: 4
-                                        )
+                        if cardsViewModel.canAddMoreCards {
+                            NavigationLink(destination: AddCardIntroView()) {
+                                VStack(spacing: 10) {
+                                    ZStack {
+                                        Circle()
+                                            .fill(Color.white)
+                                            .frame(width: 48, height: 48)
+                                            .shadow(
+                                                color: Color(hex: "#27224680").opacity(0.1),
+                                                radius: 12,
+                                                x: 0,
+                                                y: 4
+                                            )
+                                        
+                                        Image(systemName: "plus")
+                                            .font(.system(size: 20, weight: .semibold))
+                                            .foregroundColor(Color(hex: "#5B259F"))
+                                    }
                                     
-                                    Image(systemName: "plus")
-                                        .font(.system(size: 20, weight: .semibold))
+                                    Text("Targeta")
+                                        .font(.system(size: 12))
                                         .foregroundColor(Color(hex: "#5B259F"))
                                 }
-                                
-                                Text("Targeta")
-                                    .font(.system(size: 12))
-                                    .foregroundColor(Color(hex: "#5B259F"))
+                            }
+                        } else {
+                            Button(action: { showPremiumView = true }) {
+                                VStack(spacing: 10) {
+                                    ZStack {
+                                        Circle()
+                                            .fill(Color.white)
+                                            .frame(width: 48, height: 48)
+                                            .shadow(
+                                                color: Color(hex: "#27224680").opacity(0.1),
+                                                radius: 12,
+                                                x: 0,
+                                                y: 4
+                                            )
+                                        
+                                        Image(systemName: "lock.fill")
+                                            .font(.system(size: 18, weight: .semibold))
+                                            .foregroundColor(Color(hex: "#5B259F"))
+                                    }
+                                    
+                                    Text("Targeta")
+                                        .font(.system(size: 12))
+                                        .foregroundColor(Color(hex: "#5B259F"))
+                                }
                             }
                         }
                     }
@@ -246,6 +273,9 @@ struct DashboardView: View {
                 await bankingViewModel.loadInitialData()
                 movementsViewModel.loadMovements()
             }
+        }
+        .sheet(isPresented: $showPremiumView) {
+            PremiumView()
         }
     }
     

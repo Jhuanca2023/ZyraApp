@@ -105,8 +105,6 @@ class MovementsRepository {
             }
             
         } catch {
-            
-            print("⚠️ [MovementsRepository] Could not update card balance (card may not exist): \(error.localizedDescription)")
         }
     }
     

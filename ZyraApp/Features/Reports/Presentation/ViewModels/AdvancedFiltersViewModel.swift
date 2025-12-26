@@ -23,7 +23,6 @@ class AdvancedFiltersViewModel: ObservableObject {
                 allCategories.append("General")
             }
         } catch {
-            print("Error loading categories for filters: \(error)")
             self.allCategories = ["Alimentación", "Transporte", "Compras", "Entretenimiento", "Servicios", "Salud", "Educación", "Hogar", "Ingresos", "General"]
         }
     }

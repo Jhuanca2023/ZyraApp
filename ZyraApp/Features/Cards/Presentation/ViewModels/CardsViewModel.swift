@@ -9,6 +9,9 @@ class CardsViewModel: ObservableObject {
     @Published var showError = false
     @Published var showPremiumRequired = false
     @Published var cardLimitReached = false
+    @Published var canAddMoreCards = true
+    @Published var cardLimit = 3
+    @Published var isPremiumUser = false
     
     private let repository = CardsRepository()
     
@@ -22,6 +25,7 @@ class CardsViewModel: ObservableObject {
         guard let userId = Auth.auth().currentUser?.uid else {
             errorMessage = "Usuario no autenticado"
             showError = true
+            canAddMoreCards = false
             return
         }
         
@@ -31,15 +35,20 @@ class CardsViewModel: ObservableObject {
         do {
           
             let manualCards = try await repository.getCards(userId: userId)
+            let subscription = try await subscriptionRepository.getUserSubscription(userId: userId)
             
             await MainActor.run {
                 self.cards = manualCards
+                self.cardLimit = subscription.plan.cardLimit
+                self.isPremiumUser = subscription.isPremium
+                self.canAddMoreCards = manualCards.count < subscription.plan.cardLimit
                 self.isLoading = false
             }
         } catch {
             await MainActor.run {
                 self.errorMessage = "Error al cargar tarjetas: \(error.localizedDescription)"
                 self.showError = true
+                self.canAddMoreCards = self.cards.count < self.cardLimit
                 self.isLoading = false
             }
         }
@@ -68,15 +77,20 @@ class CardsViewModel: ObservableObject {
             let canCreate = try await subscriptionRepository.canCreateCard(userId: userId, currentCardCount: currentCardCount)
             
             if !canCreate {
-                print("⚠️ [CardsViewModel] Card limit reached")
                 cardLimitReached = true
                 showPremiumRequired = true
+                canAddMoreCards = false
                 isLoading = false
                 return false
             }
         } catch {
-            print("⚠️ [CardsViewModel] Error checking card limit: \(error)")
-           
+            if cards.count >= cardLimit {
+                cardLimitReached = true
+                showPremiumRequired = true
+                canAddMoreCards = false
+                isLoading = false
+                return false
+            }
         }
         
         let card = Card(

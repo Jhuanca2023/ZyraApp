@@ -27,7 +27,6 @@ class FinancialDataService {
                 userName = displayName
             }
         } catch {
-            print("⚠️ [FinancialDataService] Error fetching user name from Firestore: \(error.localizedDescription)")
             if let displayName = currentUser?.displayName {
                 userName = displayName
             }

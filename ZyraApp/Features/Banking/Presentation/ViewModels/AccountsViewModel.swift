@@ -52,38 +52,34 @@ class AccountsViewModel: ObservableObject {
     func deleteAllConnectedAccounts() async {
         isLoading = true
         defer { isLoading = false }
+
+        accounts = []
         
         do {
           
             let links = try await repository.getLinks()
+
+            var deletionFailures = 0
             
-            print("🗑️ [AccountsViewModel] Deleting \(links.count) connected banks...")
-            
-           
             for (index, link) in links.enumerated() {
-                print("   [\(index + 1)/\(links.count)] Deleting link: \(link.institution)")
-                
                 do {
                     try await repository.deleteLink(linkId: link.id)
-                    print("   ✅ Deleted successfully")
                     
-                   
                     if index < links.count - 1 {
                         try await Task.sleep(nanoseconds: 2_000_000_000)
                     }
                 } catch {
-                    print("   ⚠️ Failed to delete link \(link.id): \(error)")
-                    
+                    deletionFailures += 1
                 }
             }
             
-            print("✅ [AccountsViewModel] Finished deleting banks")
-            
-          
             await loadAccounts()
+
+            if deletionFailures > 0 {
+                errorMessage = "No se pudieron eliminar \(deletionFailures) cuenta(s). Intenta nuevamente en 1 minuto."
+            }
             
         } catch {
-            print("❌ [AccountsViewModel] Error deleting accounts: \(error)")
             errorMessage = "Error eliminando cuentas: \(error.localizedDescription)"
         }
     }

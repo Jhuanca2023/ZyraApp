@@ -288,7 +288,6 @@ struct PremiumView: View {
                             }
                         }
                     } else {
-                        print("❌ [PremiumView] Error: Could not find top view controller")
                         isProcessingPayment = false
                     }
                 }
@@ -305,13 +304,11 @@ struct PremiumView: View {
     private func handlePaymentResult(_ result: PaymentSheetResult) async {
         switch result {
         case .completed:
-            print("✅ [PremiumView] Payment completed")
             if let clientSecret = currentClientSecret {
                 let components = clientSecret.components(separatedBy: "_secret_")
                 if let paymentIntentId = components.first {
                     do {
                         try await paymentService.confirmPremiumSubscription(paymentIntentId: paymentIntentId)
-                        print("✅ [PremiumView] Subscription confirmed with backend")
                         
                       
                         if let userId = Auth.auth().currentUser?.uid {
@@ -327,8 +324,6 @@ struct PremiumView: View {
                             try? await notificationsRepo.addNotification(userId: userId, notification: notification)
                         }
                     } catch {
-                        print("❌ [PremiumView] Failed to confirm subscription: \(error.localizedDescription)")
-                        
                     }
                 }
             }
@@ -345,13 +340,11 @@ struct PremiumView: View {
             }
             
         case .canceled:
-            print("ℹ️ [PremiumView] Payment canceled by user")
             await MainActor.run {
                 isProcessingPayment = false
             }
             
         case .failed(let error):
-            print("❌ [PremiumView] Payment failed: \(error.localizedDescription)")
             await MainActor.run {
                 viewModel.errorMessage = "Error al procesar el pago: \(error.localizedDescription)"
                 viewModel.showError = true

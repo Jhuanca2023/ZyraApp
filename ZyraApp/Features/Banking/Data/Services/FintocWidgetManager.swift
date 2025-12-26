@@ -10,9 +10,7 @@ class FintocWidgetManager: NSObject, ObservableObject {
     private let config = FintocConfig.shared
     
     func getWidgetToken() async throws -> String {
-        print("🔗 [Fintoc] Creating widget token...")
         let widgetToken = try await apiService.createLinkToken()
-        print("✅ [Fintoc] Widget token created: \(widgetToken)")
         return widgetToken
     }
 
@@ -41,13 +39,6 @@ struct FintocWidgetView: UIViewRepresentable {
         }
         configuration.preferences.javaScriptCanOpenWindowsAutomatically = true
 
-        let logScript = WKUserScript(
-            source: Self.makeLoggingScript(),
-            injectionTime: .atDocumentStart,
-            forMainFrameOnly: false
-        )
-        userContentController.addUserScript(logScript)
-
         let webView = WKWebView(frame: .zero, configuration: configuration)
         webView.navigationDelegate = context.coordinator
         webView.uiDelegate = context.coordinator
@@ -57,8 +48,6 @@ struct FintocWidgetView: UIViewRepresentable {
 
         let publicKey = FintocConfig.shared.publicKey
         let html = Self.makeWidgetHTML(publicKey: publicKey, widgetToken: widgetToken)
-
-        print("🌐 [Fintoc WebView] Loading widget via js.fintoc.com")
         webView.loadHTMLString(html, baseURL: URL(string: "https://js.fintoc.com/v1/"))
         
         return webView
@@ -137,48 +126,6 @@ struct FintocWidgetView: UIViewRepresentable {
         """
     }
 
-    private static func makeLoggingScript() -> String {
-        return """
-        (function() {
-          function post(type, payload) {
-            try { window.webkit.messageHandlers.fintoc.postMessage({ type: type, payload: payload }); } catch (e) {}
-          }
-
-          function safeStringify(args) {
-            try { return JSON.stringify(args); } catch (e) { return String(args); }
-          }
-
-          var oldLog = console.log;
-          var oldWarn = console.warn;
-          var oldError = console.error;
-
-          console.log = function() {
-            post('console', { level: 'log', message: safeStringify(Array.from(arguments)) });
-            if (oldLog) { try { oldLog.apply(console, arguments); } catch (e) {} }
-          };
-
-          console.warn = function() {
-            post('console', { level: 'warn', message: safeStringify(Array.from(arguments)) });
-            if (oldWarn) { try { oldWarn.apply(console, arguments); } catch (e) {} }
-          };
-
-          console.error = function() {
-            post('console', { level: 'error', message: safeStringify(Array.from(arguments)) });
-            if (oldError) { try { oldError.apply(console, arguments); } catch (e) {} }
-          };
-
-          window.addEventListener('error', function(e) {
-            post('js_error', { message: e && e.message ? e.message : 'Unknown JS error', source: e && e.filename ? e.filename : null, line: e && e.lineno ? e.lineno : null });
-          });
-
-          window.addEventListener('unhandledrejection', function(e) {
-            var reason = e && e.reason ? (e.reason.message || String(e.reason)) : 'Unknown rejection';
-            post('js_unhandledrejection', { reason: reason });
-          });
-        })();
-        """
-    }
-    
     class Coordinator: NSObject, WKNavigationDelegate, WKScriptMessageHandler, WKUIDelegate {
         var parent: FintocWidgetView
         
@@ -204,22 +151,6 @@ struct FintocWidgetView: UIViewRepresentable {
                 case "error":
                     let message = body["message"] as? String ?? "Error abriendo Fintoc Widget"
                     parent.onError(message)
-                case "console":
-                    if let payload = body["payload"] as? [String: Any] {
-                        let level = payload["level"] as? String ?? "log"
-                        let message = payload["message"] as? String ?? ""
-                        print("🧩 [Fintoc JS][\(level)] \(message)")
-                    }
-                case "js_error":
-                    if let payload = body["payload"] as? [String: Any] {
-                        let msg = payload["message"] as? String ?? "Unknown"
-                        print("🧩 [Fintoc JS][error] \(msg)")
-                    }
-                case "js_unhandledrejection":
-                    if let payload = body["payload"] as? [String: Any] {
-                        let reason = payload["reason"] as? String ?? "Unknown"
-                        print("🧩 [Fintoc JS][unhandledrejection] \(reason)")
-                    }
                 default:
                     break
                 }
@@ -228,39 +159,27 @@ struct FintocWidgetView: UIViewRepresentable {
         
         
         func webView(_ webView: WKWebView, didStartProvisionalNavigation navigation: WKNavigation!) {
-            print("⏳ [Fintoc WebView] Started loading...")
         }
         
         func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
-            print("✅ [Fintoc WebView] Finished loading")
         }
         
         func webView(_ webView: WKWebView, didFail navigation: WKNavigation!, withError error: Error) {
-            print("❌ [Fintoc WebView] Navigation failed with error: \(error.localizedDescription)")
             parent.onError(error.localizedDescription)
         }
         
         func webView(_ webView: WKWebView, didFailProvisionalNavigation navigation: WKNavigation!, withError error: Error) {
             let nsError = error as NSError
-            print("❌ [Fintoc WebView] Provisional navigation failed: \(nsError.localizedDescription)")
-            print("❌ [Fintoc WebView] Error Code: \(nsError.code)")
-            print("❌ [Fintoc WebView] Domain: \(nsError.domain)")
-            
-            if nsError.code == -1003 {
-                print("🚨 [Fintoc WebView] Error: Could not find server. Check connectivity or URL validity.")
-            }
-            
+            _ = nsError
             parent.onError(error.localizedDescription)
         }
 
         func webViewWebContentProcessDidTerminate(_ webView: WKWebView) {
-            print("❌ [Fintoc WebView] Web content process terminated")
             parent.onError("Fintoc Widget se cerró inesperadamente. Intenta de nuevo.")
         }
 
         func webView(_ webView: WKWebView, createWebViewWith configuration: WKWebViewConfiguration, for navigationAction: WKNavigationAction, windowFeatures: WKWindowFeatures) -> WKWebView? {
             if navigationAction.targetFrame == nil, let url = navigationAction.request.url {
-                print("🌍 [Fintoc WebView] Opening target=_blank in same WebView: \(url.absoluteString)")
                 webView.load(URLRequest(url: url))
             }
             return nil
@@ -268,7 +187,7 @@ struct FintocWidgetView: UIViewRepresentable {
         
         func webView(_ webView: WKWebView, decidePolicyFor navigationAction: WKNavigationAction, decisionHandler: @escaping (WKNavigationActionPolicy) -> Void) {
             if let url = navigationAction.request.url {
-                print("🌍 [Fintoc WebView] Navigating to: \(url.absoluteString)")
+                _ = url
             }
             decisionHandler(.allow)
         }

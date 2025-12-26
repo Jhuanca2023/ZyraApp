@@ -46,7 +46,6 @@ class CSVExportService {
             
             return tempURL
         } catch {
-            print("Error creating CSV: \(error)")
             return nil
         }
     }

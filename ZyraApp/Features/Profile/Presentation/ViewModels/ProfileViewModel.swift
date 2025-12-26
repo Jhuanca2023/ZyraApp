@@ -47,7 +47,6 @@ class ProfileViewModel: ObservableObject {
                     self?.connectedBanks = cardBanks
                 }
             } catch {
-                print("Error al cargar tarjetas para el perfil: \(error)")
             }
         }
     }
@@ -60,7 +59,6 @@ class ProfileViewModel: ObservableObject {
                 try await cardsRepository.updateCardConnectionStatus(userId: userId, cardId: id, isConnected: true)
                 loadCards()
             } catch {
-                print("Error al conectar banco/tarjeta: \(error)")
             }
         }
     }
@@ -73,7 +71,6 @@ class ProfileViewModel: ObservableObject {
         
         db.collection("users").document(currentUser.uid).getDocument { [weak self] document, error in
             if let error = error {
-                print("Error al cargar usuario: \(error.localizedDescription)")
                 return
             }
             
@@ -117,7 +114,6 @@ class ProfileViewModel: ObservableObject {
                     }
                 }
             } catch {
-                print("Error al desconectar banco/tarjeta: \(error)")
             }
         }
     }
@@ -127,7 +123,6 @@ class ProfileViewModel: ObservableObject {
     /*
     func updateProfileImage(_ image: UIImage) async {
         guard let currentUser = Auth.auth().currentUser else {
-            print("No hay usuario autenticado")
             return
         }
         
@@ -148,13 +143,10 @@ class ProfileViewModel: ObservableObject {
             try await db.collection("users").document(currentUser.uid).updateData([
                 "photoURL": downloadURL
             ])
-            
-           
+                       
             loadUser()
             
-            print("Imagen de perfil actualizada exitosamente")
         } catch {
-            print("Error al actualizar imagen de perfil: \(error.localizedDescription)")
         }
         
         await MainActor.run {

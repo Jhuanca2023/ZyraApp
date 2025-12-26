@@ -35,7 +35,6 @@ class NotificationsViewModel: ObservableObject {
             do {
                 try await repository.deleteNotification(userId: userId, notificationId: notificationId)
             } catch {
-                print("Error deleting notification: \(error)")
             }
         }
     }

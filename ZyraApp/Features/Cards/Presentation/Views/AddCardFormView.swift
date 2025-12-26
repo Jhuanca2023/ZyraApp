@@ -166,7 +166,7 @@ struct AddCardFormView: View {
                 .cornerRadius(28)
                 .padding(.horizontal, 40)
                 .padding(.top, 20)
-                .disabled(!isFormValid || viewModel.isLoading)
+                .disabled(!isFormValid || viewModel.isLoading || !viewModel.canAddMoreCards)
                 
                 Spacer()
             }
@@ -177,6 +177,9 @@ struct AddCardFormView: View {
         .toolbar(.hidden, for: .tabBar)
         .onAppear {
             tabBarManager.hide()
+            Task {
+                await viewModel.fetchCards()
+            }
         }
         .alert("Tarjeta agregada exitosamente", isPresented: $showSuccessAlert) {
             Button("OK", role: .cancel) { }
