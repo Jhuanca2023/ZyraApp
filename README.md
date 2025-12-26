@@ -1,151 +1,91 @@
-# ZyraApp
+# Zyra App
 
-App iOS (SwiftUI) + Firebase (Auth/Firestore/Functions) + integraciones (Stripe, Fintoc).
+Aplicación iOS de billetera digital inteligente desarrollada en SwiftUI. Zyra te permite gestionar tus finanzas personales, conectar cuentas bancarias mediante Fintoc, y controlar tus suscripciones.
 
-## Requisitos
+## 🚀 Características Principales
 
-- Xcode (recomendado: versión reciente compatible con tu macOS)
-- Node.js `20` (para Cloud Functions)
-- Firebase CLI (`firebase-tools`)
-- Cuenta/proyecto en Firebase
+*   **Autenticación Robusta**:
+    *   Registro e inicio de sesión con Email/Contraseña.
+    *   Integración social con **Google** y **Facebook**.
+    *   Autenticación biométrica con **FaceID**.
+*   **Gestión Financiera (Banking)**:
+    *   **Conexión Bancaria**: Integración con **Fintoc API** para sincronizar cuentas y movimientos bancarios automáticamente.
+    *   **Categorización Inteligente**: Sistema que categoriza tus gastos de forma automática.
+*   **Gestión de Gastos**:
+    *   Creación y seguimiento de **Presupuestos** por categoría.
+    *   Visualización de **Movimientos** (Ingresos/Gastos).
+    *   Gestión de **Tarjetas** manuales y conectadas.
+*   **Suscripciones (Premium)**:
+    *   Integración con **Stripe** para planes de suscripción.
+    *   Funciones exclusivas para usuarios Premium (Exportación PDF/Excel, filtros avanzados).
+*   **Notificaciones**: Sistema de alertas para movimientos y límites de presupuesto.
+*   **Perfil de Usuario**: Gestión de cuenta y configuración de seguridad.
 
-## Levantar la app iOS
+## 📱 Tecnologías
 
-1. Abre el proyecto en Xcode:
+*   **iOS SDK**: 17.0+
+*   **Lenguaje**: Swift 5.9+
+*   **UI Framework**: SwiftUI
+*   **Arquitectura**: MVVM + Clean Architecture (Data, Domain, Presentation layers)
+*   **Backend & Cloud**:
+    *   **Firebase Auth**: Gestión de usuarios.
+    *   **Firebase Firestore**: Base de datos NoSQL en tiempo real.
+    *   **Firebase Cloud Functions**: Lógica de servidor serverless.
+*   **Integraciones de Terceros**:
+    *   **Fintoc**: Agregación bancaria (Chile/Perú).
+    *   **Stripe**: Pasarela de pagos y suscripciones.
 
-   - `ZyraApp.xcodeproj`
-
-2. Configura Firebase:
-
-   - Asegúrate de tener `GoogleService-Info.plist` para tu proyecto Firebase.
-   - Si el archivo no corresponde al proyecto activo, reemplázalo por el correcto.
-
-3. Selecciona un simulador/dispositivo y ejecuta (`Run`).
-
-## Firebase Cloud Functions
-
-Las funciones están en `./functions`.
-
-### Variables de entorno
-
-1. Copia el template:
-
-   - `functions/.env.template` -> `functions/.env`
-
-2. Completa los valores requeridos:
-
-   - `GMAIL_EMAIL`
-   - `GMAIL_PASSWORD` (recomendado: contraseña de aplicación de Gmail)
-   - `PROJECT_ID`
-   - `STORAGE_BUCKET`
-   - `STRIPE_SECRET_KEY` (si aplica)
-
-> No commitees `.env`.
-
-### Instalar dependencias
-
-Desde la carpeta `functions`:
-
-- `npm install`
-
-### Emulador
-
-Desde la raíz del repo o desde `functions`:
-
-- `firebase emulators:start --only functions`
-
-Por defecto:
-
-- Functions: `http://127.0.0.1:5001`
-
-### Deploy
-
-Desde `functions`:
-
-- `npm run deploy`
-
-## Arquitectura (Clean Architecture + MVVM)
-
-La app está organizada por **Features**, y cada feature normalmente separa responsabilidades en capas **Presentation / Domain / Data**.
-
-### Estructura real del proyecto
+## 🏗️ Estructura del Proyecto
 
 ```text
-/ZyraApp
-  /ZyraApp.xcodeproj
-  /ZyraApp
-    /App
-      App.swift
-      AppDelegate.swift
-      ContentView.swift
-      /Presentation
-    /Core
-      /Ads
-      /Components
-      /Security
-      /Theme
-      /Utils
-    /UI
-      /Components
-      /Theme
-    /Features
-      /AIAdvisor
-      /Auth
-      /Banking
-      /Budgets
-      /Cards
-      /Categories
-      /Dashboard
-      /Movements
-      /Notifications
-      /Onboarding
-      /Premium
-      /Profile
-      /Reports
-      /SavingsGoals
-      /Settings
-      /Subscription
-  /functions
-    index.js
-    stripe.js
-    .env.template
+ZyraApp/
+├── ZyraApp/                  # Código fuente principal
+│   ├── App/                  # Configuración de la App (Entry point, Coordinators)
+│   ├── Core/                 # Utilidades, Extensiones, Managers (Theme, Constants)
+│   ├── Features/             # Módulos funcionales de la app
+│   │   ├── Auth/             # Login, Registro, Recuperación
+│   │   ├── Banking/          # Integración Fintoc, Cuentas bancarias
+│   │   ├── Budgets/          # Presupuestos
+│   │   ├── Cards/            # Gestión de Tarjetas
+│   │   ├── Categories/       # Categorías de gasto
+│   │   ├── Dashboard/        # Vista principal
+│   │   ├── Movements/        # Lista de movimientos
+│   │   ├── Notifications/    # Centro de notificaciones
+│   │   ├── Profile/          # Perfil de usuario
+│   │   └── Subscription/     # Integración Stripe Premium
+│   └── UI/                   # Componentes UI reutilizables (Botones, Inputs, Cards)
+└── functions/                # Firebase Cloud Functions (Node.js/TypeScript)
 ```
 
-### Estructura interna de una Feature (ejemplo: Banking)
+## 🔧 Configuración e Instalación
 
-```text
-ZyraApp/Features/Banking
-  /Presentation
-    /Views
-    /ViewModels
-  /Domain
-    /Entities
-    /UseCases
-    /Repositories (protocolos)
-    /Errors
-  /Data
-    /Repositories (implementaciones)
-    /Services (API/Firebase/Fintoc)
-    /Models (DTOs)
-    /Mappers
-    /Config
-```
+### Requisitos Previos
+*   Xcode 15.0 o superior.
+*   Cuenta de Apple Developer (para capacidades como Sign in with Apple/Notificaciones).
+*   CocoaPods (si se requieren dependencias externas no SPM).
 
-### Qué va en cada capa
+### Pasos
+1.  **Clonar el repositorio**:
+    ```bash
+    git clone <url-del-repo>
+    ```
+2.  **Configuración de Firebase**:
+    *   Asegúrate de tener el archivo `GoogleService-Info.plist` en la raíz del target `ZyraApp`.
+3.  **Abrir el proyecto**:
+    *   Abre `ZyraApp.xcodeproj` en Xcode.
+4.  **Dependencias**:
+    *   Espera a que Swift Package Manager (SPM) termine de resolver las dependencias (Firebase, Stripe, Fintoc, Facebook SDK, etc.).
+5.  **Ejecutar**:
+    *   Selecciona un simulador (ej. iPhone 15 Pro) y presiona `Cmd + R`.
 
-- **Presentation**
-  - Views SwiftUI + ViewModels (MVVM)
-  - Maneja estado/UI, navegación, validaciones de interfaz
-- **Domain**
-  - Entidades, casos de uso y contratos (protocolos)
-  - Regla: no depende de Firebase/API/UI
-- **Data**
-  - Implementa los repositorios del Domain
-  - Lógica de integración (Firebase/Fintoc/Stripe), modelos y mappers
+## 🌿 Ramas
 
-### Regla de dependencias
+*   `main`: Código estable para producción.
+*   `dev`: Rama principal de desarrollo. Los nuevos features se integran aquí.
+*   `feature/*`: Ramas para nuevas funcionalidades (ej. `feature/ajustes-generales`).
+*   `fix/*`: Ramas para corrección de errores.
 
-- `Presentation` depende de `Domain`
-- `Data` depende de `Domain`
-- `Domain` no depende de capas externas
+## 📝 Notas de Desarrollo
 
+*   **Preview en Xcode**: Para que las Previews funcionen correctamente, los ViewModels utilizan una inicialización `lazy` de Firestore para evitar crashes en tiempo de diseño.
+*   **Fintoc Widget**: La conexión bancaria requiere el uso del Widget web de Fintoc, que devuelve un `link_token` manejado por el `FintocAPIService`.
