@@ -13,14 +13,18 @@ struct FintocLinkTokenResponse: Codable {
 struct FintocLink: Codable {
     let id: String
     let institution: FintocInstitution?
-    let createdAt: String
+    let createdAt: String?
     let status: String?
+    let linkToken: String?
+    let accounts: [FintocAccount]?
     
     enum CodingKeys: String, CodingKey {
         case id
         case institution
         case createdAt = "created_at"
         case status
+        case linkToken = "link_token"
+        case accounts
     }
 }
 
@@ -67,8 +71,8 @@ struct FintocTransaction: Codable {
     let transactionDate: String?
     let type: String
     let pending: Bool?
-    let recipientAccount: String?
-    let senderAccount: String?
+    let recipientAccount: FintocCounterparty?
+    let senderAccount: FintocCounterparty?
     
     enum CodingKeys: String, CodingKey {
         case id, amount, currency, description, type, pending
@@ -76,6 +80,59 @@ struct FintocTransaction: Codable {
         case transactionDate = "transaction_date"
         case recipientAccount = "recipient_account"
         case senderAccount = "sender_account"
+    }
+}
+
+// MARK: - Fintoc Counterparty (Movement sender/recipient)
+struct FintocCounterparty: Codable {
+    let raw: String?
+    let holderId: String?
+    let number: String?
+    let institution: FintocInstitution?
+    let holderName: String?
+
+    enum CodingKeys: String, CodingKey {
+        case holderId = "holder_id"
+        case number
+        case institution
+        case holderName = "holder_name"
+    }
+
+    init(raw: String? = nil, holderId: String? = nil, number: String? = nil, institution: FintocInstitution? = nil, holderName: String? = nil) {
+        self.raw = raw
+        self.holderId = holderId
+        self.number = number
+        self.institution = institution
+        self.holderName = holderName
+    }
+
+    init(from decoder: Decoder) throws {
+        let singleValue = try decoder.singleValueContainer()
+        if let raw = try? singleValue.decode(String.self) {
+            self.init(raw: raw)
+            return
+        }
+
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        let holderId = try container.decodeIfPresent(String.self, forKey: .holderId)
+        let number = try container.decodeIfPresent(String.self, forKey: .number)
+        let institution = try container.decodeIfPresent(FintocInstitution.self, forKey: .institution)
+        let holderName = try container.decodeIfPresent(String.self, forKey: .holderName)
+        self.init(raw: nil, holderId: holderId, number: number, institution: institution, holderName: holderName)
+    }
+
+    func encode(to encoder: Encoder) throws {
+        if let raw {
+            var container = encoder.singleValueContainer()
+            try container.encode(raw)
+            return
+        }
+
+        var container = encoder.container(keyedBy: CodingKeys.self)
+        try container.encodeIfPresent(holderId, forKey: .holderId)
+        try container.encodeIfPresent(number, forKey: .number)
+        try container.encodeIfPresent(institution, forKey: .institution)
+        try container.encodeIfPresent(holderName, forKey: .holderName)
     }
 }
 
@@ -90,7 +147,7 @@ struct FintocTransactionsResponse: Codable {
 }
 
 // MARK: - Fintoc Error
-enum FintocError: Error, LocalizedError {
+enum FintocError: Error, LocalizedError, Equatable {
     case invalidCredentials
     case invalidToken
     case linkNotFound

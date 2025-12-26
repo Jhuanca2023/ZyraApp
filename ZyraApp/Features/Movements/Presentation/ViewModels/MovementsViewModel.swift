@@ -18,9 +18,12 @@ class MovementsViewModel: ObservableObject {
     @AppStorage("activeCardId") private var activeCardId: String = "default"
     
     private let repository = MovementsRepository()
+    private let categoriesRepository = CategoriesRepository()
     private let bankingRepository = BankingRepositoryImpl()
     private let notificationsRepository = NotificationsRepository()
     private lazy var fetchTransactionsUseCase = FetchTransactionsUseCase(repository: bankingRepository)
+
+    @Published var categories: [CategoriaModel] = []
     
     var filteredMovements: [Movement] {
        
@@ -51,8 +54,13 @@ class MovementsViewModel: ObservableObject {
         if let max = Double(filterViewModel.maxAmount), max > 0 {
             result = result.filter { $0.amount <= max }
         }
-        
-        return result
+
+        return result.sorted {
+            if $0.category == $1.category {
+                return $0.date > $1.date
+            }
+            return $0.category.localizedCaseInsensitiveCompare($1.category) == .orderedAscending
+        }
     }
     
     func exportData(format: ExportOptionsView.ExportFormat) {
@@ -81,6 +89,88 @@ class MovementsViewModel: ObservableObject {
     
     init() {
         loadMovements()
+        loadCategories()
+    }
+
+    func loadCategories() {
+        guard let userId = Auth.auth().currentUser?.uid else { return }
+        Task {
+            do {
+                let fetched = try await categoriesRepository.fetchCategories(for: userId)
+                await MainActor.run {
+                    self.categories = fetched
+                }
+            } catch {
+                await MainActor.run {
+                    self.categories = DefaultCategories.createDefault(for: userId)
+                }
+            }
+        }
+    }
+
+    func updateCategory(for movement: Movement, to category: CategoriaModel) async {
+        guard let userId = Auth.auth().currentUser?.uid else { return }
+
+        if movement.id.hasPrefix("fintoc_") {
+            SmartCategorizationService.shared.addUserRule(
+                keyword: movement.description,
+                categoryId: category.name,
+                icon: category.icon,
+                matchType: .exact
+            )
+
+            await MainActor.run {
+                if let index = self.movements.firstIndex(where: { $0.id == movement.id }) {
+                    let updated = Movement(
+                        id: movement.id,
+                        userId: movement.userId,
+                        type: movement.type,
+                        description: movement.description,
+                        amount: movement.amount,
+                        category: category.name,
+                        categoryIcon: category.icon,
+                        categoryColor: category.color,
+                        date: movement.date,
+                        cardId: movement.cardId
+                    )
+                    self.movements[index] = updated
+                }
+            }
+
+            loadMovements()
+            return
+        }
+
+        do {
+            try await repository.updateMovementCategory(
+                movementId: movement.id,
+                category: category.name,
+                categoryIcon: category.icon,
+                categoryColor: category.color
+            )
+
+            await MainActor.run {
+                if let index = self.movements.firstIndex(where: { $0.id == movement.id }) {
+                    let updated = Movement(
+                        id: movement.id,
+                        userId: userId,
+                        type: movement.type,
+                        description: movement.description,
+                        amount: movement.amount,
+                        category: category.name,
+                        categoryIcon: category.icon,
+                        categoryColor: category.color,
+                        date: movement.date,
+                        cardId: movement.cardId
+                    )
+                    self.movements[index] = updated
+                }
+            }
+        } catch {
+            await MainActor.run {
+                self.errorMessage = "Error actualizando categoría: \(error.localizedDescription)"
+            }
+        }
     }
     
     func loadMovements(for cardId: String? = nil) {
@@ -96,12 +186,23 @@ class MovementsViewModel: ObservableObject {
                 
                 
                 let manualMovements = try await repository.fetchMovements(for: userId, cardId: cardId)
+
+                let bankMovements: [Movement]
+                do {
+                    let bankTransactions = try await fetchTransactionsUseCase.getAllTransactions(
+                        dateFrom: filterViewModel.startDate,
+                        dateTo: filterViewModel.endDate
+                    )
+                    bankMovements = bankTransactions.map { self.mapToMovement($0, userId: userId) }
+                } catch {
+                    bankMovements = []
+                }
                 
                
                 let visibleMovements = manualMovements.filter { !disconnectedCardIds.contains($0.cardId) }
                 
                
-                let allMovements = visibleMovements.sorted { $0.date > $1.date }
+                let allMovements = (visibleMovements + bankMovements).sorted { $0.date > $1.date }
                 
                 await MainActor.run {
                     self.movements = allMovements

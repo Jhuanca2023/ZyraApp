@@ -7,8 +7,9 @@ struct BankSelectionView: View {
     var sharedViewModel: BankingViewModel?
     @Environment(\.dismiss) private var dismiss
     @State private var showWidget = false
-    @State private var widgetURL: URL?
+    @State private var widgetToken: String?
     @StateObject private var widgetManager = FintocWidgetManager()
+    private let fintocConfig = FintocConfig.shared
     
     private var viewModel: BankingViewModel {
         sharedViewModel ?? localViewModel
@@ -73,7 +74,7 @@ struct BankSelectionView: View {
                 
               
                 VStack(spacing: 12) {
-                    Text("🇵🇪 Bancos Peruanos")
+                    Text(fintocConfig.country.lowercased() == "cl" ? "🇨🇱 Bancos Chilenos" : "🇵🇪 Bancos Peruanos")
                         .font(.system(size: 14, weight: .semibold))
                         .foregroundColor(Color(hex: "#5B259F"))
                     
@@ -130,12 +131,19 @@ struct BankSelectionView: View {
             Text(viewModel.errorMessage ?? "Error")
         }
         .sheet(isPresented: $showWidget) {
-            if let url = widgetURL {
+            if let widgetToken {
                 FintocWidgetView(
-                    url: url,
-                    onSuccess: { linkId in
-                        print("✅ [Fintoc Widget] Account linked successfully: \(linkId)")
+                    widgetToken: widgetToken,
+                    onSuccess: { exchangeToken in
+                        print("✅ [Fintoc Widget] Widget succeeded. Exchange token: \(exchangeToken)")
                         Task {
+                            do {
+                                _ = try await widgetManager.exchange(exchangeToken: exchangeToken)
+                            } catch {
+                                await MainActor.run {
+                                    viewModel.errorMessage = "Error al finalizar conexión con Fintoc: \(error.localizedDescription)"
+                                }
+                            }
                             await viewModel.syncAllData()
                             await MainActor.run {
                                 showWidget = false
@@ -145,9 +153,12 @@ struct BankSelectionView: View {
                     },
                     onError: { error in
                         print("❌ [Fintoc Widget] Error: \(error)")
-                        viewModel.errorMessage = error
-                        viewModel.showError = true
-                        showWidget = false
+                        Task { @MainActor in
+                            viewModel.errorMessage = error
+                            showWidget = false
+                            try? await Task.sleep(nanoseconds: 250_000_000)
+                            viewModel.showError = true
+                        }
                     },
                     onExit: {
                         print("🚪 [Fintoc Widget] User exited")
@@ -162,10 +173,10 @@ struct BankSelectionView: View {
         viewModel.isLoading = true
         
         do {
-            let url = try await widgetManager.getWidgetURL()
+            let token = try await widgetManager.getWidgetToken()
             
             await MainActor.run {
-                self.widgetURL = url
+                self.widgetToken = token
                 self.showWidget = true
                 self.viewModel.isLoading = false
             }

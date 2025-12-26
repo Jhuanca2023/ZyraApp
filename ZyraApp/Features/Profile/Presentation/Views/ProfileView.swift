@@ -105,14 +105,14 @@ struct ProfileView: View {
                                 Divider()
                                     .padding(.leading, 56)
                                 
-                            
-                                NavigationLink(destination: NotificationSettingsView()) {
+
+                                NavigationLink(destination: TermsAndConditionsView()) {
                                     HStack(spacing: 12) {
-                                        Image(systemName: "bell.fill")
+                                        Image(systemName: "doc.text.fill")
                                             .font(.system(size: 18))
                                             .foregroundColor(Color(hex: "#45197D"))
                                             .frame(width: 24)
-                                        Text("Configurar notificaciones")
+                                        Text("Términos y condiciones")
                                             .font(.system(size: 16))
                                             .foregroundColor(.black)
                                         Spacer()

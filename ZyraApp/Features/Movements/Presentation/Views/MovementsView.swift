@@ -7,6 +7,8 @@ struct MovementsView: View {
     @State private var showAddSheet = false
     @State private var showFilters = false
     @State private var showExport = false
+    @State private var selectedMovement: Movement?
+    @State private var showCategoryPicker = false
     
     var body: some View {
         ZStack {
@@ -112,6 +114,10 @@ struct MovementsView: View {
                                 .listRowSeparator(.hidden)
                                 .listRowBackground(Color.clear)
                                 .listRowInsets(EdgeInsets(top: 8, leading: 20, bottom: 8, trailing: 20))
+                                .onTapGesture {
+                                    selectedMovement = movement
+                                    showCategoryPicker = true
+                                }
                                 .swipeActions(edge: .trailing, allowsFullSwipe: true) {
                                     Button(role: .destructive) {
                                         viewModel.deleteMovement(movement)
@@ -164,10 +170,56 @@ struct MovementsView: View {
             }
             .presentationDetents([.height(300)])
         }
+        .sheet(isPresented: $showCategoryPicker) {
+            if let movement = selectedMovement {
+                CategoryPickerSheet(
+                    movement: movement,
+                    categories: viewModel.categories,
+                    onSelect: { category in
+                        Task {
+                            await viewModel.updateCategory(for: movement, to: category)
+                        }
+                        showCategoryPicker = false
+                    }
+                )
+            }
+        }
         .sheet(isPresented: $viewModel.showShareSheet) {
             if let url = viewModel.exportedFileURL {
                 ShareSheet(activityItems: [url])
             }
+        }
+    }
+}
+
+struct CategoryPickerSheet: View {
+    let movement: Movement
+    let categories: [CategoriaModel]
+    let onSelect: (CategoriaModel) -> Void
+
+    private var filteredCategories: [CategoriaModel] {
+        categories.filter { $0.type == (movement.type == .expense ? .expense : .income) }
+    }
+
+    var body: some View {
+        NavigationStack {
+            List {
+                ForEach(filteredCategories) { category in
+                    Button {
+                        onSelect(category)
+                    } label: {
+                        HStack {
+                            Text(category.icon)
+                            Text(category.name)
+                            Spacer()
+                            if category.name == movement.category {
+                                Image(systemName: "checkmark")
+                            }
+                        }
+                    }
+                }
+            }
+            .navigationTitle("Categoría")
         }
     }
 }

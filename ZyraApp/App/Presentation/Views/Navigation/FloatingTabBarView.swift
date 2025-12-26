@@ -26,6 +26,7 @@ struct FloatingTabBarView: View {
             if tabBarManager.isVisible {
                 VStack {
                     Spacer()
+
                     
                     HStack {
                         TabBarButton(
