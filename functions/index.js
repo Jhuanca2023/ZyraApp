@@ -9,7 +9,6 @@ const requiredVars = ['GMAIL_EMAIL', 'GMAIL_PASSWORD', 'PROJECT_ID', 'STORAGE_BU
 const missingVars = requiredVars.filter(varName => !process.env[varName]);
 
 if (missingVars.length > 0) {
-  console.error('❌ Faltan variables de entorno requeridas:', missingVars.join(', '));
   throw new Error(`Configuración faltante: ${missingVars.join(', ')}`);
 }
 
@@ -21,9 +20,7 @@ if (!admin.apps.length) {
       projectId: process.env.PROJECT_ID,
       storageBucket: process.env.STORAGE_BUCKET
     });
-    console.log('✅ Firebase Admin inicializado correctamente');
   } catch (error) {
-    console.error('❌ Error al inicializar Firebase Admin:', error);
     throw error;
   }
 }
@@ -33,8 +30,6 @@ const emailConfig = {
   email: process.env.GMAIL_EMAIL.trim(),
   password: process.env.GMAIL_PASSWORD.trim()
 };
-
-console.log('📧 Configurando transporte de correo con:', emailConfig.email);
 
 
 const transporter = nodemailer.createTransport({
@@ -153,7 +148,7 @@ const getPasswordResetEmailTemplate = (resetLink, username) => {
 </html>
   `;
 };
-// Image URLs (Cloudinary)
+
 const BANNER_URL = 'https://res.cloudinary.com/di5qdlgr7/image/upload/v1764960567/bannerzyra1_zpokp3.png';
 const CONTENT_URL = 'https://res.cloudinary.com/di5qdlgr7/image/upload/v1764960675/zyramejora_zq3rbu.png';
 const FOOTER_URL = 'https://res.cloudinary.com/di5qdlgr7/image/upload/v1764960650/Image_pvhir5.png';
@@ -174,7 +169,6 @@ exports.sendVerificationEmail = functions.auth.user().onCreate(async (user) => {
         username = userDoc.data().username || '';
       }
     } catch (error) {
-      console.log('Error obteniendo username:', error);
     }
 
     const mailOptions = {
@@ -190,31 +184,23 @@ exports.sendVerificationEmail = functions.auth.user().onCreate(async (user) => {
     };
 
     await transporter.sendMail(mailOptions);
-    console.log(`Email de verificación enviado a: ${user.email}`);
     return null;
   } catch (error) {
-    console.error('Error enviando email de verificación:', error);
     return null;
   }
 });
 
-// --- EXPORT NEW FUNCTION: sendCustomPasswordReset (v1 onCall) ---
 exports.sendCustomPasswordReset = functions.https.onCall(async (data, context) => {
-  console.log('🚀 Iniciando sendCustomPasswordReset (onCall)...');
-
   const email = data.email;
 
   if (!email) {
-    console.error('❌ Email no proporcionado');
     throw new functions.https.HttpsError('invalid-argument', 'El correo electrónico es requerido.');
   }
 
   try {
-    console.log(`📧 Intentando enviar correo a: ${email}`);
     const link = await admin.auth().generatePasswordResetLink(email);
-    console.log('🔗 Link generado correctamente');
 
-    // Try to get username if user exists
+
     let username = 'Usuario';
     try {
       const userRecord = await admin.auth().getUserByEmail(email);
@@ -223,7 +209,6 @@ exports.sendCustomPasswordReset = functions.https.onCall(async (data, context) =
         username = userDoc.data().username || 'Usuario';
       }
     } catch (e) {
-      console.log('⚠️ Error obteniendo usuario (no crítico):', e.message);
     }
 
     const mailOptions = {
@@ -233,13 +218,10 @@ exports.sendCustomPasswordReset = functions.https.onCall(async (data, context) =
       html: getPasswordResetEmailTemplate(link, username)
     };
 
-    console.log('📨 Enviando correo a través de transporter...');
     await transporter.sendMail(mailOptions);
-    console.log('✅ Correo enviado exitosamente');
     return { success: true };
 
   } catch (error) {
-    console.error('❌ Error CRÍTICO en sendCustomPasswordReset:', error);
     throw new functions.https.HttpsError('internal', `No se pudo enviar el correo: ${error.message}`);
   }
 });
