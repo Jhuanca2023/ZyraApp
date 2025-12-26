@@ -12,6 +12,7 @@ struct FintocConfig {
     // API endpoints
     let apiBaseURL = "https://api.fintoc.com/v1"
     let widgetURL = "https://widget.fintoc.com/"
+    let country = "cl"
     
     var isTest: Bool {
         return publicKey.contains("test")

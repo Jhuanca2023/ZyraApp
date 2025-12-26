@@ -54,11 +54,12 @@ class BankingRepositoryImpl: BankingRepository {
         
         do {
             if let linkId = linkId {
-                let fintocLink = try await fintocService.getLink(linkId: linkId)
+                let links = try await fintocService.getLinks()
+                let institutionName = links.first(where: { $0.id == linkId })?.institution?.name ?? "Banco"
                 let fintocAccounts = try await fintocService.getAccounts(linkId: linkId)
                 
                 let bankAccounts = fintocAccounts.map { 
-                    FintocMapper.mapToBankAccount($0, linkId: linkId, institutionName: fintocLink.institution?.name ?? "Banco")
+                    FintocMapper.mapToBankAccount($0, linkId: linkId, institutionName: institutionName)
                 }
                 
                 print("✅ [BankingRepository] Fetched \(bankAccounts.count) accounts from Fintoc")
@@ -68,11 +69,19 @@ class BankingRepositoryImpl: BankingRepository {
                 var allAccounts: [BankAccount] = []
                 
                 for link in links {
-                    let fintocAccounts = try await fintocService.getAccounts(linkId: link.id)
-                    let bankAccounts = fintocAccounts.map {
-                        FintocMapper.mapToBankAccount($0, linkId: link.id, institutionName: link.institution?.name ?? "Banco")
+                    do {
+                        let fintocAccounts = try await fintocService.getAccounts(linkId: link.id)
+                        let bankAccounts = fintocAccounts.map {
+                            FintocMapper.mapToBankAccount($0, linkId: link.id, institutionName: link.institution?.name ?? "Banco")
+                        }
+                        allAccounts.append(contentsOf: bankAccounts)
+                    } catch {
+                        if let fintocError = error as? FintocError, fintocError == .invalidToken {
+                            print("ℹ️ [BankingRepository] Link \(link.id) needs reconnection (missing link_token)")
+                        } else {
+                            print("⚠️ [BankingRepository] Error fetching accounts for link \(link.id): \(error.localizedDescription)")
+                        }
                     }
-                    allAccounts.append(contentsOf: bankAccounts)
                 }
                 
                 print("✅ [BankingRepository] Fetched \(allAccounts.count) accounts from Fintoc")

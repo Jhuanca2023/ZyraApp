@@ -54,9 +54,8 @@ class BudgetsViewModel: ObservableObject {
                 
               
                 let bankSpent = (bankTransactions ?? []).filter { transaction in
-                    guard let transCategory = transaction.category?.lowercased() else { return false }
                     return transaction.type == .outflow && isMatchingCategory(
-                        transCategory,
+                        (transaction.category ?? "").lowercased(),
                         budgetCategory: budgetCategory,
                         transactionDescription: transaction.description
                     )

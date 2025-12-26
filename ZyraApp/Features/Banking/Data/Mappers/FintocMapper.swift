@@ -1,4 +1,5 @@
 import Foundation
+import SwiftUI
 
 struct FintocMapper {
     
@@ -24,7 +25,7 @@ struct FintocMapper {
             institutionType: "bank",
             accessMode: .recurrent,
             status: status,
-            createdAt: parseDate(fintocLink.createdAt) ?? Date(),
+            createdAt: parseDate(fintocLink.createdAt ?? "") ?? Date(),
             createdBy: "fintoc_user",
             lastAccessedAt: Date(),
             externalId: fintocLink.id,
@@ -71,6 +72,12 @@ struct FintocMapper {
         let status: TransactionStatus = fintocTransaction.pending == true ? .pending : .processed
         
         let transactionDate = parseDate(fintocTransaction.transactionDate ?? fintocTransaction.postDate ?? "") ?? Date()
+
+        let categorization = SmartCategorizationService.shared.categorize(
+            description: fintocTransaction.description,
+            merchantName: nil,
+            originalCategory: nil
+        )
         
         return BankTransaction(
             id: "fintoc_\(fintocTransaction.id)",
@@ -84,7 +91,7 @@ struct FintocMapper {
             localCurrencyAmount: abs(fintocTransaction.amount),
             type: type,
             status: status,
-            category: categorizeTransaction(fintocTransaction.description),
+            category: categorization.category,
             subcategory: nil,
             categoryId: nil,
             valueDate: transactionDate,

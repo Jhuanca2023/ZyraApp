@@ -7,7 +7,7 @@ struct BankAccountsSettingsView: View {
     @StateObject private var widgetManager = FintocWidgetManager()
     @Environment(\.dismiss) private var dismiss
     @State private var showWidget = false
-    @State private var widgetURL: URL?
+    @State private var widgetToken: String?
     @State private var isLoadingWidget = false
     
     var body: some View {
@@ -225,12 +225,19 @@ struct BankAccountsSettingsView: View {
             }
         }
         .sheet(isPresented: $showWidget) {
-            if let url = widgetURL {
+            if let widgetToken {
                 FintocWidgetView(
-                    url: url,
-                    onSuccess: { linkId in
-                        print("✅ [Settings] Account linked successfully: \(linkId)")
+                    widgetToken: widgetToken,
+                    onSuccess: { exchangeToken in
+                        print("✅ [Settings] Widget succeeded. Exchange token: \(exchangeToken)")
                         Task {
+                            do {
+                                _ = try await widgetManager.exchange(exchangeToken: exchangeToken)
+                            } catch {
+                                await MainActor.run {
+                                    viewModel.errorMessage = "Error al finalizar conexión con Fintoc: \(error.localizedDescription)"
+                                }
+                            }
                             await bankingViewModel.syncAllData()
                             await viewModel.loadAccounts()
                             await MainActor.run {
@@ -240,8 +247,11 @@ struct BankAccountsSettingsView: View {
                     },
                     onError: { error in
                         print("❌ [Settings] Fintoc Widget error: \(error)")
-                        viewModel.errorMessage = error
-                        showWidget = false
+                        Task { @MainActor in
+                            viewModel.errorMessage = error
+                            showWidget = false
+                            try? await Task.sleep(nanoseconds: 250_000_000)
+                        }
                     },
                     onExit: {
                         print("🚪 [Settings] User exited Fintoc Widget")
@@ -256,10 +266,10 @@ struct BankAccountsSettingsView: View {
         isLoadingWidget = true
         
         do {
-            let url = try await widgetManager.getWidgetURL()
+            let token = try await widgetManager.getWidgetToken()
             
             await MainActor.run {
-                self.widgetURL = url
+                self.widgetToken = token
                 self.showWidget = true
                 self.isLoadingWidget = false
             }

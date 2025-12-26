@@ -3,10 +3,9 @@ import SwiftUI
 struct SettingsView: View {
     @EnvironmentObject private var authCoordinator: AuthCoordinator
     @EnvironmentObject var tabBarManager: TabBarManager
-    @StateObject private var subscriptionViewModel = SubscriptionViewModel()
     @Environment(\.dismiss) private var dismiss
     @State private var showPremiumSheet = false
-    @State private var navigateToAIAdvisor = false
+    
     
     var body: some View {
         NavigationStack {
@@ -53,7 +52,7 @@ struct SettingsView: View {
                             SettingsRow(
                                 iconView: NotificationSettingsIcon(),
                                 title: "Notificaciones",
-                                destination: AnyView(NotificationsView())
+                                destination: AnyView(NotificationSettingsView())
                             )
                             
                             SettingsRow(
@@ -81,16 +80,10 @@ struct SettingsView: View {
                             )
                             
                             
-                            SettingsActionRow(
+                            SettingsRow(
                                 iconView: AIAdvisorSettingsIcon(),
                                 title: "Zyra AI Advisor",
-                                action: {
-                                    if subscriptionViewModel.isPremium {
-                                        navigateToAIAdvisor = true
-                                    } else {
-                                        showPremiumSheet = true
-                                    }
-                                }
+                                destination: AnyView(AIAdvisorView())
                             )
                             
                             SettingsRow(
@@ -125,19 +118,12 @@ struct SettingsView: View {
                 }
             }
             .navigationBarHidden(true)
-            .navigationDestination(isPresented: $navigateToAIAdvisor) {
-                AIAdvisorView()
-                    .environmentObject(subscriptionViewModel)
-            }
             .sheet(isPresented: $showPremiumSheet) {
                 PremiumView()
                     .environmentObject(tabBarManager)
             }
             .onAppear {
                 tabBarManager.show()
-                Task {
-                    await subscriptionViewModel.fetchSubscription()
-                }
             }
         }
     }
@@ -146,4 +132,5 @@ struct SettingsView: View {
 #Preview {
     SettingsView()
         .environmentObject(AuthCoordinator())
+        .environmentObject(TabBarManager())
 }

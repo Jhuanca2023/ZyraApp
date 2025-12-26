@@ -12,6 +12,7 @@ final class AuthRepository: AuthRepositoryProtocol {
     private let auth: Auth
     private let db = Firestore.firestore()
     private let functions = Functions.functions()
+    private let fintocService = FintocAPIService()
     
     var currentUser: User? {
         guard let firebaseUser = auth.currentUser else { return nil }
@@ -43,10 +44,11 @@ final class AuthRepository: AuthRepositoryProtocol {
         )
     }
     
+    @MainActor
     func signInWithGoogle() async throws -> User {
         
-        guard let windowScene = await UIApplication.shared.connectedScenes.first as? UIWindowScene,
-              let rootViewController = await windowScene.windows.first?.rootViewController else {
+        guard let windowScene = UIApplication.shared.connectedScenes.first as? UIWindowScene,
+              let rootViewController = windowScene.windows.first?.rootViewController else {
             throw NSError(domain: "AuthError", code: 0, userInfo: [NSLocalizedDescriptionKey: "No se pudo obtener el view controller"])
         }
         
@@ -203,11 +205,64 @@ final class AuthRepository: AuthRepositoryProtocol {
         guard let user = auth.currentUser else {
             throw NSError(domain: "AuthError", code: 0, userInfo: [NSLocalizedDescriptionKey: "No hay usuario autenticado"])
         }
-        
-       
-        try await db.collection("users").document(user.uid).delete()
-        
-        
+
+        let userId = user.uid
+
+        try await deleteUserData(userId: userId)
+
+        try await db.collection("users").document(userId).delete()
+
+        clearLocalUserData()
+
         try await user.delete()
+    }
+
+    private func deleteUserData(userId: String) async throws {
+        let userRef = db.collection("users").document(userId)
+
+        try await deleteDocuments(query: userRef.collection("cards").limit(to: 500))
+        try await deleteDocuments(query: userRef.collection("budgets").limit(to: 500))
+        try await deleteDocuments(query: userRef.collection("notifications").limit(to: 500))
+
+        try await deleteDocuments(query: db.collection("movements").whereField("userId", isEqualTo: userId).limit(to: 500))
+        try await deleteDocuments(query: db.collection("metas").whereField("userId", isEqualTo: userId).limit(to: 500))
+        try await deleteDocuments(query: db.collection("categories").whereField("userId", isEqualTo: userId).limit(to: 500))
+        try await deleteDocuments(query: db.collection("subscriptions").whereField("userId", isEqualTo: userId).limit(to: 500))
+
+        do {
+            let links = try await fintocService.getLinks()
+            for link in links {
+                do {
+                    try await fintocService.deleteLink(linkId: link.id)
+                } catch {
+                }
+            }
+        } catch {
+        }
+    }
+
+    private func deleteDocuments(query: Query) async throws {
+        var currentQuery: Query? = query
+
+        while let q = currentQuery {
+            let snapshot = try await q.getDocuments()
+            if snapshot.documents.isEmpty {
+                break
+            }
+
+            let batch = db.batch()
+            snapshot.documents.forEach { doc in
+                batch.deleteDocument(doc.reference)
+            }
+            try await batch.commit()
+            currentQuery = q
+        }
+    }
+
+    private func clearLocalUserData() {
+        let defaults = UserDefaults.standard
+        defaults.removeObject(forKey: "smartCategorization.userRules.v1")
+        defaults.removeObject(forKey: "fintoc.linkTokensByLinkId")
+        defaults.removeObject(forKey: "activeCardId")
     }
 }

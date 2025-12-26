@@ -56,6 +56,15 @@ class MovementsRepository {
             )
         }
     }
+
+    func updateMovementCategory(movementId: String, category: String, categoryIcon: String, categoryColor: String) async throws {
+        let movementRef = db.collection(collection).document(movementId)
+        try await movementRef.updateData([
+            "category": category,
+            "categoryIcon": categoryIcon,
+            "categoryColor": categoryColor
+        ])
+    }
     
     func addMovement(_ movement: Movement) async throws {
         let db = Firestore.firestore()
